@@ -2225,3 +2225,7 @@ Status: the Rust GraphQL Federation foundation (the application-server side, Tom
 ## 2026-11-28 Router::fallback
 **日本語**: `hyper_compat::Router` に `fallback(handler)` を追加(足すだけ・既存動作は不変)。どのルートにも合わない GET/HEAD を受け、静的ファイルや多言語ページをパス引数のルート(REST風)なしで配れる。それ以外のメソッドは従来どおり 404/405。試験16件成功。
 **English**: Added `Router::fallback(handler)` (additive; existing behavior unchanged). It takes GET/HEAD requests no route matched, so static files and pages can be served without REST-style path-parameter routes. Other methods still get 404/405. 16 tests pass.
+
+## 2026-12-01 jsonschema 0.64
+**日本語**: jsonschema 0.63→0.64 に更新、open-runo-router のテスト177件成功(他クレートは未実行)。
+**English**: Bumped jsonschema 0.63 to 0.64; open-runo-router tests pass (177); other crates not run.
