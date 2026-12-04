@@ -48,7 +48,7 @@ fn main() {
         ));
         let page = doc.add_object(dictionary! {
             "Type"=>"Page","Parent"=>pages_id,
-            "MediaBox"=>vec![0.into(),0.into(),Object::Real(mb_w),Object::Real(mb_h)],
+            "MediaBox"=>vec![0.into(),0.into(),Object::Real(mb_w.into()),Object::Real(mb_h.into())],
             "Contents"=>content,"Rotate"=>rotate,
             "Resources"=>dictionary!{"XObject"=>dictionary!{"Im0"=>img}},
         });
