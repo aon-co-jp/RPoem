@@ -2229,3 +2229,7 @@ Status: the Rust GraphQL Federation foundation (the application-server side, Tom
 ## 2026-12-01 jsonschema 0.64
 **日本語**: jsonschema 0.63→0.64 に更新、open-runo-router のテスト177件成功(他クレートは未実行)。
 **English**: Bumped jsonschema 0.63 to 0.64; open-runo-router tests pass (177); other crates not run.
+
+## 2026-12-04 依存の更新(version-control 通知) / Dependency updates (version-control notice)
+**日本語**: lopdf 0.47→0.48(`Object::Real` が f64 になったため見本の1か所を修正)、tray-icon 0.27→0.28(コード変更なし)。実測(Windows): `open-runo-pdf-ocr` の試験23件成功、`apps/desktop-tray` はビルド成功。トレイの実際の表示と Linux/macOS は未確認。
+**English**: lopdf 0.47→0.48 (`Object::Real` is now f64; one line in an example changed) and tray-icon 0.27→0.28 (no code change). Verified on Windows: 23 `open-runo-pdf-ocr` tests pass and `apps/desktop-tray` builds. The tray UI and Linux/macOS were not checked.
