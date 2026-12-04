@@ -191,11 +191,7 @@ impl OcrClient {
             results: Vec<crate::complete::FillResult>,
         }
         let body = serde_json::json!({ "items": items, "return_all": return_all, "use_web": use_web, "lm_candidates": lm_free }).to_string();
-        let text = self.post_json(
-            "/aruaru_llm.Llm/OcrFill",
-            &body,
-            Duration::from_secs(1800),
-        )?;
+        let text = self.post_json("/aruaru_llm.Llm/OcrFill", &body, Duration::from_secs(1800))?;
         let r: Resp =
             sonic_rs::from_str(&text).map_err(|e| format!("invalid fill response: {e}"))?;
         Ok(r.results)
@@ -279,11 +275,7 @@ impl OcrClient {
         }
         let body =
             serde_json::json!({ "items": items, "threshold": -8.0, "max_spots": 4 }).to_string();
-        let text = self.post_json(
-            "/aruaru_llm.Llm/OcrScan",
-            &body,
-            Duration::from_secs(900),
-        )?;
+        let text = self.post_json("/aruaru_llm.Llm/OcrScan", &body, Duration::from_secs(900))?;
         let r: Resp =
             sonic_rs::from_str(&text).map_err(|e| format!("invalid scan response: {e}"))?;
         Ok(r.results)
@@ -301,11 +293,7 @@ impl OcrClient {
             }
         }
         let body = serde_json::json!({ "name": name }).to_string();
-        let text = self.post_json(
-            "/aruaru_llm.Llm/OcrFont",
-            &body,
-            Duration::from_secs(1800),
-        )?;
+        let text = self.post_json("/aruaru_llm.Llm/OcrFont", &body, Duration::from_secs(1800))?;
         let resp: FontResp =
             sonic_rs::from_str(&text).map_err(|e| format!("invalid font response: {e}"))?;
         let bytes = base64::engine::general_purpose::STANDARD

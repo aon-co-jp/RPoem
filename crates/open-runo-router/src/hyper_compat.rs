@@ -1401,7 +1401,10 @@ pub struct Router {
 
 impl std::fmt::Debug for Router {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("Router").field("routes", &self.routes).field("fallback", &self.fallback.is_some()).finish()
+        f.debug_struct("Router")
+            .field("routes", &self.routes)
+            .field("fallback", &self.fallback.is_some())
+            .finish()
     }
 }
 
@@ -1552,11 +1555,16 @@ mod tests {
         let r = Router::new()
             .route(Method::GET, "/a", h(StatusCode::OK))
             .fallback(h(StatusCode::IM_A_TEAPOT));
-        let (addr, _handle) = serve(r, "127.0.0.1:0".parse().unwrap()).await.expect("bind");
+        let (addr, _handle) = serve(r, "127.0.0.1:0".parse().unwrap())
+            .await
+            .expect("bind");
         let c = reqwest::Client::new();
         let st = |m: reqwest::Method, p: &str| c.request(m, format!("http://{addr}{p}")).send();
         assert_eq!(st(reqwest::Method::GET, "/a").await.unwrap().status(), 200);
-        assert_eq!(st(reqwest::Method::GET, "/x/y/z").await.unwrap().status(), 418);
+        assert_eq!(
+            st(reqwest::Method::GET, "/x/y/z").await.unwrap().status(),
+            418
+        );
         assert_eq!(st(reqwest::Method::POST, "/x").await.unwrap().status(), 404);
     }
 
