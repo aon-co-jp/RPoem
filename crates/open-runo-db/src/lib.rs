@@ -45,6 +45,37 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::sync::Mutex;
 
+/// 接続先の URL からユーザー名・パスワードとクエリを伏せる。ログに出す前に必ず通す。
+/// 形が崩れた URL でも漏らさないように、最後の `@` より前はすべて伏せる。
+pub fn redact(url: &str) -> String {
+    let (scheme, rest) = url.split_once("://").map_or(("", url), |(s, r)| (s, r));
+    let (hidden, rest) = rest
+        .rsplit_once('@')
+        .map_or(("", rest), |(_, r)| ("***@", r));
+    let rest = rest.split(['?', '#']).next().unwrap_or_default();
+    if scheme.is_empty() {
+        format!("{hidden}{rest}")
+    } else {
+        format!("{scheme}://{hidden}{rest}")
+    }
+}
+
+#[cfg(test)]
+mod redact_tests {
+    use super::redact;
+
+    #[test]
+    fn hides_credentials_and_query() {
+        assert_eq!(
+            redact("postgres://user:pa/ss@w@127.0.0.1:5433/db?password=x"),
+            "postgres://***@127.0.0.1:5433/db"
+        );
+        assert_eq!(redact("redis://:secret@host:6379"), "redis://***@host:6379");
+        assert_eq!(redact("http://127.0.0.1:8123"), "http://127.0.0.1:8123");
+        assert_eq!(redact("user:secret@host"), "***@host");
+    }
+}
+
 // ── Core types ─────────────────────────────────────────────────────────────────
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -381,7 +412,7 @@ pub mod postgres {
             let pool = PgPool::connect(url)
                 .await
                 .map_err(|e| AppError::Internal(format!("PostgreSQL connect: {e}")))?;
-            tracing::info!(url, "connected to PostgreSQL :5432");
+            tracing::info!(url = %crate::redact(url), "connected to PostgreSQL :5432");
             Ok(Self { pool })
         }
         pub fn pool(&self) -> &PgPool {
@@ -457,7 +488,7 @@ pub mod mysql {
             let pool = MySqlPool::connect(url)
                 .await
                 .map_err(|e| AppError::Internal(format!("MySQL connect: {e}")))?;
-            tracing::info!(url, "connected to MySQL/MariaDB :3306");
+            tracing::info!(url = %crate::redact(url), "connected to MySQL/MariaDB :3306");
             Ok(Self { pool })
         }
         pub fn pool(&self) -> &MySqlPool {
@@ -544,7 +575,7 @@ pub mod aruaru {
             let pool = PgPool::connect(url)
                 .await
                 .map_err(|e| AppError::Internal(format!("aruaru-db connect: {e}")))?;
-            tracing::info!(url, "connected to aruaru-db (pgwire :5433)");
+            tracing::info!(url = %crate::redact(url), "connected to aruaru-db (pgwire :5433)");
             Ok(Self { pool })
         }
         pub fn pool(&self) -> &PgPool {
@@ -733,7 +764,7 @@ pub mod cockroach {
             let pool = PgPool::connect(url)
                 .await
                 .map_err(|e| AppError::Internal(format!("CockroachDB connect: {e}")))?;
-            tracing::info!(url, "connected to CockroachDB :26257");
+            tracing::info!(url = %crate::redact(url), "connected to CockroachDB :26257");
             Ok(Self { pool })
         }
         pub fn pool(&self) -> &PgPool {
@@ -806,7 +837,7 @@ pub mod yugabyte {
             let pool = PgPool::connect(url)
                 .await
                 .map_err(|e| AppError::Internal(format!("YugabyteDB connect: {e}")))?;
-            tracing::info!(url, "connected to YugabyteDB");
+            tracing::info!(url = %crate::redact(url), "connected to YugabyteDB");
             Ok(Self { pool })
         }
         pub fn pool(&self) -> &PgPool {
@@ -890,7 +921,7 @@ pub mod mongo {
                 .map_err(|e| AppError::Internal(format!("MongoDB client: {e}")))?
                 .database(db_name)
                 .collection::<Document>("kv_store");
-            tracing::info!(url, db = db_name, "connected to MongoDB :27017");
+            tracing::info!(url = %crate::redact(url), db = db_name, "connected to MongoDB :27017");
             Ok(Self { collection: col })
         }
         fn doc_id(table: &str, key: &str) -> String {
@@ -974,7 +1005,7 @@ pub mod redis_backend {
             let pool = Config::from_url(url)
                 .create_pool(Some(Runtime::Tokio1))
                 .map_err(|e| AppError::Internal(format!("Redis pool: {e}")))?;
-            tracing::info!(url, "created Redis connection pool");
+            tracing::info!(url = %crate::redact(url), "created Redis connection pool");
             Ok(Self { pool })
         }
         fn rk(table: &str, key: &str) -> String {
@@ -1088,7 +1119,7 @@ pub mod clickhouse_backend {
 
     impl ClickHouseBackend {
         pub fn connect(url: &str) -> Self {
-            tracing::info!(url, "created ClickHouse client");
+            tracing::info!(url = %crate::redact(url), "created ClickHouse client");
             Self {
                 client: Client::default().with_url(url),
             }
