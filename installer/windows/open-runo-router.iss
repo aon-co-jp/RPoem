@@ -25,6 +25,9 @@
 #define MyAppExeName "open-runo-router.exe"
 
 [Setup]
+#ifdef IsArm64
+ArchitecturesAllowed=arm64
+#endif
 PrivilegesRequired=lowest
 AppId={{4A2D8E1F-7C93-4B5E-A210-9E6F3C7D8B45}
 AppName={#MyAppName}
