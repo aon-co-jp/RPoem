@@ -2,6 +2,12 @@
 
 Version / 版: `v0.1.1` (2026-11-20) - https://github.com/aon-co-jp/RPoem/releases/tag/v0.1.1
 
+## Windows
+
+| File | Size | SHA-256 |
+|---|---|---|
+| [open-runo-router-windows-x86_64-setup.exe](https://github.com/aon-co-jp/RPoem/releases/download/v0.1.1/open-runo-router-windows-x86_64-setup.exe) | 5.2 MB | abc14db9d5c8a3b2ec944aa603f644b382fa91986a3657b95c987370d04d3327 |
+
 ## Linux
 
 | File | Size | SHA-256 |
