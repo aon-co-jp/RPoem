@@ -94,7 +94,7 @@ impl RemoteSubgraphs {
             .send()
             .await;
         let Ok(resp) = resp else {
-            tracing::warn!(subgraph = %sg.name, url = %sg.url, "subgraph introspection failed (unreachable)");
+            tracing::warn!(subgraph = %sg.name, url = %open_runo_db::redact(&sg.url), "subgraph introspection failed (unreachable)");
             return;
         };
         let Ok(bytes) = resp.bytes().await else {
