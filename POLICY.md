@@ -702,3 +702,13 @@ A execução agendada do `docs-latest` (evento `schedule`) teve sucesso às 21:0
 ## 2026-12-04 CI の整形チェックを修正 / Fixed the CI format check
 **日本語**: CI(`quality-gate`)は `cargo fmt --check` で失敗し続けていた。該当クレートだけを整形した(動作の変更なし)。実測(Windows、CI と同じ Rust 1.100): clippy(`-D warnings`)と `cargo test --workspace` が成功。
 **English**: The CI (`quality-gate`) had been failing at `cargo fmt --check`. Only the affected crates were reformatted (no behaviour change). Verified on Windows with the CI's Rust 1.100: clippy (`-D warnings`) and `cargo test --workspace` pass.
+
+## 2026-12-06 ログの接続先 URL を伏せ字に / Mask connection URLs in logs
+
+**日本語**
+- `open-runo-db` が接続成功のログに URL をそのまま出していました(パスワードを含みます)。`redact()` を通し、ユーザー名・パスワード・クエリを伏せるように直しました(`d24e81d`)。サブグラフ到達失敗の警告の URL も同じです。
+- 確認: `open-runo-db` の試験、gateway のビルド、clippy。**本番の gateway は入れ替えていません**。本番では同日、DB パスワードを交換し、systemd の `LogFilterPatterns` で接続 URL を含む行を除いています。
+
+**English**
+- `open-runo-db` logged connection URLs verbatim, passwords included. They now go through `redact()`, which hides the user name, password and query (`d24e81d`). The subgraph-unreachable warning does the same.
+- Verified: `open-runo-db` tests, gateway build and clippy. **The production gateway binary was not replaced.** In production the database password was rotated the same day, and systemd `LogFilterPatterns` drops lines containing connection URLs.
