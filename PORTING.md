@@ -2243,3 +2243,13 @@ Status: the Rust GraphQL Federation foundation (the application-server side, Tom
 **日本語**: 最新リリースに Windows 用 `.exe` インストーラー(x64、未署名)と SHA-256 を添付し、一時フォルダーへのインストールとアンインストールを確認しました。今後のタグはリリースの CI が作ります(ARM64 版は CI のビルドのみ確認)。同じ AppId(製品識別子)を保つので、新しい版を入れると旧版はその場で置き換わります。アンインストールは `{app}` フォルダーごと消さず、利用者のデータと設定を残します。
 
 **English**: A Windows `.exe` installer (x64, unsigned) with SHA-256 is attached to the latest release; install and uninstall into a temporary folder were verified. Future tags build it in the release CI (ARM64 was only build-checked). The AppId (product id) is stable, so installing a newer version replaces the old one in place. Uninstall no longer deletes the whole app folder, so user data and settings are kept.
+
+## 2026-12-06 ログの接続先 URL を伏せ字に / Mask connection URLs in logs
+
+**日本語**
+- `open-runo-db` が接続成功のログに URL をそのまま出していました(パスワードを含みます)。`redact()` を通し、ユーザー名・パスワード・クエリを伏せるように直しました(`d24e81d`)。サブグラフ到達失敗の警告の URL も同じです。
+- 確認: `open-runo-db` の試験、gateway のビルド、clippy。**本番の gateway は入れ替えていません**。本番では同日、DB パスワードを交換し、systemd の `LogFilterPatterns` で接続 URL を含む行を除いています。
+
+**English**
+- `open-runo-db` logged connection URLs verbatim, passwords included. They now go through `redact()`, which hides the user name, password and query (`d24e81d`). The subgraph-unreachable warning does the same.
+- Verified: `open-runo-db` tests, gateway build and clippy. **The production gateway binary was not replaced.** In production the database password was rotated the same day, and systemd `LogFilterPatterns` drops lines containing connection URLs.
