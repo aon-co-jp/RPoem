@@ -260,7 +260,7 @@ dependencies = [
  "nom 7.1.3",
  "num-traits",
  "rusticata-macros",
- "thiserror 2.0.21",
+ "thiserror",
  "time",
 ]
 
@@ -329,7 +329,7 @@ dependencies = [
  "serde_urlencoded",
  "static_assertions_next",
  "tempfile",
- "thiserror 2.0.21",
+ "thiserror",
 ]
 
 [[package]]
@@ -346,7 +346,7 @@ dependencies = [
  "quote",
  "strum 0.27.2",
  "syn 2.0.119",
- "thiserror 2.0.21",
+ "thiserror",
 ]
 
 [[package]]
@@ -995,7 +995,7 @@ dependencies = [
  "rand 0.9.5",
  "serde",
  "serde_json",
- "thiserror 2.0.21",
+ "thiserror",
  "tokio",
  "tracing",
  "twox-hash",
@@ -1021,7 +1021,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d7ddab58fabf3bdde7b6fa401f72b9abc7566ff015264c89aaaa71cf1d173d06"
 dependencies = [
  "bytes",
- "thiserror 2.0.21",
+ "thiserror",
 ]
 
 [[package]]
@@ -2092,7 +2092,7 @@ dependencies = [
  "rstar 0.8.4",
  "rstar 0.9.3",
  "serde",
- "thiserror 2.0.21",
+ "thiserror",
 ]
 
 [[package]]
@@ -2214,7 +2214,7 @@ dependencies = [
  "pest_derive",
  "serde",
  "serde_json",
- "thiserror 2.0.21",
+ "thiserror",
 ]
 
 [[package]]
@@ -2487,7 +2487,7 @@ dependencies = [
  "ipnet",
  "jni",
  "rand 0.10.3",
- "thiserror 2.0.21",
+ "thiserror",
  "tinyvec",
  "tokio",
  "tracing",
@@ -2508,7 +2508,7 @@ dependencies = [
  "prefix-trie",
  "rand 0.10.3",
  "ring",
- "thiserror 2.0.21",
+ "thiserror",
  "tinyvec",
  "tracing",
  "url",
@@ -2535,7 +2535,7 @@ dependencies = [
  "resolv-conf",
  "smallvec",
  "system-configuration",
- "thiserror 2.0.21",
+ "thiserror",
  "tokio",
  "tracing",
 ]
@@ -2972,7 +2972,7 @@ dependencies = [
  "jni-sys",
  "log",
  "simd_cesu8",
- "thiserror 2.0.21",
+ "thiserror",
  "walkdir",
  "windows-link",
 ]
@@ -3225,7 +3225,7 @@ dependencies = [
  "rayon",
  "sha2 0.11.1",
  "stringprep",
- "thiserror 2.0.21",
+ "thiserror",
  "weezl",
 ]
 
@@ -3473,7 +3473,7 @@ dependencies = [
  "stringprep",
  "strsim",
  "take_mut",
- "thiserror 2.0.21",
+ "thiserror",
  "tokio",
  "tokio-rustls",
  "tokio-util",
@@ -3567,7 +3567,7 @@ checksum = "4ddcb8865ad3d9950f22f42ffa0ef0aecbfbf191867b3122413602b0a360b2a6"
 dependencies = [
  "cc",
  "libc",
- "thiserror 2.0.21",
+ "thiserror",
  "winapi",
 ]
 
@@ -3786,7 +3786,7 @@ dependencies = [
  "schemars",
  "serde",
  "serde_json",
- "sonic-rs 0.5.10",
+ "sonic-rs",
 ]
 
 [[package]]
@@ -3795,7 +3795,7 @@ version = "0.1.0"
 dependencies = [
  "serde",
  "serde_json",
- "sonic-rs 0.5.10",
+ "sonic-rs",
  "tokio",
 ]
 
@@ -3818,7 +3818,7 @@ dependencies = [
  "redis",
  "serde",
  "serde_json",
- "sonic-rs 0.5.10",
+ "sonic-rs",
  "tokio",
 ]
 
@@ -3871,7 +3871,7 @@ dependencies = [
  "prost-reflect",
  "prost-types",
  "reqwest",
- "rust-json",
+ "rjson",
  "serde_json",
  "tokio",
 ]
@@ -3882,7 +3882,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "serde",
- "thiserror 2.0.21",
+ "thiserror",
 ]
 
 [[package]]
@@ -3962,7 +3962,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.11.1",
- "sonic-rs 0.5.10",
+ "sonic-rs",
  "tokio",
  "tracing",
  "uuid",
@@ -4034,7 +4034,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.11.1",
- "sonic-rs 0.5.10",
+ "sonic-rs",
  "subsetter",
  "ttf-parser",
  "ureq",
@@ -4051,7 +4051,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.11.1",
- "sonic-rs 0.5.10",
+ "sonic-rs",
  "tokio",
 ]
 
@@ -4149,7 +4149,7 @@ dependencies = [
  "redis",
  "reqwest",
  "ring",
- "rust-json",
+ "rjson",
  "rustls",
  "rustls-pemfile",
  "schemars",
@@ -4157,7 +4157,7 @@ dependencies = [
  "serde_json",
  "sha1 0.11.0",
  "sha2 0.11.1",
- "sonic-rs 0.5.10",
+ "sonic-rs",
  "tokio",
  "tokio-rustls",
  "tokio-tungstenite 0.30.0",
@@ -4170,7 +4170,7 @@ name = "open-runo-rustjson"
 version = "0.1.0"
 dependencies = [
  "serde_json",
- "thiserror 2.0.21",
+ "thiserror",
 ]
 
 [[package]]
@@ -4192,7 +4192,7 @@ dependencies = [
  "open-runo-db",
  "serde",
  "serde_json",
- "sonic-rs 0.5.10",
+ "sonic-rs",
  "tokio",
  "uuid",
 ]
@@ -4208,7 +4208,7 @@ dependencies = [
  "redis",
  "serde",
  "serde_json",
- "sonic-rs 0.5.10",
+ "sonic-rs",
  "tokio",
 ]
 
@@ -4255,7 +4255,7 @@ dependencies = [
  "chrono",
  "serde",
  "serde_json",
- "thiserror 2.0.21",
+ "thiserror",
  "uuid",
 ]
 
@@ -4272,9 +4272,9 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.11.1",
- "sonic-rs 0.5.10",
+ "sonic-rs",
  "sqlx",
- "thiserror 2.0.21",
+ "thiserror",
  "tokio",
  "tracing",
  "tracing-subscriber",
@@ -4304,7 +4304,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.11.1",
- "sonic-rs 0.5.10",
+ "sonic-rs",
  "subtle",
  "tokio",
  "tokio-rustls",
@@ -4319,7 +4319,7 @@ dependencies = [
  "bitflags",
  "serde",
  "sha2 0.11.1",
- "thiserror 2.0.21",
+ "thiserror",
  "tracing",
  "windows",
  "zfs_accel_hlsl",
@@ -4341,7 +4341,7 @@ dependencies = [
  "futures-sink",
  "js-sys",
  "pin-project-lite",
- "thiserror 2.0.21",
+ "thiserror",
  "tracing",
 ]
 
@@ -4372,7 +4372,7 @@ dependencies = [
  "opentelemetry_sdk",
  "prost",
  "reqwest",
- "thiserror 2.0.21",
+ "thiserror",
  "tokio",
 ]
 
@@ -4400,7 +4400,7 @@ dependencies = [
  "percent-encoding",
  "portable-atomic",
  "rand 0.9.5",
- "thiserror 2.0.21",
+ "thiserror",
  "tokio",
  "tokio-stream",
 ]
@@ -4770,7 +4770,7 @@ dependencies = [
  "smallvec",
  "sse-codec",
  "sync_wrapper",
- "thiserror 2.0.21",
+ "thiserror",
  "tokio",
  "tokio-stream",
  "tokio-tungstenite 0.27.0",
@@ -4971,7 +4971,7 @@ dependencies = [
  "prost-reflect",
  "prost-types",
  "protox-parse",
- "thiserror 2.0.21",
+ "thiserror",
 ]
 
 [[package]]
@@ -4983,7 +4983,7 @@ dependencies = [
  "logos",
  "miette",
  "prost-types",
- "thiserror 2.0.21",
+ "thiserror",
 ]
 
 [[package]]
@@ -5035,7 +5035,7 @@ dependencies = [
  "rustc-hash",
  "rustls",
  "socket2",
- "thiserror 2.0.21",
+ "thiserror",
  "tokio",
  "tracing",
  "web-time",
@@ -5058,7 +5058,7 @@ dependencies = [
  "rustls",
  "rustls-pki-types",
  "slab",
- "thiserror 2.0.21",
+ "thiserror",
  "tinyvec",
  "tracing",
  "web-time",
@@ -5491,6 +5491,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "rjson"
+version = "0.1.0"
+source = "git+https://github.com/aon-co-jp/RJSON#f7cfc622b1b84df770b32fe5c1e0f1cdda3a39f6"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sonic-rs",
+ "thiserror",
+]
+
+[[package]]
 name = "rkyv"
 version = "0.8.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5617,17 +5628,6 @@ dependencies = [
  "num-traits",
  "serde",
  "smallvec",
-]
-
-[[package]]
-name = "rust-json"
-version = "0.1.0"
-source = "git+https://github.com/aon-co-jp/RS-JSON#ebd7aed1a52d1f4a808d261522fa0a8ea028c747"
-dependencies = [
- "serde",
- "serde_json",
- "sonic-rs 0.3.17",
- "thiserror 1.0.69",
 ]
 
 [[package]]
@@ -6205,26 +6205,6 @@ dependencies = [
 
 [[package]]
 name = "sonic-rs"
-version = "0.3.17"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0275f9f2f07d47556fe60c2759da8bc4be6083b047b491b2d476aa0bfa558eb1"
-dependencies = [
- "bumpalo",
- "bytes",
- "cfg-if",
- "faststr",
- "itoa",
- "ref-cast",
- "ryu",
- "serde",
- "simdutf8",
- "sonic-number",
- "sonic-simd",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "sonic-rs"
 version = "0.5.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "756586caeeb21126a57c17d1ef2b9386e2613ba784aae0f27104f5e9982335ec"
@@ -6240,7 +6220,7 @@ dependencies = [
  "simdutf8",
  "sonic-number",
  "sonic-simd",
- "thiserror 2.0.21",
+ "thiserror",
  "zmij",
 ]
 
@@ -6310,7 +6290,7 @@ dependencies = [
  "serde_json",
  "sha2 0.11.1",
  "smallvec",
- "thiserror 2.0.21",
+ "thiserror",
  "tokio",
  "tokio-stream",
  "tracing",
@@ -6380,7 +6360,7 @@ dependencies = [
  "sha1 0.11.0",
  "sha2 0.11.1",
  "sqlx-core",
- "thiserror 2.0.21",
+ "thiserror",
  "tracing",
  "uuid",
 ]
@@ -6416,7 +6396,7 @@ dependencies = [
  "smallvec",
  "sqlx-core",
  "stringprep",
- "thiserror 2.0.21",
+ "thiserror",
  "tracing",
  "uuid",
  "whoami",
@@ -6442,7 +6422,7 @@ dependencies = [
  "percent-encoding",
  "serde",
  "sqlx-core",
- "thiserror 2.0.21",
+ "thiserror",
  "tracing",
  "url",
  "uuid",
@@ -6638,7 +6618,7 @@ dependencies = [
  "phf 0.14.0",
  "rust_decimal",
  "surrealdb-types",
- "thiserror 2.0.21",
+ "thiserror",
  "tokio",
  "unicase",
  "wasm-bindgen-futures",
@@ -6675,7 +6655,7 @@ dependencies = [
  "sha2 0.10.9",
  "stringprep",
  "subtle",
- "thiserror 2.0.21",
+ "thiserror",
  "tracing",
 ]
 
@@ -6687,7 +6667,7 @@ checksum = "d45bbc715277fc2eedd3bbde29bb6de4f193fb5e371bee06aff33857db00b62b"
 dependencies = [
  "chrono",
  "logos",
- "thiserror 2.0.21",
+ "thiserror",
  "uuid",
 ]
 
@@ -6725,7 +6705,7 @@ dependencies = [
  "surrealdb-common",
  "surrealdb-iam",
  "surrealdb-types",
- "thiserror 2.0.21",
+ "thiserror",
  "tracing",
  "url",
  "uuid",
@@ -6765,7 +6745,7 @@ dependencies = [
  "surrealdb-parse-common",
  "surrealdb-protocol",
  "surrealdb-types-derive",
- "thiserror 2.0.21",
+ "thiserror",
  "tracing",
  "ulid",
  "url",
@@ -6891,31 +6871,11 @@ dependencies = [
 
 [[package]]
 name = "thiserror"
-version = "1.0.69"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b6aaf5339b578ea85b50e080feb250a3e8ae8cfcdff9a461c9ec2904bc923f52"
-dependencies = [
- "thiserror-impl 1.0.69",
-]
-
-[[package]]
-name = "thiserror"
 version = "2.0.21"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "09e52cb86a36cede5cb101bf8908837b3e4c6e5e59fe7fd85c23fb56200d189e"
 dependencies = [
- "thiserror-impl 2.0.21",
-]
-
-[[package]]
-name = "thiserror-impl"
-version = "1.0.69"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4fee6c4efc90059e10f81e6d42c60a18f76588c3d74cb83a0b242a2b6c7504c1"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 2.0.119",
+ "thiserror-impl",
 ]
 
 [[package]]
@@ -7095,7 +7055,7 @@ dependencies = [
  "http",
  "httparse",
  "js-sys",
- "thiserror 2.0.21",
+ "thiserror",
  "tokio",
  "tokio-tungstenite 0.29.0",
  "wasm-bindgen",
@@ -7369,7 +7329,7 @@ dependencies = [
  "log",
  "rand 0.9.5",
  "sha1 0.10.7",
- "thiserror 2.0.21",
+ "thiserror",
  "utf-8",
 ]
 
@@ -7388,7 +7348,7 @@ dependencies = [
  "rustls",
  "rustls-pki-types",
  "sha1 0.10.7",
- "thiserror 2.0.21",
+ "thiserror",
  "url",
 ]
 
@@ -7405,7 +7365,7 @@ dependencies = [
  "log",
  "rand 0.10.3",
  "sha1 0.11.0",
- "thiserror 2.0.21",
+ "thiserror",
 ]
 
 [[package]]
@@ -7662,7 +7622,7 @@ dependencies = [
  "peniko",
  "png",
  "smallvec",
- "thiserror 2.0.21",
+ "thiserror",
 ]
 
 [[package]]
@@ -8197,7 +8157,7 @@ dependencies = [
  "oid-registry",
  "ring",
  "rusticata-macros",
- "thiserror 2.0.21",
+ "thiserror",
  "time",
 ]
 
@@ -8325,7 +8285,7 @@ name = "zfs_accel_hlsl"
 version = "0.0.1"
 dependencies = [
  "open-cpu",
- "thiserror 2.0.21",
+ "thiserror",
  "tracing",
 ]
 
