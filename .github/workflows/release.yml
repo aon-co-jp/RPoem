@@ -40,7 +40,7 @@ jobs:
       - name: Checkout sibling path dependencies (Cargo.toml uses ../<repo>)
         shell: bash
         run: |
-          for r in open-web-server RS-SmartTCP RS-JSON open-raid-z open-cpu; do
+          for r in open-web-server RS-SmartTCP RJSON open-raid-z open-cpu; do
             git clone --depth=1 https://github.com/aon-co-jp/$r.git ../$r
           done
       - uses: dtolnay/rust-toolchain@stable
@@ -74,7 +74,7 @@ jobs:
       - name: Checkout sibling path dependencies (Cargo.toml uses ../<repo>)
         shell: bash
         run: |
-          for r in open-web-server RS-SmartTCP RS-JSON open-raid-z open-cpu; do
+          for r in open-web-server RS-SmartTCP RJSON open-raid-z open-cpu; do
             git clone --depth=1 https://github.com/aon-co-jp/$r.git ../$r
           done
       - uses: dtolnay/rust-toolchain@stable
@@ -121,7 +121,7 @@ jobs:
       - name: Checkout sibling path dependencies (Cargo.toml uses ../<repo>)
         shell: bash
         run: |
-          for r in open-web-server RS-SmartTCP RS-JSON open-raid-z open-cpu; do
+          for r in open-web-server RS-SmartTCP RJSON open-raid-z open-cpu; do
             git clone --depth=1 https://github.com/aon-co-jp/$r.git ../$r
           done
       - uses: dtolnay/rust-toolchain@stable
