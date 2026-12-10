@@ -2253,3 +2253,7 @@ Status: the Rust GraphQL Federation foundation (the application-server side, Tom
 **English**
 - `open-runo-db` logged connection URLs verbatim, passwords included. They now go through `redact()`, which hides the user name, password and query (`d24e81d`). The subgraph-unreachable warning does the same.
 - Verified: `open-runo-db` tests, gateway build and clippy. **The production gateway binary was not replaced.** In production the database password was rotated the same day, and systemd `LogFilterPatterns` drops lines containing connection URLs.
+
+## 2026-12-10 major 更新 / Major updates
+- 日本語: jsonschema 0.65・hayro 0.10・wgpu 31(実験用 wgpu-browser-spike)へ更新。WSL で `cargo check --workspace` 成功、open-runo-pdf-ocr の試験も成功。wgpu はホスト向けの `cargo check` だけで、ブラウザ(wasm)での実行は未確認。本番の入れ替えなし。
+- English: Updated to jsonschema 0.65, hayro 0.10 and wgpu 31 (experimental wgpu-browser-spike). `cargo check --workspace` passes in WSL and the open-runo-pdf-ocr tests pass. wgpu was only checked for the host target, not run in a browser (wasm). No production swap.
