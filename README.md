@@ -1270,3 +1270,7 @@ Situação: a base em Rust do GraphQL Federation (o lado do servidor de aplicaç
 ## 2026-12-09 依存更新 / Dependency update
 **日本語**: url 2.5.9・serde_json 1.0.157・cookie 0.18.3(該当するもの)へ lock を更新(RUSTSEC-2026-0592/0649/0650/0659/0594)。cargo check 成功。本番の入れ替えは未実施。
 **English**: Updated lockfiles to url 2.5.9, serde_json 1.0.157 and cookie 0.18.3 where present. cargo check passes. No production swap yet.
+
+## 2026-12-10 major 更新 / Major updates
+- 日本語: jsonschema 0.65・hayro 0.10・wgpu 31(実験用 wgpu-browser-spike)へ更新。WSL で `cargo check --workspace` 成功、open-runo-pdf-ocr の試験も成功。wgpu はホスト向けの `cargo check` だけで、ブラウザ(wasm)での実行は未確認。本番の入れ替えなし。
+- English: Updated to jsonschema 0.65, hayro 0.10 and wgpu 31 (experimental wgpu-browser-spike). `cargo check --workspace` passes in WSL and the open-runo-pdf-ocr tests pass. wgpu was only checked for the host target, not run in a browser (wasm). No production swap.
