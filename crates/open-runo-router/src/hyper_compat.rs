@@ -1397,6 +1397,8 @@ pub struct Router {
     routes: Vec<Route>,
     /// Handler for `GET`/`HEAD` requests that no route matched (static files, catch-all pages).
     fallback: Option<Handler>,
+    /// Handler for requests of any method whose path matches no route (after `fallback`).
+    not_found: Option<Handler>,
 }
 
 impl std::fmt::Debug for Router {
@@ -1404,6 +1406,7 @@ impl std::fmt::Debug for Router {
         f.debug_struct("Router")
             .field("routes", &self.routes)
             .field("fallback", &self.fallback.is_some())
+            .field("not_found", &self.not_found.is_some())
             .finish()
     }
 }
@@ -1411,6 +1414,14 @@ impl std::fmt::Debug for Router {
 impl Router {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// Register a handler for requests of any method whose path matches no route (an app's own
+    /// 404 page, e.g. Flask's `@app.errorhandler(404)`). `GET`/`HEAD` go to `fallback` first when
+    /// one is set; a path that exists under another method still gets the router's 405.
+    pub fn not_found(mut self, handler: Handler) -> Self {
+        self.not_found = Some(handler);
+        self
     }
 
     /// Register a handler for `GET`/`HEAD` requests that match no route (for example static
@@ -1531,6 +1542,12 @@ impl Router {
             .routes
             .iter()
             .any(|r| self.match_path(r, &path).is_some());
+        if !path_exists {
+            if let Some(nf) = &self.not_found {
+                let handler = Arc::clone(nf);
+                return handler(req, Params(HashMap::new()));
+            }
+        }
         let (status, msg) = if path_exists {
             (StatusCode::METHOD_NOT_ALLOWED, "method not allowed")
         } else {
@@ -1548,6 +1565,23 @@ mod tests {
 
     fn h(status: StatusCode) -> Handler {
         Arc::new(move |_req, _params| Box::pin(async move { empty_status(status) }))
+    }
+
+    #[tokio::test]
+    async fn not_found_handles_any_method_but_keeps_405() {
+        let r = Router::new()
+            .route(Method::GET, "/a", h(StatusCode::OK))
+            .not_found(h(StatusCode::IM_A_TEAPOT));
+        let (addr, _handle) = serve(r, "127.0.0.1:0".parse().unwrap())
+            .await
+            .expect("bind");
+        let c = reqwest::Client::new();
+        let get = c.get(format!("http://{addr}/nope")).send().await.expect("get");
+        assert_eq!(get.status(), reqwest::StatusCode::IM_A_TEAPOT);
+        let post = c.post(format!("http://{addr}/nope")).send().await.expect("post");
+        assert_eq!(post.status(), reqwest::StatusCode::IM_A_TEAPOT);
+        let wrong = c.post(format!("http://{addr}/a")).send().await.expect("post /a");
+        assert_eq!(wrong.status(), reqwest::StatusCode::METHOD_NOT_ALLOWED);
     }
 
     #[tokio::test]
