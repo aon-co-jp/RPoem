@@ -295,4 +295,65 @@ mod tests {
             .unwrap();
         assert_eq!(e.code, code::INVALID_ARGUMENT);
     }
+
+    /// 実プロセスの通し: RPCで起動→TCP接続できる→停止→接続できない。
+    /// ダミーサーバーは`cargo build -p open-runo-appserver --bins`で先に作る(CIも同じ)。
+    #[tokio::test]
+    async fn real_process_register_and_stop() {
+        // 出力先の階層はCargoの版で変わるので、上の階層を順に探す。
+        let name = format!(
+            "open-runo-dummy-http-server{}",
+            std::env::consts::EXE_SUFFIX
+        );
+        let me = std::env::current_exe().unwrap();
+        let exe = me
+            .ancestors()
+            .map(|d| d.join(&name))
+            .find(|p| p.is_file())
+            .expect("build the dummy server first: cargo build -p open-runo-appserver --bins");
+        let port = std::net::TcpListener::bind("127.0.0.1:0")
+            .unwrap()
+            .local_addr()
+            .unwrap()
+            .port();
+        let s = svc();
+        let host = "real.example.jp";
+        let reachable = || std::net::TcpStream::connect(("127.0.0.1", port)).is_ok();
+        let r = call(
+            &s,
+            "AppServerRegisterProcess",
+            json!({"host": host, "poll_interval_ms": 100, "profile": {
+                "name": "real", "stack": "rust_poem", "command": exe,
+                "workdir": std::env::temp_dir(), "port": port,
+            }}),
+        )
+        .await
+        .unwrap();
+        assert_eq!(r["status"], "registered");
+        let mut up = false;
+        for _ in 0..100 {
+            if reachable() {
+                up = true;
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+        let st = call(&s, "AppServerProcessStatus", json!({ "host": host }))
+            .await
+            .unwrap();
+        call(&s, "AppServerStopProcess", json!({ "host": host }))
+            .await
+            .unwrap();
+        assert!(up, "process did not listen: {st}");
+        assert!(!st["status"].is_null());
+        let mut down = false;
+        for _ in 0..100 {
+            if !reachable() {
+                down = true;
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+        assert!(down, "process still listening after stop");
+    }
 }
