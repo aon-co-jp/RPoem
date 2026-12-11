@@ -3676,7 +3676,7 @@ dependencies = [
 name = "open-runo-connect-core"
 version = "0.1.0"
 dependencies = [
- "base64 0.23.1",
+ "rstd-base64",
  "serde_json",
 ]
 
@@ -3705,8 +3705,8 @@ name = "open-runo-core"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "rstd-thiserror",
  "serde",
- "thiserror",
 ]
 
 [[package]]
@@ -3813,8 +3813,8 @@ dependencies = [
 name = "open-runo-jwt"
 version = "0.1.0"
 dependencies = [
- "base64 0.23.1",
  "ring",
+ "rstd-base64",
  "serde",
  "serde_json",
 ]
@@ -3849,12 +3849,12 @@ dependencies = [
 name = "open-runo-pdf-ocr"
 version = "0.1.0"
 dependencies = [
- "base64 0.23.1",
  "hayro",
  "image",
  "lopdf",
  "open-runo-glyph",
  "open-runo-sr",
+ "rstd-base64",
  "serde",
  "serde_json",
  "sha2 0.11.1",
@@ -3935,7 +3935,6 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "async-trait",
- "base64 0.23.1",
  "bytes",
  "chrono",
  "flate2",
@@ -3973,6 +3972,7 @@ dependencies = [
  "reqwest",
  "ring",
  "rjson",
+ "rstd-base64",
  "rstd-jsonschema",
  "rustls",
  "rustls-pemfile",
@@ -3993,8 +3993,8 @@ dependencies = [
 name = "open-runo-rustjson"
 version = "0.1.0"
 dependencies = [
+ "rstd-thiserror",
  "serde_json",
- "thiserror",
 ]
 
 [[package]]
@@ -5296,7 +5296,7 @@ dependencies = [
 [[package]]
 name = "rjson"
 version = "0.1.0"
-source = "git+https://github.com/aon-co-jp/RJSON#f7cfc622b1b84df770b32fe5c1e0f1cdda3a39f6"
+source = "git+https://github.com/aon-co-jp/RJSON#de6ec9684349c45f1ab743f0217046f842f16b85"
 dependencies = [
  "serde",
  "serde_json",
@@ -5434,12 +5434,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "rstd-base64"
+version = "0.1.0"
+source = "git+https://github.com/aon-co-jp/RStd#bb748fe4cae9a75ca66825cbed4669256011559e"
+
+[[package]]
 name = "rstd-jsonschema"
 version = "0.1.0"
-source = "git+https://github.com/aon-co-jp/RStd#a307bb6ed23cf9ba9aeb80593f657f883a02a0c7"
+source = "git+https://github.com/aon-co-jp/RStd#bb748fe4cae9a75ca66825cbed4669256011559e"
 dependencies = [
  "rjson",
 ]
+
+[[package]]
+name = "rstd-thiserror"
+version = "0.1.0"
+source = "git+https://github.com/aon-co-jp/RStd#bb748fe4cae9a75ca66825cbed4669256011559e"
 
 [[package]]
 name = "rust_decimal"
