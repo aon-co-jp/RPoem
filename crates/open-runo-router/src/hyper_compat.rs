@@ -1360,6 +1360,7 @@ impl std::fmt::Debug for Route {
             .map(|s| match s {
                 Segment::Literal(l) => format!("/{l}"),
                 Segment::Param(p) => format!("/:{p}"),
+                Segment::Rest(p) => format!("/*{p}"),
             })
             .collect();
         write!(
@@ -1375,6 +1376,8 @@ impl std::fmt::Debug for Route {
 enum Segment {
     Literal(String),
     Param(String),
+    /// `*name` as the last segment: one or more remaining segments, joined with `/`.
+    Rest(String),
 }
 
 fn parse_pattern(pattern: &str) -> Vec<Segment> {
@@ -1385,6 +1388,8 @@ fn parse_pattern(pattern: &str) -> Vec<Segment> {
         .map(|s| {
             if let Some(name) = s.strip_prefix(':') {
                 Segment::Param(name.to_string())
+            } else if let Some(name) = s.strip_prefix('*').filter(|n| !n.is_empty()) {
+                Segment::Rest(name.to_string())
             } else {
                 Segment::Literal(s.to_string())
             }
@@ -1513,10 +1518,17 @@ impl Router {
             .split('/')
             .filter(|s| !s.is_empty())
             .collect();
-        if path_segments.len() != route.segments.len() {
+        let rest = matches!(route.segments.last(), Some(Segment::Rest(_)));
+        if (!rest && path_segments.len() != route.segments.len())
+            || (rest && path_segments.len() < route.segments.len())
+        {
             return None;
         }
         let mut params = HashMap::new();
+        if let Some(Segment::Rest(name)) = route.segments.last() {
+            let n = route.segments.len() - 1;
+            params.insert(name.clone(), path_segments[n..].join("/"));
+        }
         for (seg, actual) in route.segments.iter().zip(path_segments.iter()) {
             match seg {
                 Segment::Literal(lit) => {
@@ -1527,6 +1539,7 @@ impl Router {
                 Segment::Param(name) => {
                     params.insert(name.clone(), actual.to_string());
                 },
+                Segment::Rest(_) => {},
             }
         }
         Some(Params(params))
@@ -1621,6 +1634,24 @@ mod tests {
         let (a2, _h2) = serve(r2, "127.0.0.1:0".parse().unwrap()).await.expect("bind");
         let s2 = c.get(format!("http://{a2}/f/")).send().await.unwrap().status();
         assert_eq!(s2, 202);
+    }
+
+    #[tokio::test]
+    async fn rest_segment_matches_the_remaining_path() {
+        let r = Router::new()
+            .route(Method::GET, "/f/*p", Arc::new(|_req, params: Params| {
+                let v = params.get("p").unwrap_or("").to_string();
+                Box::pin(async move { text_response(StatusCode::OK, "text/plain", v) })
+            }))
+            .route(Method::GET, "/a/:x", h(StatusCode::ACCEPTED));
+        let (addr, _handle) = serve(r, "127.0.0.1:0".parse().unwrap()).await.expect("bind");
+        let c = reqwest::Client::new();
+        let t = c.get(format!("http://{addr}/f/a/b/c")).send().await.unwrap().text().await.unwrap();
+        assert_eq!(t, "a/b/c");
+        let one = c.get(format!("http://{addr}/f/z")).send().await.unwrap().text().await.unwrap();
+        assert_eq!(one, "z");
+        assert_eq!(c.get(format!("http://{addr}/f")).send().await.unwrap().status(), 404);
+        assert_eq!(c.get(format!("http://{addr}/a/1/2")).send().await.unwrap().status(), 404);
     }
 
     #[tokio::test]
