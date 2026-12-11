@@ -1276,3 +1276,8 @@ Situação: a base em Rust do GraphQL Federation (o lado do servidor de aplicaç
 ## 2026-12-10 major 更新 / Major updates
 - 日本語: jsonschema 0.65・hayro 0.10・wgpu 31(実験用 wgpu-browser-spike)へ更新。WSL で `cargo check --workspace` 成功、open-runo-pdf-ocr の試験も成功。wgpu はホスト向けの `cargo check` だけで、ブラウザ(wasm)での実行は未確認。本番の入れ替えなし。
 - English: Updated to jsonschema 0.65, hayro 0.10 and wgpu 31 (experimental wgpu-browser-spike). `cargo check --workspace` passes in WSL and the open-runo-pdf-ocr tests pass. wgpu was only checked for the host target, not run in a browser (wasm). No production swap.
+
+## 2026-12-12 アプリサーバーRPCの実プロセス通し試験 / Real-process test for the appserver RPCs
+- 日本語: `AppServerRegisterProcess` で実プロセス(ダミーHTTPサーバー)を起動→TCP接続できる→`AppServerStopProcess`で停止→接続できない、をゲートウェイの試験に追加(WSL Ubuntu-24.04で成功、gateway試験4件、rustfmt差分なし)。ダミーは `cargo build -p open-runo-appserver --bins` で先に作る(CIは対応済み)。本番の入れ替えなし。
+- English: Added a gateway test that starts a real process (the dummy HTTP server) through `AppServerRegisterProcess`, checks it accepts TCP, stops it with `AppServerStopProcess` and checks it no longer does (passes in WSL Ubuntu-24.04; 4 gateway tests, no rustfmt diff). Build the dummy first with `cargo build -p open-runo-appserver --bins` (CI already does). No production swap.
+- 再開メッセージ / Resume: `aon-co-jp/RPoem` と `runo` を clone し各 PORTING.md 末尾を読む。確認不要、実測してから完了、秘密は書かない、新RESTなし、返答は日本語のみ。 / Clone `aon-co-jp/RPoem` and `runo`, read the end of each PORTING.md; no confirmation needed, verify before done, no secrets, no new REST.
