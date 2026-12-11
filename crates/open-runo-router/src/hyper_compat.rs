@@ -1345,6 +1345,8 @@ pub mod tls {
 struct Route {
     method: Method,
     segments: Vec<Segment>,
+    /// The pattern ended in `/` (only matters with [`Router::strict_slashes`]).
+    trailing: bool,
     handler: Handler,
 }
 
@@ -1399,6 +1401,8 @@ pub struct Router {
     fallback: Option<Handler>,
     /// Handler for requests of any method whose path matches no route (after `fallback`).
     not_found: Option<Handler>,
+    /// When true, `/p` and `/p/` are different paths (off by default).
+    strict_slashes: bool,
 }
 
 impl std::fmt::Debug for Router {
@@ -1431,9 +1435,17 @@ impl Router {
         self
     }
 
+    /// Treat a trailing slash as significant: a route registered as `/p/` no longer matches
+    /// `/p` and vice versa (as Werkzeug/Flask routing does). Off by default, where both match.
+    pub fn strict_slashes(mut self, on: bool) -> Self {
+        self.strict_slashes = on;
+        self
+    }
+
     pub fn route(mut self, method: Method, pattern: &str, handler: Handler) -> Self {
         self.routes.push(Route {
             method,
+            trailing: pattern.len() > 1 && pattern.ends_with('/'),
             segments: parse_pattern(pattern),
             handler,
         });
@@ -1459,15 +1471,15 @@ impl Router {
     /// tests wrapping a single synthetic route in `with_cors` at both
     /// `GET` and `OPTIONS` (see CLAUDE.md HANDOFF, 2026-07-11).
     pub fn with_cors_preflight(mut self) -> Self {
-        let candidates: Vec<Vec<Segment>> = self
+        let candidates: Vec<(Vec<Segment>, bool)> = self
             .routes
             .iter()
             .filter(|r| r.method != Method::OPTIONS)
-            .map(|r| r.segments.clone())
+            .map(|r| (r.segments.clone(), r.trailing))
             .collect();
 
         let mut added: Vec<Vec<Segment>> = Vec::new();
-        for segments in candidates {
+        for (segments, trailing) in candidates {
             let already_registered = self
                 .routes
                 .iter()
@@ -1480,6 +1492,7 @@ impl Router {
             self.routes.push(Route {
                 method: Method::OPTIONS,
                 segments,
+                trailing,
                 // `with_cors` answers OPTIONS itself (see its `is_preflight`
                 // branch) without ever calling the inner handler, so this
                 // inner handler is never actually invoked.
@@ -1492,6 +1505,9 @@ impl Router {
     }
 
     fn match_path(&self, route: &Route, path: &str) -> Option<Params> {
+        if self.strict_slashes && path != "/" && route.trailing != path.ends_with('/') {
+            return None;
+        }
         let path_segments: Vec<&str> = path
             .trim_matches('/')
             .split('/')
@@ -1582,6 +1598,29 @@ mod tests {
         assert_eq!(post.status(), reqwest::StatusCode::IM_A_TEAPOT);
         let wrong = c.post(format!("http://{addr}/a")).send().await.expect("post /a");
         assert_eq!(wrong.status(), reqwest::StatusCode::METHOD_NOT_ALLOWED);
+    }
+
+    #[tokio::test]
+    async fn strict_slashes_makes_trailing_slash_significant() {
+        let r = Router::new()
+            .strict_slashes(true)
+            .route(Method::GET, "/d/", h(StatusCode::OK))
+            .route(Method::GET, "/d", h(StatusCode::IM_A_TEAPOT))
+            .route(Method::GET, "/f", h(StatusCode::ACCEPTED));
+        let (addr, _handle) = serve(r, "127.0.0.1:0".parse().unwrap())
+            .await
+            .expect("bind");
+        let c = reqwest::Client::new();
+        let st = |p: &str| c.get(format!("http://{addr}{p}")).send();
+        assert_eq!(st("/d/").await.unwrap().status(), 200);
+        assert_eq!(st("/d").await.unwrap().status(), 418);
+        assert_eq!(st("/f").await.unwrap().status(), 202);
+        assert_eq!(st("/f/").await.unwrap().status(), 404);
+        // Default (non-strict) router: both forms match.
+        let r2 = Router::new().route(Method::GET, "/f", h(StatusCode::ACCEPTED));
+        let (a2, _h2) = serve(r2, "127.0.0.1:0".parse().unwrap()).await.expect("bind");
+        let s2 = c.get(format!("http://{a2}/f/")).send().await.unwrap().status();
+        assert_eq!(s2, 202);
     }
 
     #[tokio::test]
