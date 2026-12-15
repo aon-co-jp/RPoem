@@ -61,8 +61,13 @@ pub async fn spawn_listener(
     keys: UdpChannelKeys,
     stats: Arc<NoticeStats>,
 ) -> anyhow::Result<(SocketAddr, tokio::task::JoinHandle<()>)> {
-    let receiver = UdpReceiver::bind(bind_addr, &keys).await?;
-    let bound_addr = receiver.local_addr()?;
+    // The wire crate and router can use different anyhow implementations.
+    let receiver = UdpReceiver::bind(bind_addr, &keys)
+        .await
+        .map_err(|e| anyhow::anyhow!("bind UDP notice receiver: {e:#}"))?;
+    let bound_addr = receiver
+        .local_addr()
+        .map_err(|e| anyhow::anyhow!("read UDP notice address: {e:#}"))?;
     let handle = tokio::spawn(async move {
         loop {
             match receiver.recv_mutation().await {
