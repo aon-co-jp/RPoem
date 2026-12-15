@@ -1,5 +1,23 @@
 # API 方針(RPoem) / API policy (RPoem)
 
+## RGraphQL の互換性方針 / RGraphQL compatibility policy
+
+RPoem は open-cosmo の登録処理を同じソースで保持します。UDP 通知の受信処理ではライブラリ間のエラー型を変換します。
+
+RPoem keeps the same registration source as open-cosmo. The UDP notice receiver converts errors across library boundaries.
+
+内部・外部とも REST API を使用しません。VersionLessAPI では open-cosmo と登録済み GraphQL 操作を優先し、使用中のフィールドを維持します。廃止は利用実績を確認して段階的に行います。スキーマまたは Protobuf を配備する前に `wgc subgraph check` を実施します。
+
+Do not use internal or external REST APIs. Use open-cosmo with trusted GraphQL operations under VersionLessAPI. Keep active fields compatible, check usage before retirement and run `wgc subgraph check` before deploying schema or Protobuf changes.
+
+`RGraphQL::check` の上限は262144バイト、終端を含む16384トークン、深さ64、フラグメント64件です。登録時に一部の不正入力を除外できますが、正当な大規模文書も上限を超えれば拒否されます。移行前に既存操作を再検査します。認可・型検証・コスト制御は別途必須です。
+
+`RGraphQL::check` limits input to 262144 bytes, 16384 tokens including EOF, depth 64 and 64 fragments. Preflight filters some invalid input but may reject legitimate large documents. Recheck existing operations before migration. Authorization, schema validation and cost controls remain necessary.
+
+同梱は依存の固定に有効ですが、修正の取り込みが必要です。更新は専用ブランチで試験し、失敗時は直前の検証済み版を維持します。構造化データは RJSON を優先します。
+
+Bundling pins dependencies but requires explicit updates. Test changes on a dedicated branch and retain the last verified revision on failure. Prefer RJSON for structured data.
+
 ## 日本語
 正本は `aon-co-jp/runo` の `API-POLICY.md`。要点: REST は全廃し、新しい REST は作らない。管理操作は `open_runo.admin.v1.Admin`(gRPC。同じ定義を gRPC-web・Connect でも受ける)、ブラウザや `curl` からは Connect、GraphQL は問い合わせ(読み取り)専用。JSON の読み書きは RJSON に統一する。
 

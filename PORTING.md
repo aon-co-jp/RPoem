@@ -1,5 +1,32 @@
 # PORTING.md — RPoem お引越しファイル
 
+## RGraphQL の移植と検証 / Porting and testing RGraphQL
+
+RPoem は open-cosmo の登録処理を同じソースで保持します。UDP 通知の受信処理ではライブラリ間のエラー型を変換します。
+
+RPoem keeps the same registration source as open-cosmo. The UDP notice receiver converts errors across library boundaries.
+
+以下のリポジトリを同じ親ディレクトリに配置し、`RPoem` のルートで実行します。
+
+Check out the following repositories as siblings and run the commands from `RPoem`.
+
+`RPoem, RJSON, open-web-server, RS-SmartTCP, open-raid-z, open-cpu, open-cuda, open-directx`
+
+```sh
+cargo test --locked -p rgraphql --all-features
+cargo test --locked -p open-runo-persisted-queries
+cargo build --locked -p open-runo-appserver --bins
+cargo test --locked -p open-runo-gateway --lib
+```
+
+移植時は旧関数と新しい入口で同じ Query と Mutation を比較します。Subscription の構文は新しい入口で検証します。同梱版の更新では `crates/rgraphql/SOURCE` の参照先とソースを照合してください。両方の保存処理で未定義変数や構文エラーを拒否し、ハッシュから旧文書を復元できることを確認します。
+
+Compare query and mutation results through both APIs. Test subscription parsing through the new facade. For bundled builds, compare sources against `crates/rgraphql/SOURCE`. Verify rejection of undefined variables and syntax errors on both write paths and confirm retrieval by existing hashes.
+
+パーサー比較は正常7例の操作数とフラグメント数、不正3例の拒否を対象とします。実行結果の完全一致や通信性能を保証する試験ではありません。
+
+Parser comparison covers operation and fragment counts for seven valid inputs and rejection of three malformed inputs. It does not establish execution parity or throughput.
+
 > このファイル 1 枚で、**どのプロジェクトでも RPoem を導入・移設**できます。
 > open-e-gov / OpenRedmine / OpenWordPress など新プロジェクトのリポジトリに
 > このファイルをコピーして、上から順に進めてください。
