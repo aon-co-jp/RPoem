@@ -3868,10 +3868,12 @@ dependencies = [
 name = "open-runo-persisted-queries"
 version = "0.1.0"
 dependencies = [
+ "async-graphql-parser",
  "chrono",
  "hex",
  "open-runo-core",
  "open-runo-db",
+ "rgraphql",
  "serde",
  "serde_json",
  "sha2 0.11.1",
@@ -4077,9 +4079,9 @@ name = "open-web-server-core"
 version = "0.1.0"
 dependencies = [
  "chrono",
+ "rstd-thiserror",
  "serde",
  "serde_json",
- "thiserror",
  "uuid",
 ]
 
@@ -4087,18 +4089,18 @@ dependencies = [
 name = "open-web-server-ledger"
 version = "0.1.0"
 dependencies = [
- "anyhow",
  "async-trait",
  "chrono",
  "open-web-server-core",
  "open-web-server-wire",
  "reqwest",
+ "rstd-anyhow",
+ "rstd-thiserror",
  "serde",
  "serde_json",
  "sha2 0.11.1",
  "sonic-rs",
  "sqlx",
- "thiserror",
  "tokio",
  "tracing",
  "tracing-subscriber",
@@ -4111,7 +4113,6 @@ version = "0.1.0"
 dependencies = [
  "aggligator",
  "aggligator-transport-tcp",
- "anyhow",
  "bytes",
  "chacha20poly1305",
  "flate2",
@@ -4119,9 +4120,10 @@ dependencies = [
  "hmac 0.13.0",
  "open-web-server-core",
  "quinn",
- "rand 0.10.3",
  "rcgen",
  "rs-smarttcp",
+ "rstd-anyhow",
+ "rstd-rand",
  "rustls",
  "rustls-pemfile",
  "rustls-pki-types",
@@ -4141,9 +4143,9 @@ version = "0.0.1"
 dependencies = [
  "bincode",
  "bitflags",
+ "rstd-thiserror",
  "serde",
  "sha2 0.11.1",
- "thiserror",
  "tracing",
  "windows",
  "zfs_accel_hlsl",
@@ -5280,6 +5282,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "rgraphql"
+version = "0.3.0"
+
+[[package]]
 name = "ring"
 version = "0.17.14"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5355,8 +5361,8 @@ version = "0.2.0"
 dependencies = [
  "chacha20poly1305",
  "open_raid_z_core",
- "rand 0.10.3",
  "rcgen",
+ "rstd-rand",
  "zfs_accel_hlsl",
 ]
 
@@ -5434,22 +5440,40 @@ dependencies = [
 ]
 
 [[package]]
+name = "rstd-anyhow"
+version = "0.1.0"
+source = "git+https://github.com/aon-co-jp/RStd#662c4d6c7cc8f59d1d2e2dba7f6279934f9d926e"
+
+[[package]]
 name = "rstd-base64"
 version = "0.1.0"
-source = "git+https://github.com/aon-co-jp/RStd#bb748fe4cae9a75ca66825cbed4669256011559e"
+source = "git+https://github.com/aon-co-jp/RStd#662c4d6c7cc8f59d1d2e2dba7f6279934f9d926e"
+
+[[package]]
+name = "rstd-crypto"
+version = "0.1.0"
+source = "git+https://github.com/aon-co-jp/RStd#662c4d6c7cc8f59d1d2e2dba7f6279934f9d926e"
 
 [[package]]
 name = "rstd-jsonschema"
 version = "0.1.0"
-source = "git+https://github.com/aon-co-jp/RStd#bb748fe4cae9a75ca66825cbed4669256011559e"
+source = "git+https://github.com/aon-co-jp/RStd#662c4d6c7cc8f59d1d2e2dba7f6279934f9d926e"
 dependencies = [
  "rjson",
 ]
 
 [[package]]
+name = "rstd-rand"
+version = "0.1.0"
+source = "git+https://github.com/aon-co-jp/RStd#662c4d6c7cc8f59d1d2e2dba7f6279934f9d926e"
+dependencies = [
+ "rstd-crypto",
+]
+
+[[package]]
 name = "rstd-thiserror"
 version = "0.1.0"
-source = "git+https://github.com/aon-co-jp/RStd#bb748fe4cae9a75ca66825cbed4669256011559e"
+source = "git+https://github.com/aon-co-jp/RStd#662c4d6c7cc8f59d1d2e2dba7f6279934f9d926e"
 
 [[package]]
 name = "rust_decimal"
@@ -8069,7 +8093,7 @@ name = "zfs_accel_hlsl"
 version = "0.0.1"
 dependencies = [
  "open-cpu",
- "thiserror",
+ "rstd-thiserror",
  "tracing",
 ]
 
