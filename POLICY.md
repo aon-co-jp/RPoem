@@ -745,3 +745,9 @@ Keep the ledger adapter dependency test-only. Check compatibility with the sibli
 ~~~sh
 cargo test --locked -p open-runo-router -p open-runo-poem-compat -p open-runo-persisted-queries
 ~~~
+
+## 2026-12-16 / Work paused / 作業停止時点の記録
+
+Keep the ledger error adapter test-only. Check the clean revision separately because the local test tree included other changes.
+
+台帳のエラー型の調整はテストに限定します。検証時に別のローカル変更があったため、公開コミット単独でも再検証します。
