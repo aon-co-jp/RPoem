@@ -3974,6 +3974,7 @@ dependencies = [
  "reqwest",
  "ring",
  "rjson",
+ "rstd-anyhow",
  "rstd-base64",
  "rstd-jsonschema",
  "rustls",

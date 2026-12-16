@@ -92,10 +92,10 @@ struct InMemoryWal {
 
 #[async_trait::async_trait]
 impl WriteAheadLog for InMemoryWal {
-    async fn append(&self, _req: &MutationRequest) -> anyhow::Result<()> {
+    async fn append(&self, _req: &MutationRequest) -> ledger_anyhow::Result<()> {
         Ok(())
     }
-    async fn mark_committed(&self, key: &str, commit_id: &str) -> anyhow::Result<()> {
+    async fn mark_committed(&self, key: &str, commit_id: &str) -> ledger_anyhow::Result<()> {
         if let Some(receipt) = self
             .processed
             .lock()
@@ -109,7 +109,7 @@ impl WriteAheadLog for InMemoryWal {
     async fn is_already_processed(
         &self,
         key: &str,
-    ) -> anyhow::Result<Option<open_web_server_core::MutationReceipt>> {
+    ) -> ledger_anyhow::Result<Option<open_web_server_core::MutationReceipt>> {
         Ok(self
             .processed
             .lock()

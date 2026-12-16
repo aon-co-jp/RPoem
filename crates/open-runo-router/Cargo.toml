@@ -126,6 +126,8 @@ redis-session = ["dep:redis"]
 clickhouse = ["open-runo-observability/clickhouse"]
 
 [dev-dependencies]
+# Match the error type used by open-web-server-ledger::WriteAheadLog.
+ledger-anyhow = { package = "rstd-anyhow", git = "https://github.com/aon-co-jp/RStd" }
 open-runo-proto = { workspace = true, features = ["client"] }
 poem = { workspace = true, features = ["test"] }
 reqwest = { version = "0.13", default-features = false, features = ["json", "query", "rustls", "multipart"] }
