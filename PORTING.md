@@ -2309,3 +2309,11 @@ At `00bedd8`, the ledger test uses `rstd-anyhow`. The local router, compatibilit
 Verify `WriteAheadLog` against the sibling open-web-server checkout after relocation.
 
 移行後に隣接する open-web-server と `WriteAheadLog` の型を再確認します。
+
+## RPoem — migration checklist / 移行時の確認
+
+For persisted queries, test a registered operation and an unknown identifier. Compare the router responses against the expected schema.
+
+保存済みクエリでは登録済み操作と未知の識別子を試し、ルーターの応答を期待するスキーマと照合します。
+
+Record the revision, environment, expected and actual results. / 対象コミット、環境、期待値、実測値を記録します。
