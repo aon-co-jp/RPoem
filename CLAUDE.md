@@ -10423,3 +10423,11 @@ Expire the session between rendering and submission. Reject the write and clear 
 描画から送信までの間にセッションを失効させ、書き込みが拒否されて古い表示状態が消えることを確認します。
 
 Check [PORTING.md](PORTING.md) and [POLICY.md](POLICY.md). Keep proposals separate from measured results. / 設計案と実測結果を区別します。 [AGENTS.md](AGENTS.md)
+
+## Open choice / 未決の選択肢
+
+Compare a single approach with a hybrid and selective reuse. Explain the added maintenance cost for solo and team projects. Keep the following trial provisional. / 単独採用、併用、長所だけを取り入れる案を比較し、個人・チーム別に保守負担を示します。以下は未決の試行案です。
+
+Embed only public display fields and revalidate protected operations. Test session expiry and account changes.
+
+公開可能な表示項目だけを埋め込み、保護対象の操作は再検証します。失効時とアカウント切替時の挙動を確認します。

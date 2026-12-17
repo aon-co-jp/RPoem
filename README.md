@@ -1329,3 +1329,9 @@ For persisted queries, test a registered operation and an unknown identifier. Co
 Keep request-specific rendering on Hyper + Tokio. Resolve the session before SSR and authorize each subsequent operation again.
 
 [Reaxt](https://github.com/aon-co-jp/Reaxt/blob/main/HYBRID.md) · [Rnpm](https://github.com/aon-co-jp/Rnpm)
+
+## Open choice
+
+Embedding display state avoids a second fetch but can leave stale data. A fresh fetch costs a round trip.
+
+**Trial proposal** — Embed only public display fields and revalidate protected operations. Test session expiry and account changes.
