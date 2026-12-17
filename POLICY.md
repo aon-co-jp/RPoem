@@ -757,3 +757,13 @@ Keep the ledger error adapter test-only. Check the clean revision separately bec
 Report router tests separately from Rust type checks on generated templates.
 
 ルーターのテストと生成テンプレートの Rust 型検査は分けて報告します。
+
+## RPoem — design review / 設計審査
+
+Expire the session between rendering and submission. Reject the write and clear stale UI state.
+
+描画から送信までの間にセッションを失効させ、書き込みが拒否されて古い表示状態が消えることを確認します。
+
+Use one versionless Cosmo graph with trusted operations or generated ConnectRPC. No REST. Before subgraph or Protobuf deployment, run `wgc subgraph check` in CI. Deprecate fields and verify zero usage before removal.
+
+通信には Cosmo の単一グラフと許可済み操作または生成した ConnectRPC を使い、REST と版別経路は設けません。サブグラフや Protobuf の配備前に CI で `wgc subgraph check` を実行します。項目は非推奨化し、利用ゼロを確認してから削除します。

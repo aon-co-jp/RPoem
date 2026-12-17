@@ -10415,3 +10415,11 @@ Report router tests separately from Rust type checks on generated templates.
 ルーターのテストと生成テンプレートの Rust 型検査は分けて報告します。
 
 Use the checks in [AGENTS.md](AGENTS.md) for Claude, ChatGPT and Codex. / Claude、ChatGPT、Codex で同じ確認手順を使います。
+
+## RPoem — proposal review / 設計案の確認
+
+Expire the session between rendering and submission. Reject the write and clear stale UI state.
+
+描画から送信までの間にセッションを失効させ、書き込みが拒否されて古い表示状態が消えることを確認します。
+
+Check [PORTING.md](PORTING.md) and [POLICY.md](POLICY.md). Keep proposals separate from measured results. / 設計案と実測結果を区別します。 [AGENTS.md](AGENTS.md)

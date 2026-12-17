@@ -1321,3 +1321,9 @@ At `00bedd8`, the ledger test uses `rstd-anyhow`. The local router, compatibilit
 For persisted queries, test a registered operation and an unknown identifier. Compare the router responses against the expected schema.
 
 [PORTING.md](PORTING.md) · [POLICY.md](POLICY.md) · [AGENTS.md](AGENTS.md)
+
+## Design proposal
+
+Keep request-specific rendering on Hyper + Tokio. Resolve the session before SSR and authorize each subsequent operation again.
+
+[Reaxt](https://github.com/aon-co-jp/Reaxt/blob/main/HYBRID.md) · [Rnpm](https://github.com/aon-co-jp/Rnpm)
