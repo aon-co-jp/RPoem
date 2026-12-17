@@ -73,7 +73,7 @@ tokio/hyper で自前実装しています。
        │               │               │                │
        └───────GraphQL (POST /graphql)      ───────────┘
                            │
-                 ┌───────────────────┐        PostgreSQL :5432
+                 ┌───────────────────┐        MongoDB :27017
                  │  RPoem │──DUAL──┤
                  │  (このリポジトリ)  │        aruaru-db  :5433
                  └───────────────────┘        Redis / ClickHouse
@@ -102,7 +102,7 @@ tokio/hyper で自前実装しています。
   コスト学習、適応 TTL、先回り再生成（ユーザーが MISS を見ない）
 - 🔑 **KeyGuardian** — API キーの完全自動運用: SCIM 連動の自動発行/失効、
   利用パターン学習による盗難鍵の自動隔離→自動復帰
-- 🗄️ **DUAL DATABASE** — PostgreSQL + aruaru-db の二重化、整合性の
+- 🗄️ **DUAL DATABASE** — MongoDB + aruaru-db の二重化、整合性の
   自動検証・自動修復（欠損/破損を検知し正しい側で上書き）
 - 📦 **簡単お引越し・簡単復活** — 全 DATA + AI 学習を単一ポータブル JSON へ、
   二か所（ローカル + Google Drive 同期フォルダ）に自動バックアップ、
@@ -1333,3 +1333,17 @@ At `00bedd8`, the ledger test uses `rstd-anyhow`. The local router, compatibilit
 表示状態の埋め込みは再取得を省けますが古くなる可能性があります。再取得には通信が1往復必要です。
 
 **試行案** — 公開可能な表示項目だけを埋め込み、保護対象の操作は再検証します。失効時とアカウント切替時の挙動を確認します。
+
+## DUAL DB · aruaru-db + MongoDB
+
+切り替え前に既存データをバックアップし、移行後に内容を照合してください。
+
+`--features dual · DUAL_ARUARU_URL · DUAL_MONGODB_URI · DUAL_MONGODB_DATABASE`
+
+3つの環境変数をすべて指定してください。MongoDB はセッションなどの通常データ、aruaru-db は履歴を保存します。schemas など両方に書くテーブルでは片方だけ成功することがあります。既存データは自動移行されません。
+
+## VPS · aruaru-db
+
+VPS の通常運用では aruaru-db だけを使います。MongoDB は接続確認用に設定済みで、通常は停止しています。二重書き込みは無効です。
+
+The VPS uses aruaru-db alone. MongoDB is configured for connection tests and stays stopped during normal operation. Dual writes are disabled.
