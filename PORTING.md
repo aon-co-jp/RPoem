@@ -2329,3 +2329,17 @@ Expire the session between rendering and submission. Reject the write and clear 
 描画から送信までの間にセッションを失効させ、書き込みが拒否されて古い表示状態が消えることを確認します。
 
 [Reaxt](https://github.com/aon-co-jp/Reaxt/blob/main/HYBRID.md) · [Rnpm](https://github.com/aon-co-jp/Rnpm)
+
+## Open choice / 未決の選択肢
+
+Embedding display state avoids a second fetch but can leave stale data. A fresh fetch costs a round trip.
+
+表示状態の埋め込みは再取得を省けますが古くなる可能性があります。再取得には通信が1往復必要です。
+
+**Trial proposal / 試行案**
+
+Embed only public display fields and revalidate protected operations. Test session expiry and account changes.
+
+公開可能な表示項目だけを埋め込み、保護対象の操作は再検証します。失効時とアカウント切替時の挙動を確認します。
+
+Record the baseline, identical input, observed difference and reversal condition. / 基準構成、共通入力、実測差、元に戻す条件を記録します。
