@@ -751,3 +751,9 @@ cargo test --locked -p open-runo-router -p open-runo-poem-compat -p open-runo-pe
 Keep the ledger error adapter test-only. Check the clean revision separately because the local test tree included other changes.
 
 台帳のエラー型の調整はテストに限定します。検証時に別のローカル変更があったため、公開コミット単独でも再検証します。
+
+## RPoem — acceptance criteria / 判定基準
+
+Report router tests separately from Rust type checks on generated templates.
+
+ルーターのテストと生成テンプレートの Rust 型検査は分けて報告します。
