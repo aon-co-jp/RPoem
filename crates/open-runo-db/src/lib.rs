@@ -24,7 +24,7 @@
 //!
 //! | feature     | 内容                                          |
 //! |-------------|-----------------------------------------------|
-//! | `dual`      | `postgres` + `aruaru` — 標準 DUAL DATABASE    |
+//! | `dual`      | `mongodb` + `aruaru` — 標準 DUAL DATABASE    |
 //! | `single-pg` | `postgres` のみ                               |
 //! | `single-my` | `mysql` のみ — WordPress / Redmine 向け       |
 //! | `dev`       | (空: ローカル開発は `InMemoryBackend` を使う。SQLiteはCの依存を避けるため廃止、2026-11-18) |
@@ -917,10 +917,14 @@ pub mod mongo {
             let opts = ClientOptions::parse(url)
                 .await
                 .map_err(|e| AppError::Internal(format!("MongoDB url: {e}")))?;
-            let col = Client::with_options(opts)
+            let database = Client::with_options(opts)
                 .map_err(|e| AppError::Internal(format!("MongoDB client: {e}")))?
-                .database(db_name)
-                .collection::<Document>("kv_store");
+                .database(db_name);
+            database
+                .run_command(doc! { "ping": 1 })
+                .await
+                .map_err(|e| AppError::Internal(format!("MongoDB ping: {e}")))?;
+            let col = database.collection::<Document>("kv_store");
             tracing::info!(url = %crate::redact(url), db = db_name, "connected to MongoDB :27017");
             Ok(Self { collection: col })
         }

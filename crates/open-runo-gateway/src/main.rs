@@ -36,6 +36,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // `OPEN_RUNO_DB_URL`(例 `postgres://127.0.0.1:15434/aruaru`)があれば aruaru-db を永続バックエンドにする
     // (鍵の登録簿・書き込みが再起動後も残り、`Admin/DbMutate` がコミットIDを返す)。未設定ならメモリ上(開発用)。
     let state = match std::env::var("OPEN_RUNO_DB_URL") {
+        _ if ["DUAL_ARUARU_URL", "DUAL_MONGODB_URI", "DUAL_MONGODB_DATABASE"]
+            .iter()
+            .any(|key| std::env::var_os(key).is_some()) =>
+        {
+            Arc::new(AppState::from_db_env().await?)
+        }
         Ok(url) if !url.trim().is_empty() => {
             let backend = open_runo_db::aruaru::AruaruDbBackend::connect(url.trim())
                 .await
@@ -49,7 +55,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             tracing::warn!(
                 "OPEN_RUNO_DB_URL unset: in-memory database (no commit ids, nothing persisted)"
             );
-            Arc::new(AppState::new())
+            Arc::new(AppState::from_db_env().await?)
         },
     };
     let request_metrics = Arc::clone(&state.request_metrics);
