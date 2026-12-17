@@ -10407,3 +10407,11 @@ Status: the Rust GraphQL Federation foundation (the application-server side, Tom
 - 日本語: `AppServerRegisterProcess` で実プロセス(ダミーHTTPサーバー)を起動→TCP接続できる→`AppServerStopProcess`で停止→接続できない、をゲートウェイの試験に追加(WSL Ubuntu-24.04で成功、gateway試験4件、rustfmt差分なし)。ダミーは `cargo build -p open-runo-appserver --bins` で先に作る(CIは対応済み)。本番の入れ替えなし。
 - English: Added a gateway test that starts a real process (the dummy HTTP server) through `AppServerRegisterProcess`, checks it accepts TCP, stops it with `AppServerStopProcess` and checks it no longer does (passes in WSL Ubuntu-24.04; 4 gateway tests, no rustfmt diff). Build the dummy first with `cargo build -p open-runo-appserver --bins` (CI already does). No production swap.
 - 再開メッセージ / Resume: `aon-co-jp/RPoem` と `runo` を clone し各 PORTING.md 末尾を読む。確認不要、実測してから完了、秘密は書かない、新RESTなし、返答は日本語のみ。 / Clone `aon-co-jp/RPoem` and `runo`, read the end of each PORTING.md; no confirmation needed, verify before done, no secrets, no new REST.
+
+## RPoem — shared review / 共通レビュー
+
+Report router tests separately from Rust type checks on generated templates.
+
+ルーターのテストと生成テンプレートの Rust 型検査は分けて報告します。
+
+Use the checks in [AGENTS.md](AGENTS.md) for Claude, ChatGPT and Codex. / Claude、ChatGPT、Codex で同じ確認手順を使います。
