@@ -2317,3 +2317,15 @@ For persisted queries, test a registered operation and an unknown identifier. Co
 保存済みクエリでは登録済み操作と未知の識別子を試し、ルーターの応答を期待するスキーマと照合します。
 
 Record the revision, environment, expected and actual results. / 対象コミット、環境、期待値、実測値を記録します。
+
+## RPoem — proposed migration trial / 移行試験案
+
+Keep request-specific rendering on Hyper + Tokio. Resolve the session before SSR and authorize each subsequent operation again.
+
+Expire the session between rendering and submission. Reject the write and clear stale UI state.
+
+リクエスト固有の描画は Hyper + Tokio で行います。SSR の前にセッションを確認し、その後の操作ごとに認可を再評価します。
+
+描画から送信までの間にセッションを失効させ、書き込みが拒否されて古い表示状態が消えることを確認します。
+
+[Reaxt](https://github.com/aon-co-jp/Reaxt/blob/main/HYBRID.md) · [Rnpm](https://github.com/aon-co-jp/Rnpm)

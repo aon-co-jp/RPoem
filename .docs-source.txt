@@ -1,3 +1,3 @@
 source: aon-co-jp/RPoem
-commit: 4c99018a6014edab594dec533df0a0808c33a86e
-updated: 2026-12-17T11:07:13Z
+commit: 19119dedf24e3ac3e633a20109b75e4f3a5798a4
+updated: 2026-12-17T12:14:06Z
