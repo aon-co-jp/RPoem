@@ -32,7 +32,7 @@ open-runo решает эту проблему в корне с помощью *
 
 - 🧠 Самообучающийся ИИ (без затрат на внешние LLM) — адаптивный HTML-кэш, динамический TTL
 - 🔑 KeyGuardian — полностью автоматическое управление API-ключами (выпуск/отзыв через SCIM)
-- 🗄️ DUAL DATABASE — зеркалирование PostgreSQL + aruaru-db, автопроверка и автовосстановление
+- 🗄️ DUAL DATABASE — зеркалирование MongoDB + aruaru-db, автопроверка и автовосстановление
 - 📦 Простой перенос/восстановление — все данные + состояние ИИ в одном переносимом JSON
 - 🔀 Конвертация движков и распределённая интеграция — MySQL→PostgreSQL→CockroachDB одной командой
 - ⚡ VersionlessAPI — не нужно создавать `/v1 /v2` благодаря движку правил совместимости
@@ -67,3 +67,9 @@ poem-cosmo-tauri может участвовать в ней как Federation G
 ## Лицензия
 
 Apache-2.0 OR MIT (на выбор). Как внести вклад — см. [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## DUAL DB · aruaru-db + MongoDB
+
+Перед переключением сохраните резервную копию и проверьте данные.
+
+`--features dual · DUAL_ARUARU_URL · DUAL_MONGODB_URI · DUAL_MONGODB_DATABASE`
