@@ -1321,3 +1321,9 @@ At `00bedd8`, the ledger test uses `rstd-anyhow`. The local router, compatibilit
 保存済みクエリでは登録済み操作と未知の識別子を試し、ルーターの応答を期待するスキーマと照合します。
 
 [PORTING.md](PORTING.md) · [POLICY.md](POLICY.md) · [AGENTS.md](AGENTS.md)
+
+## 設計案
+
+リクエスト固有の描画は Hyper + Tokio で行います。SSR の前にセッションを確認し、その後の操作ごとに認可を再評価します。
+
+[Reaxt](https://github.com/aon-co-jp/Reaxt/blob/main/HYBRID.md) · [Rnpm](https://github.com/aon-co-jp/Rnpm)
