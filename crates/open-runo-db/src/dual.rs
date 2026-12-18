@@ -129,8 +129,7 @@ impl DualBackend {
     /// code path as DUAL DATABASE deployments.
     ///
     /// Both routing targets point to the same backend, so every
-    /// [`DatabaseTarget`] resolves to it. `Both` tables are written twice to
-    /// the same store, which is idempotent for a key-value upsert.
+    /// [`DatabaseTarget`] resolves to it. Shared tables perform one physical operation.
     ///
     /// ```rust,ignore
     /// let db = DualBackend::single(Arc::new(SqliteBackend::open(path)?));
@@ -243,8 +242,16 @@ impl DualBackend {
         Ok(found)
     }
 
+    fn effective_target(&self, table: &str) -> DatabaseTarget {
+        if self.is_single() {
+            DatabaseTarget::Aruaru
+        } else {
+            self.routing.resolve(table)
+        }
+    }
+
     fn resolve(&self, table: &str) -> (&dyn DbBackend, Option<&dyn DbBackend>) {
-        match self.routing.resolve(table) {
+        match self.effective_target(table) {
             DatabaseTarget::Postgres => (self.postgres.as_ref(), None),
             DatabaseTarget::Aruaru => (self.aruaru.as_ref(), None),
             DatabaseTarget::Both => (self.postgres.as_ref(), Some(self.aruaru.as_ref())),
@@ -265,7 +272,7 @@ impl DbBackend for DualBackend {
     }
 
     async fn put(&self, table: &str, key: &str, value: &str) -> Result<()> {
-        match self.routing.resolve(table) {
+        match self.effective_target(table) {
             DatabaseTarget::Postgres => self.postgres.put(table, key, value).await,
             DatabaseTarget::Aruaru => self.aruaru.put(table, key, value).await,
             DatabaseTarget::Both => {
@@ -291,7 +298,7 @@ impl DbBackend for DualBackend {
     }
 
     async fn delete(&self, table: &str, key: &str) -> Result<()> {
-        match self.routing.resolve(table) {
+        match self.effective_target(table) {
             DatabaseTarget::Postgres => self.postgres.delete(table, key).await,
             DatabaseTarget::Aruaru => self.aruaru.delete(table, key).await,
             DatabaseTarget::Both => {
@@ -395,6 +402,7 @@ mod tests {
         let db = DualBackend::single(Arc::clone(&inner));
 
         assert!(db.is_single());
+        assert!(db.resolve("schemas").1.is_none());
         assert_eq!(db.backend_name(), "dual(single)");
 
         // Every routing target lands in the same backend.
