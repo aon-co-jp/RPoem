@@ -1,0 +1,45 @@
+name: Publish easy-web documentation
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: easy-web-docs
+  cancel-in-progress: false
+jobs:
+  publish-docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Build categorized documentation
+        run: |
+          set -euo pipefail
+          builder="$GITHUB_WORKSPACE/scripts/guide-site"
+          git clone --quiet --filter=blob:none --no-checkout https://github.com/aon-co-jp/pl2pl.git "$RUNNER_TEMP/guide-tools"
+          git -C "$RUNNER_TEMP/guide-tools" checkout 3fa47c220b4c3b647a4ddde9e12d2962eb15fab9 -- scripts/guide-site
+          builder="$RUNNER_TEMP/guide-tools/scripts/guide-site"
+          npm ci --prefix "$builder" --ignore-scripts --no-audit --no-fund
+          node "$builder/build.cjs" "${GITHUB_REPOSITORY#*/}" "$RUNNER_TEMP/public"
+      - name: Publish static files to the dedicated branch
+        run: |
+          set -euo pipefail
+          ref=refs/heads/pl2pl-site
+          export GIT_INDEX_FILE="$RUNNER_TEMP/web-index"
+          git read-tree --empty
+          git --work-tree="$RUNNER_TEMP/public" add -f -A -- .
+          tree=$(git write-tree)
+          git cat-file -e "$tree:revision.txt"
+          parent=()
+          if git show-ref --verify --quiet refs/remotes/origin/pl2pl-site; then
+            parent=(-p refs/remotes/origin/pl2pl-site)
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          commit=$(git commit-tree "$tree" "${parent[@]}" -m "Publish docs from $(git rev-parse HEAD)")
+          git push origin "$commit:$ref"
