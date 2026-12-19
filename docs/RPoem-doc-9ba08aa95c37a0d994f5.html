@@ -1,0 +1,31 @@
+<!doctype html><html lang="hybrid-network"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RPoem · docs/i18n/hybrid-network/README.Chinese.md</title><style>
+:root{color-scheme:light dark;--ink:#172d43;--muted:#4b6176;--bg:#f6f9fc;--paper:#fff;--line:#d5e1eb;--link:#095ba7}
+@media(prefers-color-scheme:dark){:root{--ink:#eef5fc;--muted:#b4c7d8;--bg:#101822;--paper:#182535;--line:#344a61;--link:#8acaff}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:900px;padding:24px 16px 64px;color:var(--ink);background:var(--bg);font:17px/1.75 system-ui,sans-serif;overflow-wrap:anywhere}
+header,nav,.langs,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+a{color:var(--link);text-underline-offset:3px}
+summary{cursor:pointer;color:var(--link);font-weight:600}
+details{padding:10px 0}
+nav a,.langs a{padding:6px 12px;border:1px solid var(--line);border-radius:7px;background:var(--paper);text-decoration:none}
+nav a:hover,.langs a:hover{border-color:var(--link)}
+a[aria-current]{background:#125ca3;color:white}
+h1{font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.35;margin:24px 0}
+section{margin-top:2rem;border-top:2px solid var(--link);padding-top:1rem}h2{font-size:1.4rem;margin:0 0 12px}article h3{margin:0}
+article{scroll-margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:18px 0;padding:clamp(14px,3vw,28px)}
+article:target{border-color:var(--link)}
+pre{direction:ltr;overflow:auto;padding:16px;border-radius:8px;background:#102339;color:#e6f4ff;font:14px/1.6 monospace;text-align:left}
+footer,.label{font-size:.9rem;color:var(--muted)}
+table{display:block;overflow:auto}td,th{padding:.4rem;border:1px solid var(--line)}body{overflow-wrap:anywhere}</style><body><nav><a href="RPoem-catalog.html#usage">操作説明書 / User guide</a><a href="https://github.com/aon-co-jp/RPoem/blob/main/docs/i18n/hybrid-network/README.Chinese.md">GitHub</a></nav><main dir="auto"><h1>混合网络架构(摘要)</h1>
+<p><strong>使命(v0.2合并):</strong> 对绝不能丢失的数据实现有保证的传递与读写——涵盖3D网络游戏付费道具、网络金融、网络证券。速度与四层传输是为此使命服务的,而非与之竞争。</p>
+<p><strong>目标:</strong> 将四层传输栈(原始UDP → QUIC/HTTP3 → TCP回退 → GraphQL联邦多路复用)与 <code>aruaru-db</code> 的ACID保证、<code>open-raid-z</code> 的ZFS风格完整性相结合,覆盖 <code>open-runo</code>、<code>poem-cosmo-tauri</code>、<code>open-web-server</code>、<code>aruaru-db</code>、<code>open-raid-z</code> 各项目。</p>
+<p><strong>现状:</strong> <code>aruaru-db</code> 的Poem集成已验证高性能;与 <code>open-runo</code> 的SQL UPSERT兼容性仍是待解决问题。<code>open-raid-z</code> 已实现非对齐I/O与迁移工具,但在Linux CI上无法使用Windows原生类型。<code>open-web-server</code> 尚未审计。</p>
+<p><strong>后续步骤:</strong> (1) 修复UPSERT解析器问题,(2) 审计 <code>open-web-server</code>,(3) 定义共享传输协商契约,(4) 将ZFS风格校验和接入数据库写入路径,(5) 最后再构建QUIC/UDP快速路径。</p>
+<p>详见 <code>docs/HYBRID_NETWORK_ARCHITECTURE.md</code>。注意:本文档并非基于实时网络调研撰写,&quot;最先进&quot;相关说法在完成基准测试前应视为未经验证。</p>
+<p><strong>调研规则:</strong> 开发与维护应在需要时主动使用谷歌搜索和GitHub调研 —— 且应<strong>同时用日语和英语</strong>进行搜索,因为相关信息(博客文章、安全公告、issue)往往只出现在其中一种语言中。</p>
+<p><strong>更新(v0.6):</strong> 本次会话中 poem-cosmo-tauri 解决了多项此前搁置的问题(gRPC流式/反射、非Multipart上传、通过Redis实现EDFS、范围有限的Cosmo Connect字段),并修正了两处过时的文档错误。详情及因环境限制而真正搁置的项目请参见正文§0.6。</p>
+<p><strong>更新(v0.7):</strong> aruaru-db 现已实现与 open-raid-z 算法字节级相同的 ZFS 兼容校验和层,并与现有 ACID 事务实现了混合——每次写入都会计算校验和,每次读取都会验证,还有相当于 zpool scrub 的方法可查找所有损坏的行。详情及向其他仓库推广的步骤见 §0.7。</p>
+<p><strong>下次会话指令(v0.8):</strong> 继续在各仓库中融合 ZFS+ACID 混合技术,并通过日语和英语的 Google/GitHub 搜索(而非仅凭记忆)调研后实现四层四重传输栈(TCP-IP/UDP-IP/QUIC-MPQUIC/MPTCP-SCTP)——作为游戏道具/金融/证券/信用卡数据零丢失的统一管道,而非各自独立的功能。详见 §0.8。</p>
+<p><strong>更新(v0.9):</strong> 明确表述“Poem 与包含浏览器内执行能力的 Tauri 二者均从零开发并实现完全兼容复刻”。同时修正了 open-runo/poem-cosmo-tauri README 中过时的单向领先/镜像说法,并将文档链接列表左对齐。注:本次会话没有可用于 §0.8 调研指令的实时网络搜索工具。</p>
+</main></body></html>

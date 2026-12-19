@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RPoem · docs/ai-routing.md</title><style>
+:root{color-scheme:light dark;--ink:#172d43;--muted:#4b6176;--bg:#f6f9fc;--paper:#fff;--line:#d5e1eb;--link:#095ba7}
+@media(prefers-color-scheme:dark){:root{--ink:#eef5fc;--muted:#b4c7d8;--bg:#101822;--paper:#182535;--line:#344a61;--link:#8acaff}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:900px;padding:24px 16px 64px;color:var(--ink);background:var(--bg);font:17px/1.75 system-ui,sans-serif;overflow-wrap:anywhere}
+header,nav,.langs,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+a{color:var(--link);text-underline-offset:3px}
+summary{cursor:pointer;color:var(--link);font-weight:600}
+details{padding:10px 0}
+nav a,.langs a{padding:6px 12px;border:1px solid var(--line);border-radius:7px;background:var(--paper);text-decoration:none}
+nav a:hover,.langs a:hover{border-color:var(--link)}
+a[aria-current]{background:#125ca3;color:white}
+h1{font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.35;margin:24px 0}
+section{margin-top:2rem;border-top:2px solid var(--link);padding-top:1rem}h2{font-size:1.4rem;margin:0 0 12px}article h3{margin:0}
+article{scroll-margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:18px 0;padding:clamp(14px,3vw,28px)}
+article:target{border-color:var(--link)}
+pre{direction:ltr;overflow:auto;padding:16px;border-radius:8px;background:#102339;color:#e6f4ff;font:14px/1.6 monospace;text-align:left}
+footer,.label{font-size:.9rem;color:var(--muted)}
+table{display:block;overflow:auto}td,th{padding:.4rem;border:1px solid var(--line)}body{overflow-wrap:anywhere}</style><body><nav><a href="RPoem-catalog.html#other">その他 / Other</a><a href="https://github.com/aon-co-jp/RPoem/blob/main/docs/ai-routing.md">GitHub</a></nav><main dir="auto"><h1>AI Routing Engine</h1>
+<p>Implemented in <a href="https://github.com/aon-co-jp/RPoem/blob/main/crates/open-runo-ai-routing"><code>crates/open-runo-ai-routing</code></a>.</p>
+<h2>Scope (Phase 4)</h2>
+<ul>
+<li><code>Provider</code>: OpenAI / Anthropic Claude / Google Gemini / DeepSeek /
+Local LLM / custom OpenAI-compatible endpoints.</li>
+<li><code>RoutingPolicy</code>: <code>CostOptimized</code>, <code>LatencyOptimized</code>, <code>LocalFirst</code>,
+<code>PrivacyFirst</code>.</li>
+<li><code>route(candidates, policy, min_context_length) -&gt; Result&lt;&amp;Candidate&gt;</code>:
+filters candidates by required context length, then picks the best one
+for the given policy (cheapest, fastest, or local-preferring).</li>
+</ul>
+<h2>Design notes</h2>
+<ul>
+<li><code>PrivacyFirst</code> and <code>LocalFirst</code> currently share an implementation
+(prefer any local candidate, falling back to lowest latency). If these
+need to diverge — e.g. <code>PrivacyFirst</code> should never fall back to a cloud
+provider even if no local model qualifies — that's a policy change to
+make explicitly, with a test asserting the new behavior, rather than an
+implicit assumption.</li>
+<li>Cost/latency figures are caller-supplied (<code>Candidate</code> fields), not
+fetched live from providers. A future iteration could add a trait for
+pluggable cost/latency estimation sources.</li>
+</ul>
+<h2>Not yet implemented</h2>
+<p>Fallback routing on provider failure, hardware-aware routing, and the
+actual HTTP clients for each provider (see README §5) are not part of this
+crate yet — it currently only implements the <em>decision</em> of which provider
+to use, not the call itself.</p>
+</main></body></html>

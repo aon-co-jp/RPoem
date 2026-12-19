@@ -1,0 +1,320 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RPoem · README-Japan.md</title><style>
+:root{color-scheme:light dark;--ink:#172d43;--muted:#4b6176;--bg:#f6f9fc;--paper:#fff;--line:#d5e1eb;--link:#095ba7}
+@media(prefers-color-scheme:dark){:root{--ink:#eef5fc;--muted:#b4c7d8;--bg:#101822;--paper:#182535;--line:#344a61;--link:#8acaff}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:900px;padding:24px 16px 64px;color:var(--ink);background:var(--bg);font:17px/1.75 system-ui,sans-serif;overflow-wrap:anywhere}
+header,nav,.langs,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+a{color:var(--link);text-underline-offset:3px}
+summary{cursor:pointer;color:var(--link);font-weight:600}
+details{padding:10px 0}
+nav a,.langs a{padding:6px 12px;border:1px solid var(--line);border-radius:7px;background:var(--paper);text-decoration:none}
+nav a:hover,.langs a:hover{border-color:var(--link)}
+a[aria-current]{background:#125ca3;color:white}
+h1{font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.35;margin:24px 0}
+section{margin-top:2rem;border-top:2px solid var(--link);padding-top:1rem}h2{font-size:1.4rem;margin:0 0 12px}article h3{margin:0}
+article{scroll-margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:18px 0;padding:clamp(14px,3vw,28px)}
+article:target{border-color:var(--link)}
+pre{direction:ltr;overflow:auto;padding:16px;border-radius:8px;background:#102339;color:#e6f4ff;font:14px/1.6 monospace;text-align:left}
+footer,.label{font-size:.9rem;color:var(--muted)}
+table{display:block;overflow:auto}td,th{padding:.4rem;border:1px solid var(--line)}body{overflow-wrap:anywhere}</style><body><nav><a href="RPoem-catalog.html#usage">操作説明書 / User guide</a><a href="https://github.com/aon-co-jp/RPoem/blob/main/README-Japan.md">GitHub</a></nav><main dir="auto"><h1>RPoem</h1>
+<h2>RGraphQL の統合と互換性 / RGraphQL integration and compatibility</h2>
+<p>RPoem は open-cosmo の登録処理を同じソースで保持します。UDP 通知の受信処理ではライブラリ間のエラー型を変換します。</p>
+<p>RPoem keeps the same registration source as open-cosmo. The UDP notice receiver converts errors across library boundaries.</p>
+<table>
+<thead>
+<tr>
+<th>基盤 / Project</th>
+<th>機能・互換性 / Integration</th>
+<th>利点 / Benefit</th>
+<th>制約 / Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RGraphQL</td>
+<td>公開 API と構文解析 / Parsing and public API</td>
+<td>実行環境に依存しない事前検証 / Framework-independent checks</td>
+<td>型検証と実行は範囲外 / No schema validation or execution</td>
+</tr>
+<tr>
+<td>open-cosmo</td>
+<td>登録前に同梱ソースを実行 / Bundled source runs on registration</td>
+<td>不正な文書の保存を防ぐ / Reject invalid documents before storage</td>
+<td>更新ごとに同期が必要 / Copies must track upstream</td>
+</tr>
+<tr>
+<td>RPoem</td>
+<td>同じ登録処理をソースで同梱 / Same registration path in source</td>
+<td>サーバー側でも同じ判定 / Consistent server decisions</td>
+<td>別の依存環境でも要試験 / Separate dependency graph to test</td>
+</tr>
+<tr>
+<td>RPoRea</td>
+<td>RPoem の登録処理を再公開 / Re-export RPoem registration</td>
+<td>パーサーの重複なし / No extra parser copy</td>
+<td>兄弟リポジトリの配置が必要 / Requires sibling checkouts</td>
+</tr>
+<tr>
+<td>RFaRea</td>
+<td>open-cosmo のコア・合成・履歴のみ / Core, composition and registry only</td>
+<td>WASM にサーバー依存を含めない / No server dependencies in WASM</td>
+<td>RGraphQL の自動検査は未接続 / No automatic RGraphQL checks</td>
+</tr>
+</tbody>
+</table>
+<p>Query、Mutation、Subscription の構文を扱います。open-cosmo と RPoem は自動登録と明示登録に同じ検査を適用します。既存のハッシュ参照や直接実行には追加検査を行いません。完全な GraphQL 互換性や性能向上は未確認です。</p>
+<p>RGraphQL parses query, mutation and subscription syntax. Both registration paths in open-cosmo and RPoem share the same checks. Existing hash lookups and direct execution are unchanged. Full conformance and performance gains remain unverified.</p>
+<p><a href="https://github.com/aon-co-jp/RGraphQL">RGraphQL</a> · <a href="RPoem-doc-29ee6724c19056a786a7.html">移植と試験 / Porting and tests</a> · <a href="RPoem-doc-7bccec245164b8770638.html">運用方針 / Policy</a></p>
+<p><strong>Rust 製 GraphQL Federation プラットフォーム(Poem/Tauri/Cosmoは非依存・互換自前実装)</strong>
+— WunderGraph Cosmo の有料版機能を OSS で。独自の自己学習 AI 搭載（外部 LLM 契約不要）。
+旧 open-runo / poem-runo の後継リポジトリ(名称は歴史的経緯によるもので、
+実体は Poem/Tauri/Cosmo いずれも「統合」ではなく自前で完全再現したもの)。
+<strong>Poemとブラウザ内実行機能搭載も含めたTauri両方共に、一から開発して完全互換で
+再現する。</strong></p>
+<p><a href="https://github.com/aon-co-jp/RPoem/actions/workflows/ci.yml">CI</a>
+Rust
+License
+Tests</p>
+<p>📖 詳細: <a href="RPoem-doc-90d8080a4b068a615dc7.html">日本語 README</a> / <a href="RPoem-doc-8b01c2e624059119278a.html">English README</a> /
+<a href="RPoem-doc-7e5b1c13e20f69d1cca9.html">中文</a> / <a href="RPoem-doc-4250166b5457073eb7d0.html">한국어</a> / <a href="RPoem-doc-01eb96d46275ed35a993.html">Español</a> /
+<a href="RPoem-doc-a68cd6dc7b10f32eef81.html">Français</a> / <a href="RPoem-doc-27f864f4f22ba16a9a08.html">Deutsch</a> / <a href="RPoem-doc-ea8d5afd860d2aacbbfb.html">Italiano</a> /
+<a href="RPoem-doc-b9b2fef6eb8a2d0d355a.html">Русский</a> / <a href="RPoem-doc-0aa94153fd99638d1c48.html">العربية</a> —
+他プロジェクトへの導入は <strong><a href="RPoem-doc-29ee6724c19056a786a7.html">PORTING.md</a></strong> 1 枚で完結します。</p>
+<hr>
+<h2>open-runo とは</h2>
+<p>REST API の乱立（BFF 地獄・<code>/v1 /v2</code> のバージョン爆発・エンドポイント管理の崩壊）を
+<strong>GraphQL Federation + VersionlessAPI</strong> で根本解決するプラットフォームです。
+Go 製の WunderGraph Cosmo が有料プラン（Launch / Scale / Enterprise）でのみ
+提供する機能を、Pure Rust で<strong>すべて無料の OSS として</strong>実装しています。</p>
+<pre><code>   open-e-gov     OpenRedmine     OpenWordPress     aruaru-llm
+       │               │               │                │
+       └───────GraphQL (POST /graphql)      ───────────┘
+                           │
+                 ┌───────────────────┐        MongoDB :27017
+                 │     open-runo     │──DUAL──┤
+                 │  (このリポジトリ)  │        aruaru-db  :5433
+                 └───────────────────┘        Redis / ClickHouse
+</code></pre>
+<h2>機能マトリクス</h2>
+<table>
+<thead>
+<tr>
+<th>機能</th>
+<th style="text-align:center">Cosmo 無料版</th>
+<th style="text-align:center">Cosmo 有料版</th>
+<th style="text-align:center"><strong>open-runo</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GraphQL Federation / Schema Registry</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+</tr>
+<tr>
+<td>GraphQL Subscriptions (WebSocket)</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+</tr>
+<tr>
+<td>Persisted Queries / Trusted Documents</td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅ <strong>無料</strong></td>
+</tr>
+<tr>
+<td>厳密な RBAC（ルート単位）</td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅ <strong>無料</strong></td>
+</tr>
+<tr>
+<td>SSO（OIDC / JWKS RS256）</td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅ <strong>無料</strong></td>
+</tr>
+<tr>
+<td>SCIM 2.0 プロビジョニング（Users/Groups）</td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅ <strong>無料</strong></td>
+</tr>
+<tr>
+<td>監査ログ（Git-on-SQL 保存）</td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅ <strong>無料</strong></td>
+</tr>
+<tr>
+<td>細粒度レートリミット（トークンバケット）</td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅ <strong>無料</strong></td>
+</tr>
+<tr>
+<td>レスポンスキャッシュ</td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅ <strong>無料</strong></td>
+</tr>
+<tr>
+<td>マルチグラフ / namespace</td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅ <strong>無料</strong></td>
+</tr>
+<tr>
+<td>リクエスト数・チーム人数・保持期間の制限</td>
+<td style="text-align:center">あり</td>
+<td style="text-align:center">緩和</td>
+<td style="text-align:center"><strong>一切なし</strong></td>
+</tr>
+</tbody>
+</table>
+<h3>open-runo だけの機能</h3>
+<ul>
+<li>🧠 <strong>自己学習 AI</strong>（外部 LLM・有料契約ゼロ）— HTML ページキャッシュの
+自動判定（URL パターン汎化によるコールドスタート予測）、レンダリング
+コスト学習、適応 TTL、先回り再生成（ユーザーが MISS を見ない）</li>
+<li>🔑 <strong>KeyGuardian</strong> — API キーの完全自動運用: SCIM 連動の自動発行/失効、
+利用パターン学習による盗難鍵の自動隔離→自動復帰</li>
+<li>🗄️ <strong>DUAL DATABASE</strong> — MongoDB + aruaru-db の二重化、整合性の
+自動検証・自動修復（欠損/破損を検知し正しい側で上書き）</li>
+<li>📦 <strong>簡単お引越し・簡単復活</strong> — 全 DATA + AI 学習を単一ポータブル JSON へ、
+二か所（ローカル + Google Drive 同期フォルダ）に自動バックアップ、
+<code>restore-latest</code> ワンコール復元</li>
+<li>🔀 <strong>エンジン変換・分散統合</strong> — MySQL→PostgreSQL→CockroachDB を 1 関数で
+変換（自動照合つき）、Snowflake 向け SQL/CSV エクスポート、
+FederatedBackend で社内分散 DB を 1 つに統合運用</li>
+<li>⚡ <strong>VersionlessAPI</strong> — <code>/v1 /v2</code> を作らない互換性ルールエンジン</li>
+<li>🖥️ <strong>デスクトップ管理アプリ</strong>(Rust→WebAssembly、Tauri/Node.js/TypeScript不使用)</li>
+</ul>
+<h2>クイックスタート</h2>
+<pre><code class="language-bash">git clone https://github.com/aon-co-jp/RPoem
+cd RPoem
+cargo test --workspace          # 342 テスト(--all-features で361)
+cargo run -p open-runo-gateway  # GraphQL 統合サーバー起動(poem-free、REST API 不要)
+</code></pre>
+<pre><code class="language-bash"># GraphQL（GraphiQL は GET /graphql）
+curl -X POST http://localhost:8080/graphql \
+     -H 'content-type: application/json' \
+     -d '{&quot;query&quot;:&quot;{ health }&quot;}'
+
+# スキーマ登録（管理用エンドポイント。アプリの API ではありません）
+curl -X POST http://localhost:8080/api/schemas \
+     -H 'x-api-key: dev-key' \
+     -d '{&quot;service_name&quot;:&quot;users&quot;,&quot;sdl&quot;:&quot;type User { id: ID! }&quot;}'
+</code></pre>
+<h3>管理UI(WASM フロントエンド)を使う</h3>
+<p><code>cargo run</code>だけではAPIサーバーが起動するだけで、<code>GET /</code>で配信される
+管理UI(<code>apps/desktop-wasm</code>)本体は初回のみ別途ビルドが必要です:</p>
+<pre><code class="language-bash">rustup target add wasm32-unknown-unknown         # 初回のみ
+cargo install wasm-bindgen-cli --version 0.2.126  # 初回のみ(Cargo.lockのバージョンと一致させること)
+make wasm-frontend                                # apps/desktop-wasm/www/pkg を生成
+cargo run -p open-runo-gateway                    # ビルド済みUIも同じポートで配信
+</code></pre>
+<p><code>http://localhost:8080/</code> を開くとDashboard/Schema Registry/Federation/
+AI Routing/DUAL DATABASE/SCIM/Persisted Queries/Feature Flags/
+Cache &amp; Backup/Analytics(月間リクエスト数・オペレーション別レイテンシ/
+エラー率、<code>docs/cosmo-parity.md</code> 4a)の10ページ管理UIが使えます。</p>
+<p>AI HTML キャッシュを有効化して自分のアプリに載せる例・全環境変数・
+全エンドポイントは <strong><a href="RPoem-doc-29ee6724c19056a786a7.html">PORTING.md</a></strong> を参照してください。</p>
+<h2>ワークスペース構成（15 クレート）</h2>
+<table>
+<thead>
+<tr>
+<th>クレート</th>
+<th>役割</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>open-runo-core</code></td>
+<td>共通型（AppError / Config / Result）</td>
+</tr>
+<tr>
+<td><code>open-runo-router</code></td>
+<td>HTTP ゲートウェイ(管理用)・認証(KeyGuardian/RBAC/OIDC/SCIM)・監査・AI HTML キャッシュ・自己保守</td>
+</tr>
+<tr>
+<td><code>open-runo-gateway</code></td>
+<td>GraphQL エンドポイント（Federation / Subscriptions / PQ / レスポンスキャッシュ）</td>
+</tr>
+<tr>
+<td><code>open-runo-federation</code></td>
+<td>スキーマ合成・破壊的変更検出</td>
+</tr>
+<tr>
+<td><code>open-runo-schema-registry</code></td>
+<td>バージョン管理・namespace（マルチグラフ）</td>
+</tr>
+<tr>
+<td><code>open-runo-db</code></td>
+<td>DbBackend 抽象（9 エンジン）・DUAL・Federated・migrate</td>
+</tr>
+<tr>
+<td><code>open-runo-cache</code></td>
+<td>TTL キャッシュ + 自己学習予測器（Redis backend は feature）</td>
+</tr>
+<tr>
+<td><code>open-runo-security</code></td>
+<td>API キー・JWT・OIDC・RBAC・レートリミット</td>
+</tr>
+<tr>
+<td><code>open-runo-persisted-queries</code></td>
+<td>Trusted Documents（SHA-256 / APQ 互換）</td>
+</tr>
+<tr>
+<td><code>open-runo-scim</code></td>
+<td>SCIM 2.0 Users / Groups</td>
+</tr>
+<tr>
+<td><code>open-runo-ai-routing</code></td>
+<td>AI プロバイダ選択（コスト/レイテンシ/ローカル/プライバシー）</td>
+</tr>
+<tr>
+<td><code>open-runo-versionless-api</code></td>
+<td>互換性ルールエンジン</td>
+</tr>
+<tr>
+<td><code>open-runo-history</code> / <code>-backup</code> / <code>-observability</code></td>
+<td>変更履歴 / バックアップ / 監視</td>
+</tr>
+</tbody>
+</table>
+<h2>デプロイ</h2>
+<p>同一バイナリが自前サーバー / VPS / AWS / Docker すべてで動きます。
+最小構成（SQLite 1 台）から <code>--features full</code>（DUAL + Redis + ClickHouse）まで
+feature フラグで選択。「マネージド版でしか使えない機能」はありません。</p>
+<h2>ドキュメント</h2>
+<ul>
+<li><a href="RPoem-doc-140eef3ba41bdcf401d5.html">docs/architecture.md</a> — 全体設計</li>
+<li><a href="RPoem-doc-f0ade660e720e97f33a6.html">docs/cosmo-parity.md</a> — Cosmo 機能対応表</li>
+<li><a href="RPoem-doc-758ba107a728fccfdf0d.html">docs/migration.md</a> — お引越し/変換/統合</li>
+<li><a href="RPoem-doc-b5fcba066c5a43158c1a.html">docs/api-spec.md</a> — API 仕様</li>
+<li><a href="RPoem-doc-2c506cc756a5333f8fb5.html">docs/security.md</a> — セキュリティ</li>
+<li><a href="RPoem-doc-711bab18dc013939fec7.html">docs/HANDOFF.md</a> — 開発履歴</li>
+</ul>
+<h2>関連プロジェクト</h2>
+<p><code>open-web-server</code> を中心に、このリポジトリ・<code>open-runo</code>・PostgreSQL・
+<code>aruaru-db</code>・<code>open-raid-z</code> を組み合わせ、3Dオンラインゲームの課金アイテム・
+金融/証券データをネットワーク上で紛失させないための目標アーキテクチャ
+(通信層四重化・DB書き込み四重化、2026-07-11改訂)がある。
+RPoem は Federation Gateway/バックエンド側として関与しうる
+(詳細は <a href="https://github.com/aon-co-jp/open-web-server">open-web-server</a> の
+<code>README.md</code>/<code>CLAUDE.md</code> を参照)。</p>
+<h2>License</h2>
+<p>Apache-2.0 OR MIT（お好きな方でどうぞ）。
+Contribution は <a href="RPoem-doc-eca12c0a30e25b4b4652.html">CONTRIBUTING.md</a> を参照してください。</p>
+<h2>DUAL DB · aruaru-db + MongoDB</h2>
+<p>切り替え前に既存データをバックアップし、移行後に内容を照合してください。</p>
+<p><code>--features dual · DUAL_ARUARU_URL · DUAL_MONGODB_URI · DUAL_MONGODB_DATABASE</code></p>
+<p>3つの環境変数をすべて指定してください。MongoDB はセッションなどの通常データ、aruaru-db は履歴を保存します。schemas など両方に書くテーブルでは片方だけ成功することがあります。既存データは自動移行されません。</p>
+<h2>VPS · aruaru-db</h2>
+<p>VPS の通常運用では aruaru-db だけを使います。MongoDB は接続確認用に設定済みで、通常は停止しています。二重書き込みは無効です。</p>
+<p>The VPS uses aruaru-db alone. MongoDB is configured for connection tests and stays stopped during normal operation. Dual writes are disabled.</p>
+</main></body></html>

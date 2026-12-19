@@ -1,0 +1,184 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RPoem · docs/tauri-parity.md</title><style>
+:root{color-scheme:light dark;--ink:#172d43;--muted:#4b6176;--bg:#f6f9fc;--paper:#fff;--line:#d5e1eb;--link:#095ba7}
+@media(prefers-color-scheme:dark){:root{--ink:#eef5fc;--muted:#b4c7d8;--bg:#101822;--paper:#182535;--line:#344a61;--link:#8acaff}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:900px;padding:24px 16px 64px;color:var(--ink);background:var(--bg);font:17px/1.75 system-ui,sans-serif;overflow-wrap:anywhere}
+header,nav,.langs,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+a{color:var(--link);text-underline-offset:3px}
+summary{cursor:pointer;color:var(--link);font-weight:600}
+details{padding:10px 0}
+nav a,.langs a{padding:6px 12px;border:1px solid var(--line);border-radius:7px;background:var(--paper);text-decoration:none}
+nav a:hover,.langs a:hover{border-color:var(--link)}
+a[aria-current]{background:#125ca3;color:white}
+h1{font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.35;margin:24px 0}
+section{margin-top:2rem;border-top:2px solid var(--link);padding-top:1rem}h2{font-size:1.4rem;margin:0 0 12px}article h3{margin:0}
+article{scroll-margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:18px 0;padding:clamp(14px,3vw,28px)}
+article:target{border-color:var(--link)}
+pre{direction:ltr;overflow:auto;padding:16px;border-radius:8px;background:#102339;color:#e6f4ff;font:14px/1.6 monospace;text-align:left}
+footer,.label{font-size:.9rem;color:var(--muted)}
+table{display:block;overflow:auto}td,th{padding:.4rem;border:1px solid var(--line)}body{overflow-wrap:anywhere}</style><body><nav><a href="RPoem-catalog.html#other">その他 / Other</a><a href="https://github.com/aon-co-jp/RPoem/blob/main/docs/tauri-parity.md">GitHub</a></nav><main dir="auto"><h1>Tauri 機能パリティ調査(2026-07-11)</h1>
+<blockquote>
+<p><code>apps/desktop-wasm</code>(Rust→WebAssembly)がTauriに依存せず提供している/
+提供していない機能を、本家Tauriの公開ドキュメント・リポジトリと照合した記録。
+調査対象:</p>
+<ul>
+<li><a href="https://v2.tauri.app/">https://v2.tauri.app/</a>(公式サイト)</li>
+<li><a href="https://github.com/tauri-apps/tauri">https://github.com/tauri-apps/tauri</a>(本体リポジトリ)</li>
+</ul>
+</blockquote>
+<h2>1. Tauriの主な機能</h2>
+<table>
+<thead>
+<tr>
+<th>カテゴリ</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IPC</td>
+<td>フロントエンド(JS)↔バックエンド(Rust)間の<code>invoke()</code>コマンド呼び出し</td>
+</tr>
+<tr>
+<td>アプリバンドラー</td>
+<td><code>.app</code>/<code>.dmg</code>/<code>.deb</code>/<code>.rpm</code>/<code>.AppImage</code>/<code>.exe</code>(NSIS)/<code>.msi</code>(WiX)へのパッケージング</td>
+</tr>
+<tr>
+<td>自動アップデーター</td>
+<td>組み込みの自己更新機構</td>
+</tr>
+<tr>
+<td>システムトレイ</td>
+<td>ネイティブトレイアイコン</td>
+</tr>
+<tr>
+<td>ネイティブ通知</td>
+<td>OSのネイティブ通知システム連携</td>
+</tr>
+<tr>
+<td>ネイティブWebView</td>
+<td>localhostサーバーではなくOS標準WebView経由でコンテンツ配信</td>
+</tr>
+<tr>
+<td>クロスプラットフォーム</td>
+<td>Windows/macOS/Linux/iOS/Android を単一コードベースで</td>
+</tr>
+<tr>
+<td>小さいバイナリ</td>
+<td>OS標準WebView活用で600KB程度から</td>
+</tr>
+<tr>
+<td>セキュリティ</td>
+<td>Capabilities/Permissionsモデル</td>
+</tr>
+</tbody>
+</table>
+<h2>2. apps/desktop-wasmとの対応表</h2>
+<table>
+<thead>
+<tr>
+<th>Tauri機能</th>
+<th>apps/desktop-wasm対応</th>
+<th>状態</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IPC (<code>invoke()</code>)</td>
+<td><code>api.rs</code>の<code>fetch()</code>ベースの素の非同期関数</td>
+<td>✅ 代替実装済み(同一オリジンHTTP、IPCブリッジ不要)</td>
+</tr>
+<tr>
+<td>クロスプラットフォーム</td>
+<td>ブラウザで動くWebAssembly(OS非依存)</td>
+<td>✅ 実質的に全OS対応(ブラウザがあれば動く)</td>
+</tr>
+<tr>
+<td>小さいバイナリ</td>
+<td><code>opt-level = &quot;s&quot;</code> + <code>lto = true</code>でリリースビルド最適化</td>
+<td>🔶 部分対応(ネイティブバイナリではなくWASMなので単純比較不可)</td>
+</tr>
+<tr>
+<td><strong>アプリバンドラー(インストーラー)</strong></td>
+<td>PWA manifest(<code>manifest.json</code>)+<code>apps/desktop-tray/installer</code>(Inno Setup、実.exeインストーラー)</td>
+<td>✅ 完了(2026-07-12)。PWAインストールに加え、<code>apps/desktop-tray</code>向けの真のネイティブWindowsインストーラー(<code>open-runo-tray-installer.exe</code>)を追加。実機で<code>/VERYSILENT</code>インストール→<code>%LOCALAPPDATA%\Programs\open-runo-tray\</code>への配置→<code>HKCU</code>アンインストールエントリ登録(名前/バージョン/発行者/アンインストール文字列すべて正しい)→アンインストーラーでの完全削除まで確認済み</td>
+</tr>
+<tr>
+<td><strong>システムトレイ</strong></td>
+<td><code>apps/desktop-tray</code>(別バイナリ、<code>tray-icon</code>+<code>tao</code>、tauriパッケージ非依存)</td>
+<td>✅ 完了(2026-07-12)。実Windows環境でトレイアイコン表示(手書き32x32 RGBAアイコン)・左クリックで既定ブラウザが正しいURLで起動(<code>firefox.exe -osint -url http://localhost:8080/</code>をプロセス一覧で確認)・右クリックメニュー(Open/Quit)表示・Quitでプロセスが正常終了、をすべて実機検証済み</td>
+</tr>
+<tr>
+<td><strong>ネイティブ通知</strong></td>
+<td><code>apps/desktop-wasm/src/notifications.rs</code>(Web Notifications API)+ <code>apps/desktop-tray</code>(<code>notify-rust</code>、起動時に真のOSネイティブ通知)</td>
+<td>✅ 完了(2026-07-12)。ブラウザ内(Web Notifications API)とトレイ常駐プロセス(<code>notify-rust</code>、Windows toast/macOS Notification Center/Linux desktop通知)の二重対応。バックアップ完了・キャッシュ全パージ完了・整合性チェック完了(成功/失敗いずれも)でOSネイティブ通知を発火。権限未許可時は既存のページ内ステータス表示のみにフォールバックし失敗しない</td>
+</tr>
+<tr>
+<td><strong>自動アップデーター</strong></td>
+<td>サーバー側バイナリを更新すれば<code>GET /</code>で常に最新UIが配信される</td>
+<td>✅ 実質的に自動(クライアント側の更新操作が不要という点でTauriより単純)</td>
+</tr>
+<tr>
+<td>セキュリティ(Capabilities/Permissions)</td>
+<td>サーバー側の認証(KeyGuardian、自動発行/失効)+ブラウザのオリジン分離</td>
+<td>🔶 異なるモデルだが同等の目的を達成</td>
+</tr>
+</tbody>
+</table>
+<h2>3. 優先度付きギャップ一覧</h2>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>優先度</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><s>Web Notifications API連携</s></td>
+<td>★☆☆</td>
+<td>✅ 完了(2026-07-12)</td>
+</tr>
+<tr>
+<td><s>システムトレイ相当</s></td>
+<td>★★☆</td>
+<td>✅ 完了(2026-07-12、ユーザー指示により方針転換——「対応不可」を理由に見送らず、<code>tauri</code>パッケージには依存しない別のネイティブ常駐バイナリ<code>apps/desktop-tray</code>で実現)</td>
+</tr>
+<tr>
+<td><s>ネイティブインストーラー(.exe/.deb)</s></td>
+<td>★★☆</td>
+<td>✅ 完了(2026-07-12、Windows+Linux)。Windows: WiX Toolset v7+は商用「Open Source Maintenance Fee」EULAへの同意が必要なため採用せず、無償のInno Setupを使用(<code>apps/desktop-tray/installer/</code>)。Linux: WSL2上のUbuntu 26.04を用意し(この開発環境はWindows専用のため、既存の別プロジェクト用VirtualBox VMを流用せず新規にWSL2環境を構築)、<code>cargo-deb</code>で<code>.deb</code>を生成——実際に<code>libgtk-3-dev</code>/<code>libayatana-appindicator3-dev</code>/<code>libxdo-dev</code>等必要ライブラリを解決してクリーンビルド、<code>dpkg -i</code>でのインストール(<code>/usr/bin/open-runo-tray</code>に配置、依存ライブラリを自動検出した正しい<code>Depends:</code>行つき)・<code>dpkg -r</code>でのアンインストールまで実機確認済み。macOS(.dmg)は未着手(macOS環境が無いため)</td>
+</tr>
+<tr>
+<td>Linuxでのトレイアイコン表示(視覚確認)</td>
+<td>★☆☆</td>
+<td>🔶 部分確認。WSL2の<code>open-runo-tray</code>バイナリはクラッシュせず安定動作することを確認したが、WSLgにはシステムトレイのホストパネルが無いため視覚的なアイコン表示は確認できなかった(この特定のサンドボックス環境の制約であり、バイナリ自体の欠陥ではない——同一のトレイアイコン描画コードは既にWindows実機で視覚確認済み)。GNOME(AppIndicator対応)・KDE・XFCE(systrayプラグイン)等トレイホストを持つ実デスクトップ環境での確認が次の課題</td>
+</tr>
+</tbody>
+</table>
+<h2>4. 結論(2026-07-12 更新)</h2>
+<p>TauriのIPC・クロスプラットフォーム性・「単一コードベースでアプリらしく使える」
+という核心価値は、fetch()ベースの直接通信 + PWA manifestによる
+インストール可能性で<strong>実用上ほぼ同等の体験</strong>を実現している。ネイティブ通知・
+システムトレイ・ネイティブインストーラー(Windows .exe + Linux .deb)は
+いずれも2026-07-12に実装完了。「ブラウザ実行という制約で対応不可」という
+従来の結論を撤回し(2026-07-12、ユーザー指示)、<code>tauri</code>パッケージには
+依存しない軽量なネイティブ常駐バイナリ(<code>apps/desktop-tray</code>、
+<code>tray-icon</code>+<code>tao</code>+<code>notify-rust</code>)を追加することで実現した。WASM本体
+(ブラウザ実行)はそのままメインUIとして維持し、<code>apps/desktop-tray</code>は
+トレイアイコン・ネイティブ通知・「ブラウザでUIを開く」ショートカット・
+実インストーラーのみを提供する薄い補助プロセスである。
+実Windows環境での実機検証(トレイアイコン表示・クリックでのブラウザ
+起動・メニュー・インストール/アンインストール)はすべて完了。
+Linuxについても、この開発環境がWindows専用のため新規にWSL2上へ
+Ubuntu 26.04環境を構築し(既存の別プロジェクト用VirtualBox VMには
+不明な認証情報しかなく無関係な用途への流用を避けた)、実クリーンビルド・
+<code>.deb</code>パッケージング・インストール/アンインストールまで実機確認した。
+唯一未確認なのはLinux上でのトレイアイコンの視覚的表示(WSLgにトレイ
+ホストパネルが無いため)——バイナリ自体は安定動作しており、同一の
+描画コードはWindows実機で視覚確認済みなので、これは環境固有の制約と
+判断している。残るのはmacOS向けパッケージングのみ(macOS環境が
+無いため次回以降の課題)。</p>
+</main></body></html>

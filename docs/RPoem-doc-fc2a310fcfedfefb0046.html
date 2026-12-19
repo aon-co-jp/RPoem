@@ -1,0 +1,233 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RPoem · DEVELOPMENT.md</title><style>
+:root{color-scheme:light dark;--ink:#172d43;--muted:#4b6176;--bg:#f6f9fc;--paper:#fff;--line:#d5e1eb;--link:#095ba7}
+@media(prefers-color-scheme:dark){:root{--ink:#eef5fc;--muted:#b4c7d8;--bg:#101822;--paper:#182535;--line:#344a61;--link:#8acaff}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:900px;padding:24px 16px 64px;color:var(--ink);background:var(--bg);font:17px/1.75 system-ui,sans-serif;overflow-wrap:anywhere}
+header,nav,.langs,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+a{color:var(--link);text-underline-offset:3px}
+summary{cursor:pointer;color:var(--link);font-weight:600}
+details{padding:10px 0}
+nav a,.langs a{padding:6px 12px;border:1px solid var(--line);border-radius:7px;background:var(--paper);text-decoration:none}
+nav a:hover,.langs a:hover{border-color:var(--link)}
+a[aria-current]{background:#125ca3;color:white}
+h1{font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.35;margin:24px 0}
+section{margin-top:2rem;border-top:2px solid var(--link);padding-top:1rem}h2{font-size:1.4rem;margin:0 0 12px}article h3{margin:0}
+article{scroll-margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:18px 0;padding:clamp(14px,3vw,28px)}
+article:target{border-color:var(--link)}
+pre{direction:ltr;overflow:auto;padding:16px;border-radius:8px;background:#102339;color:#e6f4ff;font:14px/1.6 monospace;text-align:left}
+footer,.label{font-size:.9rem;color:var(--muted)}
+table{display:block;overflow:auto}td,th{padding:.4rem;border:1px solid var(--line)}body{overflow-wrap:anywhere}</style><body><nav><a href="RPoem-catalog.html#development">開発編 / Development</a><a href="https://github.com/aon-co-jp/RPoem/blob/main/DEVELOPMENT.md">GitHub</a></nav><main dir="auto"><h1>open-runo Development Guide</h1>
+<p>This document is the practical, day-to-day companion to <code>CONTRIBUTING.md</code>.
+<code>CONTRIBUTING.md</code> covers process (branching, commits, PRs); this file covers
+the mechanics of building, running, and navigating the codebase.</p>
+<hr>
+<h2>1. Prerequisites</h2>
+<ul>
+<li>Rust 1.75+ via <a href="https://rustup.rs/">rustup</a> (<code>rustup show</code> to confirm the
+active toolchain)</li>
+<li><code>rustfmt</code> and <code>clippy</code> components: <code>rustup component add rustfmt clippy</code></li>
+<li>PostgreSQL 14+ if you're working on <code>open-runo-db</code>'s <code>postgres</code> feature
+(optional for most crates — see §5)</li>
+<li>Optional: <code>cargo install cargo-audit cargo-deny</code> for the full quality gate</li>
+</ul>
+<p>No Node.js, Go, or Python toolchain is required — open-runo is a pure Rust
+workspace.</p>
+<h2>2. Getting the code building</h2>
+<pre><code class="language-bash">git clone https://github.com/aon-co-jp/open-runo.git
+cd open-runo
+cargo build --workspace --all-features
+</code></pre>
+<p>The workspace has no root binary; each crate under <code>crates/</code> builds
+independently and <code>open-runo-router</code> additionally produces a runnable binary:</p>
+<pre><code class="language-bash">cargo run -p open-runo-router
+# or:
+make run-router
+</code></pre>
+<p>By default this starts the Gateway Router on <code>0.0.0.0:8080</code> with a
+<code>/health</code> and <code>/healthz</code> endpoint. Override via environment variables (see
+<code>open-runo-core::Config::from_env</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OPEN_RUNO_ENV</code></td>
+<td><code>local</code></td>
+<td><code>local</code> / <code>development</code> / <code>staging</code> / <code>production</code></td>
+</tr>
+<tr>
+<td><code>OPEN_RUNO_BIND_ADDR</code></td>
+<td><code>0.0.0.0:8080</code></td>
+<td>Listener address for the gateway</td>
+</tr>
+<tr>
+<td><code>OPEN_RUNO_LOG_LEVEL</code></td>
+<td><code>info</code></td>
+<td><code>tracing</code> filter directive (JSON output via <code>open-runo-observability</code>)</td>
+</tr>
+<tr>
+<td><code>OPEN_RUNO_RATE_LIMIT_MAX_REQUESTS</code></td>
+<td><code>120</code></td>
+<td>Requests allowed per client key per window</td>
+</tr>
+<tr>
+<td><code>OPEN_RUNO_RATE_LIMIT_WINDOW_SECS</code></td>
+<td><code>60</code></td>
+<td>Rolling window (seconds) for the rate limit above</td>
+</tr>
+<tr>
+<td><code>OPEN_RUNO_OTLP_ENDPOINT</code></td>
+<td>unset</td>
+<td>OTLP HTTP endpoint (e.g. <code>http://localhost:4318</code>) to export traces to; unset keeps tracing console-only</td>
+</tr>
+<tr>
+<td><code>DATABASE_URL</code></td>
+<td>unset</td>
+<td>Postgres connection string, only read by <code>open-runo-db</code>'s <code>postgres</code> feature</td>
+</tr>
+</tbody>
+</table>
+<p>See <code>.env.example</code> for a copy-pasteable starting point. <code>open-runo-router</code>'s
+binary wires <code>OPEN_RUNO_LOG_LEVEL</code> (and, when set, <code>OPEN_RUNO_OTLP_ENDPOINT</code>)
+into <code>open_runo_observability::init_tracing_with_otlp</code>, and the two
+rate-limit variables into <code>open_runo_router::middleware_hyper::with_rate_limit</code>
+backed by <code>open_runo_security::RateLimiter</code>, keyed by the <code>X-Forwarded-For</code> /
+<code>X-Real-IP</code> header (falling back to a single shared bucket when neither is
+present).</p>
+<h3>Command-line client (<code>open-runo-cli</code>)</h3>
+<p>A <code>wgc</code>-equivalent CLI (see <code>docs/cosmo-parity.md</code> 4a) talks to a running
+<code>open-runo-router</code>/<code>open-runo-gateway</code> over its REST API -- no manual API
+key setup required, it self-issues one on first use the same way the WASM
+frontend does:</p>
+<pre><code class="language-bash">cargo run -p open-runo-cli -- schema register --service users --sdl-file schema.graphql
+cargo run -p open-runo-cli -- schema history --service users
+cargo run -p open-runo-cli -- federation status
+cargo run -p open-runo-cli -- openapi --json
+</code></pre>
+<p><code>--base-url</code> (default <code>http://localhost:8080</code>) and <code>--api-key</code> can also be
+set via <code>OPEN_RUNO_CLI_BASE_URL</code> / <code>OPEN_RUNO_CLI_API_KEY</code>.</p>
+<p>Prefer Docker Compose for a one-command local stack (gateway + Postgres):</p>
+<pre><code class="language-bash">docker compose up --build
+</code></pre>
+<h2>3. Repository layout</h2>
+<pre><code class="language-text">open-runo/
+├── Cargo.toml              # workspace definition, shared deps, lint policy
+├── Makefile                 # build/test/fmt/clippy/audit/deny entrypoints
+├── rustfmt.toml              # formatting rules
+├── clippy.toml               # clippy threshold tuning
+├── deny.toml                 # cargo-deny: license/advisory/ban policy
+├── rust-toolchain.toml        # pins the stable toolchain + rustfmt/clippy components
+├── .env.example               # documents every OPEN_RUNO_* / DATABASE_URL variable
+├── Dockerfile / .dockerignore # multi-stage build for open-runo-router
+├── docker-compose.yml         # local gateway + Postgres stack
+├── LICENSE-APACHE / LICENSE-MIT  # dual-licensed, Apache-2.0 OR MIT
+├── CHANGELOG.md               # Keep a Changelog, [Unreleased] tracks Phase 1 progress
+├── SECURITY.md                 # vulnerability reporting policy
+├── .github/workflows/        # CI (ci.yml) and release (release.yml)
+├── crates/
+│   ├── open-runo-core/            # shared error type, Config, Environment — no internal deps
+│   ├── open-runo-router/          # Poem Gateway Router + binary entrypoint (tracing + rate-limit middleware)
+│   ├── open-runo-federation/      # schema composition / breaking-change detection (see examples/)
+│   ├── open-runo-schema-registry/ # schema versioning, diff, stage promotion (see examples/)
+│   ├── open-runo-ai-routing/      # AI provider routing policies (see examples/)
+│   ├── open-runo-versionless-api/ # field-level backward-compatibility rules
+│   ├── open-runo-db/              # DbBackend trait + in-memory/Postgres impls
+│   ├── open-runo-backup/          # backup job planning/lifecycle
+│   ├── open-runo-history/         # git-like change history/rollback
+│   ├── open-runo-observability/   # tracing init + in-process counters
+│   └── open-runo-security/        # API key validation + rate limiting
+└── docs/                      # design docs referenced from README
+</code></pre>
+<p>Dependency direction: every crate may depend on <code>open-runo-core</code>; nothing
+depends back into a &quot;leaf&quot; crate from <code>open-runo-core</code>. Higher-level crates
+(<code>open-runo-router</code>, future orchestration layers) are expected to compose the
+others, not the other way around. When adding a new crate, keep it
+single-responsibility — that's what lets the Quality Gate Pipeline test each
+piece in isolation.</p>
+<h2>4. Day-to-day commands</h2>
+<pre><code class="language-bash">make build          # cargo build --workspace --all-features
+make test           # cargo test --workspace --all-features
+make fmt             # cargo fmt --all (writes changes)
+make fmt-check       # cargo fmt --all --check (CI mode)
+make clippy          # cargo clippy --all-targets --all-features -- -D warnings
+make doc             # cargo doc --workspace --all-features --no-deps
+make pre-commit      # fmt + clippy + test — run this before every commit
+make quality-gate    # pre-commit + audit + deny — what CI enforces on every PR
+</code></pre>
+<p>Run a single crate's tests while iterating:</p>
+<pre><code class="language-bash">cargo test -p open-runo-schema-registry
+cargo watch -x 'test -p open-runo-schema-registry'   # if cargo-watch is installed
+</code></pre>
+<h2>5. Working with <code>open-runo-db</code></h2>
+<p><code>open-runo-db</code> compiles without any database by default — <code>InMemoryBackend</code>
+is enough for unit tests and for developing every other crate. The
+<code>postgres</code> feature adds a <code>sqlx</code>-backed implementation:</p>
+<pre><code class="language-bash">cargo build -p open-runo-db --features postgres
+</code></pre>
+<p>This requires a reachable <code>DATABASE_URL</code> only at <em>runtime</em> (<code>PgPool::connect</code>),
+not at compile time — no <code>DATABASE_URL</code> is needed to <code>cargo check</code>/<code>cargo build</code>, since the crate does not use <code>sqlx::query!</code> compile-time-checked
+macros. For local development, the simplest option is:</p>
+<pre><code class="language-bash">docker run -d --name open-runo-pg -e POSTGRES_PASSWORD=open-runo -p 5432:5432 postgres:16
+export DATABASE_URL=postgres://postgres:open-runo@localhost:5432/postgres
+</code></pre>
+<h2>6. Runnable examples</h2>
+<p><code>open-runo-federation</code>, <code>open-runo-schema-registry</code>, and <code>open-runo-ai-routing</code>
+each ship a <code>cargo run --example</code> you can use to see the crate's public API
+in action without writing a test:</p>
+<pre><code class="language-bash">cargo run -p open-runo-federation --example compose_two_services
+cargo run -p open-runo-schema-registry --example register_and_promote
+cargo run -p open-runo-ai-routing --example pick_provider
+</code></pre>
+<p>These are meant as living documentation — when a crate's public API
+changes, update its example alongside its doc comments.</p>
+<h2>7. Adding a new crate</h2>
+<ol>
+<li><code>cargo new --lib crates/open-runo-&lt;name&gt;</code></li>
+<li>Add it to the <code>members</code> list and to <code>[workspace.dependencies]</code> in the
+root <code>Cargo.toml</code> (so other crates can depend on it via
+<code>open-runo-&lt;name&gt; = { workspace = true }</code>).</li>
+<li>Copy the <code>[lints] workspace = true</code> line and the <code>version.workspace = true</code>
+/ <code>edition.workspace = true</code> / etc. package fields from an existing crate's
+<code>Cargo.toml</code> so it inherits the shared lint policy and metadata.</li>
+<li>Add <code>#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]</code>
+near the top of <code>src/lib.rs</code> if the crate has unit tests that use
+<code>.unwrap()</code>/<code>.expect()</code> (production code should not — see §8).</li>
+<li>Consider adding a <code>cargo run --example</code> (see §6) once the crate has a
+non-trivial public API — it doubles as living documentation.</li>
+<li>Run <code>make pre-commit</code> before opening a PR.</li>
+</ol>
+<h2>8. Quality gate expectations</h2>
+<ul>
+<li>No <code>unsafe</code> (denied workspace-wide).</li>
+<li>No <code>.unwrap()</code>/<code>.expect()</code> in non-test code (<code>clippy::unwrap_used</code> /
+<code>clippy::expect_used</code> are warnings promoted to errors by <code>-D warnings</code> in
+CI). Tests are exempt via the per-crate <code>cfg_attr</code> from §7.</li>
+<li>Every public type should derive or implement <code>Debug</code>
+(<code>missing_debug_implementations</code> is warn-level workspace-wide).</li>
+<li><code>clippy::pedantic</code> is intentionally <strong>not</strong> enabled workspace-wide (see
+the comment in <code>Cargo.toml</code>) — it's too noisy to gate CI on for a young
+codebase. Feel free to enable it locally per-crate as the crate matures.</li>
+<li><code>cargo deny check</code> enforces the Apache-2.0/MIT-compatible license
+allowlist in <code>deny.toml</code> and denies known security advisories.</li>
+</ul>
+<h2>9. Troubleshooting</h2>
+<ul>
+<li><strong><code>cargo clippy</code> fails on a lint you don't understand</strong>: run
+<code>cargo clippy --all-targets --all-features -- -D warnings 2&gt;&amp;1 | less</code>
+and check <code>clippy.toml</code> / the <code>[workspace.lints.clippy]</code> table in
+<code>Cargo.toml</code> for the active configuration.</li>
+<li><strong><code>sqlx</code> fails to compile with a TLS-related error</strong>: confirm you're
+using the <code>runtime-tokio-rustls</code> feature (not <code>native-tls</code>) — see the
+note in <code>deny.toml</code> banning <code>openssl-sys</code>.</li>
+<li><strong><code>cargo deny check</code> flags a new dependency's license</strong>: either replace
+the dependency, or open a PR discussion before adding its license to the
+<code>allow</code> list in <code>deny.toml</code> — don't silence it via <code>ignore</code> without
+review.</li>
+</ul>
+</main></body></html>

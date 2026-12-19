@@ -1,0 +1,115 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RPoem · docs/quality-gates.md</title><style>
+:root{color-scheme:light dark;--ink:#172d43;--muted:#4b6176;--bg:#f6f9fc;--paper:#fff;--line:#d5e1eb;--link:#095ba7}
+@media(prefers-color-scheme:dark){:root{--ink:#eef5fc;--muted:#b4c7d8;--bg:#101822;--paper:#182535;--line:#344a61;--link:#8acaff}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:900px;padding:24px 16px 64px;color:var(--ink);background:var(--bg);font:17px/1.75 system-ui,sans-serif;overflow-wrap:anywhere}
+header,nav,.langs,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+a{color:var(--link);text-underline-offset:3px}
+summary{cursor:pointer;color:var(--link);font-weight:600}
+details{padding:10px 0}
+nav a,.langs a{padding:6px 12px;border:1px solid var(--line);border-radius:7px;background:var(--paper);text-decoration:none}
+nav a:hover,.langs a:hover{border-color:var(--link)}
+a[aria-current]{background:#125ca3;color:white}
+h1{font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.35;margin:24px 0}
+section{margin-top:2rem;border-top:2px solid var(--link);padding-top:1rem}h2{font-size:1.4rem;margin:0 0 12px}article h3{margin:0}
+article{scroll-margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:18px 0;padding:clamp(14px,3vw,28px)}
+article:target{border-color:var(--link)}
+pre{direction:ltr;overflow:auto;padding:16px;border-radius:8px;background:#102339;color:#e6f4ff;font:14px/1.6 monospace;text-align:left}
+footer,.label{font-size:.9rem;color:var(--muted)}
+table{display:block;overflow:auto}td,th{padding:.4rem;border:1px solid var(--line)}body{overflow-wrap:anywhere}</style><body><nav><a href="RPoem-catalog.html#other">その他 / Other</a><a href="https://github.com/aon-co-jp/RPoem/blob/main/docs/quality-gates.md">GitHub</a></nav><main dir="auto"><h1>Quality Gates</h1>
+<p>open-runo's stated goal is &quot;BUGを少なく、品質ゲートを強く&quot; (fewer bugs, strong
+quality gates). This document is the single source of truth for what that
+means mechanically — see <code>Makefile</code>, <code>.github/workflows/ci.yml</code>,
+<code>Cargo.toml</code>'s <code>[workspace.lints]</code>, <code>rustfmt.toml</code>, <code>clippy.toml</code>, and
+<code>deny.toml</code> for the actual configuration this describes.</p>
+<h2>The gates</h2>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Command</th>
+<th>Enforced in CI</th>
+<th>Blocking?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Formatting</td>
+<td><code>cargo fmt --all --check</code></td>
+<td><code>fmt</code> job</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Lint</td>
+<td><code>cargo clippy --all-targets --all-features -- -D warnings</code></td>
+<td><code>clippy</code> job</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Unit + integration tests</td>
+<td><code>cargo test --workspace --all-features</code></td>
+<td><code>test</code> job</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Doc tests</td>
+<td><code>cargo test --workspace --all-features --doc</code></td>
+<td><code>test</code> job</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Build (locked deps)</td>
+<td><code>cargo build --workspace --all-features --locked</code></td>
+<td><code>build</code> job</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Known vulnerabilities</td>
+<td><code>cargo audit</code></td>
+<td><code>audit</code> job</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>License / advisory / ban policy</td>
+<td><code>cargo deny check</code></td>
+<td><code>deny</code> job</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p><code>make quality-gate</code> runs the local-machine equivalent of all of the above
+except the two jobs that need external services (<code>audit</code>'s advisory-db
+fetch and <code>deny</code>'s dependency graph fetch still work locally, they just need
+network access).</p>
+<h2>Lint policy specifics</h2>
+<p>Configured once in the workspace root (<code>Cargo.toml</code>'s <code>[workspace.lints]</code>)
+and inherited via <code>[lints] workspace = true</code> in every crate's <code>Cargo.toml</code>:</p>
+<ul>
+<li><code>unsafe_code = &quot;deny&quot;</code> — open-runo should never need <code>unsafe</code>; if a future
+crate genuinely does, that crate should locally override this with a
+documented justification rather than removing the workspace default.</li>
+<li><code>missing_debug_implementations = &quot;warn&quot;</code> — every public type should be
+inspectable in logs/panics.</li>
+<li><code>clippy::unwrap_used</code> / <code>clippy::expect_used = &quot;warn&quot;</code> — production code
+paths must surface errors through <code>open_runo_core::Result</code>, not panic.
+Test code is exempted per-crate via
+<code>#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]</code>.</li>
+<li><code>clippy::todo</code> / <code>clippy::dbg_macro = &quot;warn&quot;</code> — catches debug leftovers
+before merge.</li>
+<li><code>clippy::pedantic</code> is <strong>deliberately not</strong> enabled workspace-wide, since
+CI runs with <code>-D warnings</code> (every warning becomes a build failure) and
+pedantic's stylistic lints would fail the build for non-functional
+reasons on a fast-moving young codebase. Crates may opt in locally with
+<code>#![warn(clippy::pedantic)]</code> once they've stabilized.</li>
+</ul>
+<h2>Adding a new quality gate</h2>
+<ol>
+<li>Add the check to <code>Makefile</code> (both as its own target and inside
+<code>quality-gate</code>).</li>
+<li>Add a corresponding job to <code>.github/workflows/ci.yml</code> and add it to the
+<code>quality-gate</code> job's <code>needs:</code> list so it becomes part of the required
+status check.</li>
+<li>Document the new gate in the table above.</li>
+</ol>
+</main></body></html>

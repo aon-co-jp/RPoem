@@ -1,0 +1,227 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RPoem · docs/architecture.md</title><style>
+:root{color-scheme:light dark;--ink:#172d43;--muted:#4b6176;--bg:#f6f9fc;--paper:#fff;--line:#d5e1eb;--link:#095ba7}
+@media(prefers-color-scheme:dark){:root{--ink:#eef5fc;--muted:#b4c7d8;--bg:#101822;--paper:#182535;--line:#344a61;--link:#8acaff}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:900px;padding:24px 16px 64px;color:var(--ink);background:var(--bg);font:17px/1.75 system-ui,sans-serif;overflow-wrap:anywhere}
+header,nav,.langs,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+a{color:var(--link);text-underline-offset:3px}
+summary{cursor:pointer;color:var(--link);font-weight:600}
+details{padding:10px 0}
+nav a,.langs a{padding:6px 12px;border:1px solid var(--line);border-radius:7px;background:var(--paper);text-decoration:none}
+nav a:hover,.langs a:hover{border-color:var(--link)}
+a[aria-current]{background:#125ca3;color:white}
+h1{font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.35;margin:24px 0}
+section{margin-top:2rem;border-top:2px solid var(--link);padding-top:1rem}h2{font-size:1.4rem;margin:0 0 12px}article h3{margin:0}
+article{scroll-margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:18px 0;padding:clamp(14px,3vw,28px)}
+article:target{border-color:var(--link)}
+pre{direction:ltr;overflow:auto;padding:16px;border-radius:8px;background:#102339;color:#e6f4ff;font:14px/1.6 monospace;text-align:left}
+footer,.label{font-size:.9rem;color:var(--muted)}
+table{display:block;overflow:auto}td,th{padding:.4rem;border:1px solid var(--line)}body{overflow-wrap:anywhere}</style><body><nav><a href="RPoem-catalog.html#development">開発編 / Development</a><a href="https://github.com/aon-co-jp/RPoem/blob/main/docs/architecture.md">GitHub</a></nav><main dir="auto"><h1>open-runo Architecture</h1>
+<p>This document maps the conceptual architecture described in <code>README-Japan.md</code> /
+<code>README-English.md</code> onto the concrete <code>crates/</code> and <code>apps/</code> layout.</p>
+<h2>Full Stack Overview</h2>
+<pre><code>┌─────────────────────────────────────────────────────────────┐
+│  apps/desktop-wasm/  — Rust → WebAssembly Desktop App        │
+│  ┌───────────────────────────┐  ┌────────────────────────┐  │
+│  │ src/pages.rs (Rust, DOM    │  │  src/api.rs (Rust)     │  │
+│  │ via web_sys, no framework) │  │  fetch() → router,     │  │
+│  │ wasm32-unknown-unknown     │  │  no Tauri IPC bridge   │  │
+│  └───────────────────────────┘  └────────────────────────┘  │
+│  Served directly by open-runo-router at GET / and /pkg/*     │
+└─────────────────────────────────────────────────────────────┘
+                          │ HTTP (same-origin)
+┌─────────────────────────────────────────────────────────────┐
+│  crates/open-runo-router/  — tokio/hyper Gateway (Rust)       │
+│  REST API · X-Api-Key auth · rate limit · tracing, all       │
+│  hand-implemented on hyper_compat (no Poem dependency)        │
+└─────────────────────────────────────────────────────────────┘
+          │               │               │
+ open-runo-federation  open-runo-schema  open-runo-ai-routing
+ open-runo-db (PG+aruaru-db)  open-runo-history  open-runo-backup
+</code></pre>
+<p><strong>No JavaScript framework</strong> — the Tauri webview uses plain TypeScript with
+Bootstrap 5 for styling. No React/Vue/Angular. Vite handles bundling.</p>
+<h2>Ecosystem position — open-aruaru central middleware</h2>
+<p>open-runo is the <strong>backbone of the entire open-aruaru project family</strong>.
+Every product-level subproject talks to its subgraph services <em>through</em>
+open-runo — never directly.</p>
+<pre><code class="language-text">   open-e-gov        OpenRedmine       OpenWordPress       aruaru-llm
+  (電子政府)       (Rust+Poem 版)     (Rust+Poem 版)      (独自 LLM)
+       │                 │                  │                  │
+       └────────────┬────┴─────────┬────────┴──────────────────┘
+                    │              │
+        GraphQL (POST /graphql)    REST (VersionlessAPI, /api/*)
+                    │              │
+                    ▼              ▼
+┌──────────────────────────────────────────────────────────────┐
+│                    open-runo （本リポジトリ）                  │
+│                                                              │
+│  open-runo-gateway     — 単一 GraphQL エンドポイント           │
+│  open-runo-router      — REST ゲートウェイ · SSE (/api/events) │
+│  open-runo-federation  — サブグラフ合成 · 破壊的変更検出        │
+│  open-runo-ai-routing  — AI プロバイダ選択 (aruaru-ai 連携)    │
+└──────────────────────────────────────────────────────────────┘
+         │ DUAL DATABASE (open-runo-db)         │ 分析・キャッシュ
+         ▼                                     ▼
+  PostgreSQL :5432 ── OLTP             Redis/KeyDB :6379
+  aruaru-db  :5433 ── Git-on-SQL       ClickHouse  :8123
+             (pgwire)                       (analytics)
+</code></pre>
+<p>Design consequences:</p>
+<ul>
+<li>Subprojects (open-e-gov, OpenRedmine, OpenWordPress) publish their schemas
+to the Schema Registry; open-runo composes them into one federated graph.</li>
+<li>A single <code>X-Api-Key</code> / JWT auth layer, one rate limiter, and one
+observability pipeline cover every subproject — none of them re-implement
+cross-cutting concerns.</li>
+<li>DUAL DATABASE routing is invisible to subprojects: they address logical
+tables, and <code>open-runo-db</code> decides PostgreSQL vs aruaru-db vs both.
+Single-DB deployments use <code>DualBackend::single</code> /
+<code>AppState::with_single_db</code> and keep the identical code path.</li>
+</ul>
+<h2>Component → crate mapping</h2>
+<table>
+<thead>
+<tr>
+<th>README component</th>
+<th>Crate</th>
+<th>Phase</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gateway Router</td>
+<td><code>open-runo-router</code></td>
+<td>1</td>
+<td>✅ HTTP server, health checks, rate limiting, API key auth, real REST endpoints</td>
+</tr>
+<tr>
+<td>Federation Engine</td>
+<td><code>open-runo-federation</code></td>
+<td>2</td>
+<td>✅ Schema composition, breaking-change detection</td>
+</tr>
+<tr>
+<td>Schema Registry</td>
+<td><code>open-runo-schema-registry</code></td>
+<td>2</td>
+<td>✅ Versioning, staging, diff, history</td>
+</tr>
+<tr>
+<td>VersionlessAPI Engine</td>
+<td><code>open-runo-versionless-api</code></td>
+<td>3</td>
+<td>✅ Compatibility rule engine (rename/default/deprecate)</td>
+</tr>
+<tr>
+<td>AI Routing Engine</td>
+<td><code>open-runo-ai-routing</code></td>
+<td>4</td>
+<td>✅ Cost / latency / local-first / privacy-first routing</td>
+</tr>
+<tr>
+<td>Database Coordination Layer</td>
+<td><code>open-runo-db</code></td>
+<td>3</td>
+<td>✅ <code>DbBackend</code> trait, in-memory &amp; PostgreSQL backends</td>
+</tr>
+<tr>
+<td>Distributed Backup Engine</td>
+<td><code>open-runo-backup</code></td>
+<td>5</td>
+<td>✅ Job lifecycle (Scheduled → Running → Succeeded/Failed)</td>
+</tr>
+<tr>
+<td>Git-like History Engine</td>
+<td><code>open-runo-history</code></td>
+<td>3</td>
+<td>✅ Commit, approve, rollback</td>
+</tr>
+<tr>
+<td>Observability System</td>
+<td><code>open-runo-observability</code></td>
+<td>5</td>
+<td>✅ Structured tracing init, in-process counters</td>
+</tr>
+<tr>
+<td>Security Layer</td>
+<td><code>open-runo-security</code></td>
+<td>1</td>
+<td>✅ API key validation, fixed-window rate limiter</td>
+</tr>
+</tbody>
+</table>
+<p><code>open-runo-core</code> is the shared foundation (<code>AppError</code>, <code>Result</code>, <code>Config</code>,
+<code>Environment</code>) that every other crate depends on.</p>
+<h2>Crate dependency graph</h2>
+<pre><code class="language-text">open-runo-core
+├── open-runo-security          (ApiKey, RateLimiter)
+├── open-runo-observability     (tracing init, counters)
+├── open-runo-federation        (compose, detect_breaking_changes)
+├── open-runo-schema-registry   (SchemaRegistry, Stage)
+├── open-runo-ai-routing        (route, RoutingPolicy, Provider)
+├── open-runo-versionless-api   (apply_compatibility, CompatibilityRule)
+├── open-runo-db                (DbBackend trait, InMemoryBackend, PostgresBackend)
+├── open-runo-history           (History, ChangeRecord)
+├── open-runo-backup            (BackupJob, BackupTarget, BackupKind)
+└── open-runo-router            (Gateway binary — depends on all of the above)
+</code></pre>
+<p><code>open-runo-router</code> is the only crate that depends on multiple other
+<code>open-runo-*</code> crates. All other crates are independently testable with no
+cross-crate <code>open-runo-*</code> dependencies.</p>
+<h2>Router internal structure</h2>
+<pre><code class="language-text">crates/open-runo-router/src/
+├── main.rs            ← binary entry point
+├── lib.rs             ← Route table, build_app(), integration tests
+├── state.rs           ← AppState (Arc&lt;Mutex&lt;SchemaRegistry&gt;&gt;, db: Arc&lt;dyn DbBackend&gt;)
+├── auth.rs            ← ApiKeyAuth middleware (X-Api-Key + JWT Bearer)
+├── rate_limit.rs      ← RateLimit middleware (wraps open-runo-security)
+├── validation.rs      ← JSON schema validation for request bodies
+├── middleware/
+│   ├── mod.rs
+│   └── cors.rs        ← CORS configuration
+└── handlers/
+    ├── mod.rs
+    ├── schemas.rs         ← /api/schemas/*
+    ├── federation.rs      ← /api/federation/*
+    ├── ai_routing.rs      ← /api/ai/route
+    ├── db.rs              ← /api/db/* (DUAL DATABASE key-value REST)
+    └── events.rs          ← /api/events (SSE)
+</code></pre>
+<p><code>crates/open-runo-gateway</code> builds on the composed federation schema and
+exposes it as a single <code>POST /graphql</code> endpoint (GraphiQL on <code>GET /graphql</code>).</p>
+<h2>Request lifecycle</h2>
+<pre><code class="language-text">Client Request
+  │
+  ▼
+RateLimit middleware      ← open-runo-security::RateLimiter (per-IP bucket)
+  │
+  ▼
+Tracing middleware        ← open-runo-observability (structured JSON log)
+  │
+  ▼
+ApiKeyAuth middleware     ← checks X-Api-Key header (health routes exempt)
+  │
+  ▼
+Route dispatch
+  ├── /health, /healthz               → inline handler (no state needed)
+  ├── /api/schemas                    → POST: register_schema
+  ├── /api/schemas/:service           → GET:  get_schema
+  ├── /api/schemas/:service/history   → GET:  get_schema_history
+  ├── /api/federation/compose         → POST: compose_schemas
+  ├── /api/federation/status          → GET:  federation_status
+  └── /api/ai/route                   → POST: route_request
+</code></pre>
+<h2>Why per-responsibility crates</h2>
+<p>Splitting each concern into its own crate gives:</p>
+<ul>
+<li>Independent <code>cargo test -p &lt;crate&gt;</code> cycles during development.</li>
+<li>Independent compile units — a change to <code>open-runo-backup</code> does not
+force a rebuild of <code>open-runo-federation</code>.</li>
+<li>Clear ownership boundaries that the Quality Gate Pipeline can enforce
+(each crate's tests are its own contract).</li>
+</ul>
+<p>See <code>docs/quality-gates.md</code> for how this is enforced in CI.</p>
+</main></body></html>

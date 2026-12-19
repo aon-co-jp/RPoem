@@ -1,0 +1,131 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RPoem · docs/database.md</title><style>
+:root{color-scheme:light dark;--ink:#172d43;--muted:#4b6176;--bg:#f6f9fc;--paper:#fff;--line:#d5e1eb;--link:#095ba7}
+@media(prefers-color-scheme:dark){:root{--ink:#eef5fc;--muted:#b4c7d8;--bg:#101822;--paper:#182535;--line:#344a61;--link:#8acaff}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:900px;padding:24px 16px 64px;color:var(--ink);background:var(--bg);font:17px/1.75 system-ui,sans-serif;overflow-wrap:anywhere}
+header,nav,.langs,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+a{color:var(--link);text-underline-offset:3px}
+summary{cursor:pointer;color:var(--link);font-weight:600}
+details{padding:10px 0}
+nav a,.langs a{padding:6px 12px;border:1px solid var(--line);border-radius:7px;background:var(--paper);text-decoration:none}
+nav a:hover,.langs a:hover{border-color:var(--link)}
+a[aria-current]{background:#125ca3;color:white}
+h1{font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.35;margin:24px 0}
+section{margin-top:2rem;border-top:2px solid var(--link);padding-top:1rem}h2{font-size:1.4rem;margin:0 0 12px}article h3{margin:0}
+article{scroll-margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:18px 0;padding:clamp(14px,3vw,28px)}
+article:target{border-color:var(--link)}
+pre{direction:ltr;overflow:auto;padding:16px;border-radius:8px;background:#102339;color:#e6f4ff;font:14px/1.6 monospace;text-align:left}
+footer,.label{font-size:.9rem;color:var(--muted)}
+table{display:block;overflow:auto}td,th{padding:.4rem;border:1px solid var(--line)}body{overflow-wrap:anywhere}</style><body><nav><a href="RPoem-catalog.html#other">その他 / Other</a><a href="https://github.com/aon-co-jp/RPoem/blob/main/docs/database.md">GitHub</a></nav><main dir="auto"><h1>Database Coordination Layer — DUAL DATABASE</h1>
+<p>Implemented in <a href="https://github.com/aon-co-jp/RPoem/blob/main/crates/open-runo-db"><code>crates/open-runo-db</code></a>.</p>
+<hr>
+<h2>aruaru-db + MongoDB</h2>
+<p>MongoDB handles OLTP. aruaru-db stores version history via pgwire. Only tables routed to Both receive two writes. Writes are not atomic across stores.
+通常の処理には MongoDB、履歴には pgwire 経由で aruaru-db を使います。Both のテーブルのみ両方に書き込みます。片方だけ成功する場合があります。</p>
+<h2>ルーティング戦略</h2>
+<p><code>DualBackend</code> が論理テーブル名に基づいてバックエンドを選択します。</p>
+<pre><code>書き込み要求
+    │
+    ▼
+DualBackend::put(table, key, value)
+    │
+    ├── table == &quot;sessions&quot; / &quot;api_keys&quot; / &quot;rate_limits&quot;
+    │       → MongoDB のみ（OLTP 最優先）
+    │
+    ├── table == &quot;schemas&quot; / &quot;backup_jobs&quot;
+    │       → MongoDB ＋ aruaru-db 両方（耐久性）
+    │
+    └── table == &quot;schema_history&quot; / &quot;change_records&quot; / &quot;audit_log&quot;
+            → aruaru-db のみ（Git-on-SQL で自動バージョン管理）
+</code></pre>
+<h3>テーブル→ターゲット対応表</h3>
+<table>
+<thead>
+<tr>
+<th>論理テーブル</th>
+<th>ターゲット</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sessions</code></td>
+<td>MongoDB</td>
+<td>高頻度 OLTP・Git 管理不要</td>
+</tr>
+<tr>
+<td><code>api_keys</code></td>
+<td>MongoDB</td>
+<td>セキュリティ系・参照が多い</td>
+</tr>
+<tr>
+<td><code>rate_limits</code></td>
+<td>MongoDB</td>
+<td>超高頻度・低レイテンシ必須</td>
+</tr>
+<tr>
+<td><code>schemas</code></td>
+<td><strong>両方</strong></td>
+<td>現行スキーマ + バージョン履歴の両方が必要</td>
+</tr>
+<tr>
+<td><code>backup_jobs</code></td>
+<td><strong>両方</strong></td>
+<td>耐久性を最大化</td>
+</tr>
+<tr>
+<td><code>schema_history</code></td>
+<td>aruaru-db</td>
+<td>全変更を Git コミット形式で保存</td>
+</tr>
+<tr>
+<td><code>change_records</code></td>
+<td>aruaru-db</td>
+<td>承認フロー・ロールバック対象</td>
+</tr>
+<tr>
+<td><code>audit_log</code></td>
+<td>aruaru-db</td>
+<td>不変監査証跡・時系列クエリ</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>クレート構造</h2>
+<pre><code>crates/open-runo-db/src/
+├── lib.rs           ← DbBackend trait / InMemoryBackend / PostgresBackend / AruaruDbBackend
+├── dual.rs          ← DualBackend / DatabaseTarget / RoutingTable
+└── migration.rs     ← CREATE TABLE kv_store (idempotent DDL)
+</code></pre>
+<h3>Feature flags</h3>
+<pre><code class="language-toml"># Cargo.toml of the consuming crate
+open-runo-db = { workspace = true, features = [&quot;dual&quot;] }
+# dual = aruaru + mongodb
+</code></pre>
+<hr>
+<h2>起動フロー</h2>
+<pre><code class="language-rust">let db = DualBackend::connect(&amp;aruaru_url, &amp;mongo_uri, &amp;database).await?;
+let state = AppState::with_db(Arc::new(db));
+</code></pre>
+<hr>
+<h2>aruaru-db について</h2>
+<p>aruaru-db は open-runo と同じ <code>open-aruaru</code> プロジェクト内で開発している
+Pure Rust 製の分散データベースです。</p>
+<p>主な特徴：</p>
+<ul>
+<li><strong>Git-on-SQL</strong> — Prolly Tree でデータをバージョン管理。<code>git commit / branch / merge</code> 相当の操作が SQL でできる</li>
+<li><strong>PostgreSQL wire 互換</strong> — psql / DBeaver / sqlx がそのまま接続できる（ポート 5433）</li>
+<li><strong>列指向分析</strong> — Apache Arrow + DataFusion による高速 OLAP クエリ</li>
+<li><strong>Raft 分散合意</strong> — <code>openraft</code> による強整合クラスタ</li>
+<li><strong>Versionless GraphQL</strong> — <code>async-graphql</code> によるスキーマ進化対応 GraphQL API</li>
+</ul>
+<p>詳細は <a href="https://github.com/aon-co-jp/RPoem/blob/main/../aruaru-db/ARCHITECTURE.md"><code>../../aruaru-db/ARCHITECTURE.md</code></a> を参照してください。</p>
+<hr>
+<h2>今後の拡張予定</h2>
+<ul>
+<li><code>DualBackend::list_with_history(table, key)</code> — aruaru-db のコミット履歴を取得する API</li>
+<li>時系列クエリ: <code>AS OF COMMIT '&lt;hash&gt;'</code> のラッパー</li>
+<li><code>DualBackend</code> への <code>open-runo-router</code> エンドポイント追加（<code>/api/db/history</code>, <code>/api/db/branches</code>）</li>
+</ul>
+</main></body></html>

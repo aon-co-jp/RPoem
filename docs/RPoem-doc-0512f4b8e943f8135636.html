@@ -1,0 +1,266 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RPoem · docs/poem-parity.md</title><style>
+:root{color-scheme:light dark;--ink:#172d43;--muted:#4b6176;--bg:#f6f9fc;--paper:#fff;--line:#d5e1eb;--link:#095ba7}
+@media(prefers-color-scheme:dark){:root{--ink:#eef5fc;--muted:#b4c7d8;--bg:#101822;--paper:#182535;--line:#344a61;--link:#8acaff}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:900px;padding:24px 16px 64px;color:var(--ink);background:var(--bg);font:17px/1.75 system-ui,sans-serif;overflow-wrap:anywhere}
+header,nav,.langs,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+a{color:var(--link);text-underline-offset:3px}
+summary{cursor:pointer;color:var(--link);font-weight:600}
+details{padding:10px 0}
+nav a,.langs a{padding:6px 12px;border:1px solid var(--line);border-radius:7px;background:var(--paper);text-decoration:none}
+nav a:hover,.langs a:hover{border-color:var(--link)}
+a[aria-current]{background:#125ca3;color:white}
+h1{font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.35;margin:24px 0}
+section{margin-top:2rem;border-top:2px solid var(--link);padding-top:1rem}h2{font-size:1.4rem;margin:0 0 12px}article h3{margin:0}
+article{scroll-margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:18px 0;padding:clamp(14px,3vw,28px)}
+article:target{border-color:var(--link)}
+pre{direction:ltr;overflow:auto;padding:16px;border-radius:8px;background:#102339;color:#e6f4ff;font:14px/1.6 monospace;text-align:left}
+footer,.label{font-size:.9rem;color:var(--muted)}
+table{display:block;overflow:auto}td,th{padding:.4rem;border:1px solid var(--line)}body{overflow-wrap:anywhere}</style><body><nav><a href="RPoem-catalog.html#other">その他 / Other</a><a href="https://github.com/aon-co-jp/RPoem/blob/main/docs/poem-parity.md">GitHub</a></nav><main dir="auto"><h1>Poem 機能パリティ調査(2026-07-11)</h1>
+<blockquote>
+<p>hyper_compat(<code>crates/open-runo-router/src/hyper_compat.rs</code>)への移行後、
+本家 Poem フレームワークが持つ機能に対して漏れがないかを調査した記録。
+調査対象:</p>
+<ul>
+<li><a href="https://docs.rs/poem/latest/poem/">https://docs.rs/poem/latest/poem/</a>(公式ドキュメント)</li>
+<li><a href="https://github.com/poem-web/poem">https://github.com/poem-web/poem</a>(本体リポジトリ、周辺クレート一覧)</li>
+<li><a href="https://zenn.dev/ouvill/articles/introduce_rust_poem_framework">https://zenn.dev/ouvill/articles/introduce_rust_poem_framework</a>(日本語入門記事)</li>
+</ul>
+</blockquote>
+<h2>1. Poem本体の主な機能</h2>
+<table>
+<thead>
+<tr>
+<th>カテゴリ</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ルーティング</td>
+<td><code>Route</code>(パス)/<code>RouteDomain</code>(ドメイン)/<code>RouteMethod</code>(HTTPメソッド)/<code>RouteScheme</code>(スキーム)</td>
+</tr>
+<tr>
+<td>エクストラクタ</td>
+<td><code>Query&lt;T&gt;</code>/<code>Path&lt;T&gt;</code>/<code>Json&lt;T&gt;</code>/<code>RemoteAddr</code>/<code>Method</code>/<code>Uri</code>、<code>FromRequest</code>でカスタム可</td>
+</tr>
+<tr>
+<td>レスポンス</td>
+<td><code>IntoResponse</code>トレイトで<code>String</code>/<code>StatusCode</code>/<code>Result</code>等を柔軟に変換</td>
+</tr>
+<tr>
+<td>エラーハンドリング</td>
+<td><code>catch_error()</code>、<code>NotFoundError</code>等の専用エラー型</td>
+</tr>
+<tr>
+<td>ミドルウェア</td>
+<td><code>with()</code>で適用、組み込み<code>Tracing</code>、<code>Middleware</code>トレイトでカスタム可</td>
+</tr>
+<tr>
+<td>WebSocket / SSE</td>
+<td>プロトコルサポートあり(feature flag)</td>
+</tr>
+<tr>
+<td>セキュリティ</td>
+<td>Cookie・CSRF・TLS(native-tls/openssl/rustls)・ACME</td>
+</tr>
+<tr>
+<td>データ処理</td>
+<td>Multipart・圧縮(gzip/br)・XML・YAML</td>
+</tr>
+<tr>
+<td>セッション</td>
+<td>Redisバックエンドセッション管理</td>
+</tr>
+<tr>
+<td>監視</td>
+<td>OpenTelemetry・Prometheus・tokio-metrics</td>
+</tr>
+<tr>
+<td>その他</td>
+<td>静的ファイル埋め込み、テストユーティリティ(<code>TestClient</code>)、tower互換アダプタ、i18n(fluent)</td>
+</tr>
+<tr>
+<td>周辺クレート</td>
+<td><code>poem-openapi</code>(OpenAPI 3.0自動生成)・<code>poem-grpc</code>(gRPC)・<code>poem-lambda</code>(AWS Lambda)・<code>poem-mcpserver</code>(MCP Server)・<code>poem-worker</code></td>
+</tr>
+</tbody>
+</table>
+<h2>2. hyper_compat実装との対応表</h2>
+<table>
+<thead>
+<tr>
+<th>Poem機能</th>
+<th>hyper_compat対応</th>
+<th>状態</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ルーティング(パス+メソッド)</td>
+<td><code>hyper_compat::Router</code>(method+path、<code>:param</code>対応)</td>
+<td>✅ 実装済み</td>
+</tr>
+<tr>
+<td>JSON抽出/レスポンス</td>
+<td><code>read_json_body</code>/<code>json_response</code></td>
+<td>✅ 実装済み</td>
+</tr>
+<tr>
+<td>クエリパラメータ</td>
+<td><code>hyper_compat::query_params</code></td>
+<td>✅ 実装済み</td>
+</tr>
+<tr>
+<td>ミドルウェア(CORS/RateLimit/Tracing)</td>
+<td><code>middleware_hyper::{with_cors, with_shared_rate_limit, with_tracing}</code></td>
+<td>✅ 実装済み(関数コンビネータ方式)</td>
+</tr>
+<tr>
+<td>SSE</td>
+<td><code>hyper_compat::sse_response</code> + <code>SseEvent</code></td>
+<td>✅ 実装済み</td>
+</tr>
+<tr>
+<td>静的ファイル配信</td>
+<td><code>hyper_compat::static_file_handler</code></td>
+<td>✅ 実装済み(WASMフロントエンド配信用)</td>
+</tr>
+<tr>
+<td>テストユーティリティ</td>
+<td><code>hyper_compat::serve</code> + <code>reqwest</code>(実HTTP経由)</td>
+<td>✅ 実装済み(TestClientの代替)</td>
+</tr>
+<tr>
+<td>OpenAPI 3.0仕様生成</td>
+<td><code>crates/open-runo-openapi</code>(型駆動ビルダー、2026-10-26)+ <code>open-runo-router::openapi</code></td>
+<td>✅ 型(schemars)から自動生成に移行(手書き静的JSONを廃止)。<code>Operation::get(&quot;/p/:id&quot;).ok::&lt;T&gt;(&quot;..&quot;)</code>で宣言→OpenAPI 3.0.3・Swagger UI(<code>/api/docs</code>)・ReDoc(<code>/api/redoc</code>)・Cosmo互換GraphQL SDL(<code>/api/openapi.graphql</code>)・Tauri invokeマニフェスト(<code>/api/openapi.tauri.json</code>)・TypeScriptクライアント(fetch版<code>/api/client.ts</code>/invoke版<code>/api/client.tauri.ts</code>)を同じ定義から出力。パスパラメータ・クエリ構造体・nullable・enum・共通エラー(429)を自動展開。<code>every_registered_route_is_documented</code>テストがlib.rsの登録ルートの書き忘れを検出。他サービスは<code>open_runo_router::openapi::mount_docs</code>か<code>open_runo_poem_compat::Route::docs(prefix, spec)</code>の1呼び出しで同等の文書を得る(<code>Route::docs</code>は<code>build()</code>時に未宣言ルートを警告)</td>
+</tr>
+<tr>
+<td><s>WebSocket(汎用)</s></td>
+<td><code>hyper_compat::websocket_handler</code>(RFC 6455手書き実装)</td>
+<td>✅ 完了(2026-07-11)。<code>GET /api/ws-echo</code>(エコー)・<code>GET /api/ws-events</code>(state.eventsのWS版、認証必須)の2ルートで実証。GraphQL Subscriptions(poem版<code>graphql_route</code>)は引き続き別経路</td>
+</tr>
+<tr>
+<td><s>gzip/br圧縮</s></td>
+<td><code>middleware_hyper::with_compression</code>(gzip、<code>flate2</code>使用)</td>
+<td>✅ 完了(2026-07-11、gzipのみ・brは見送り。理由は3節参照)</td>
+</tr>
+<tr>
+<td><s>Multipart(ファイルアップロード)</s></td>
+<td><code>hyper_compat::read_multipart_body</code> + <code>POST /api/schemas/upload</code></td>
+<td>✅ 完了(2026-07-11)。RFC 7578手書きパーサー(<code>multer</code>等の外部crate不使用)。WASM管理UIに<code>&lt;input type=&quot;file&quot;&gt;</code>のアップロードUIを追加、実バイナリ+実ブラウザでファイル選択→アップロード→Schema Historyへの反映まで確認済み</td>
+</tr>
+<tr>
+<td><s>Cookie/セッション管理</s></td>
+<td><code>session.rs</code>(<code>SessionStore</code>)+ <code>POST /api/session/login</code>・<code>POST /api/session/logout</code></td>
+<td>✅ 完了(2026-07-12)。X-Api-Keyに追加する形の認証経路(置き換えではない)。既存キーを<code>/api/session/login</code>へ渡すとHttpOnly+SameSite=Strict Cookie+CSRFトークンを発行。<strong>全ハンドラ(REST/SCIM/SSE/WebSocket含む)が対応済み</strong>——<code>check_api_key</code>は完全に<code>authenticate_with_session</code>へ置換し、この関数・<code>actor_from_headers</code>ヘルパーごと削除(未参照になったため)。DB CRUD・Feature Flags・SCIM(Users/Groups)の3系統は実HTTPでCookie+CSRFのみ(X-Api-Key無し)によるPOST/PUT/GET/DELETEを個別に検証済み。既存のX-Api-Key専用テストは無変更・全てgreen(X-Api-Keyが存在する場合はそちらが優先されるため後方互換)</td>
+</tr>
+<tr>
+<td><s>CSRF保護</s></td>
+<td><code>auth_hyper::authenticate_with_session</code>のdouble-submitトークン検証</td>
+<td>✅ 完了(2026-07-12)。セッションCookie認証時、POST/PUT/PATCH/DELETEは<code>X-CSRF-Token</code>ヘッダがログイン時発行のトークンと一致しないと403(X-Api-Key認証時は対象外——ヘッダは自動送信されずCSRFの対象外のため)。実バイナリ+curlでCSRF無し403→CSRF有り200→logout後401を確認済み</td>
+</tr>
+<tr>
+<td><s>TLS(rustls termination)</s></td>
+<td><code>hyper_compat::tls::{load_tls_config, serve_tls}</code></td>
+<td>✅ 完了(2026-07-12)。<code>tls</code> Cargo feature(既定オフ、リバースプロキシ前提のデプロイに不要な依存を持ち込まない)。自己署名証明書(<code>rcgen</code>はテスト専用)+実TLSハンドシェイク+平文HTTPクライアントが拒否されることを実バイナリ相当のテストで確認済み</td>
+</tr>
+<tr>
+<td><s>ACME(自動証明書発行)</s></td>
+<td><code>crates/open-runo-router/src/acme.rs</code>(<code>AcmeClient</code>、<code>acme</code> feature)</td>
+<td>✅ 完了(2026-07-12)。RFC 8555のHTTP-01チャレンジ経路(directory→nonce→account→order→authorization→challenge→finalize→download)を手書き実装。JWS署名は<code>ring</code>のES256(ECDSA P-256/SHA-256、fixed r‖s形式)を使用(生の楕円曲線演算は自前実装せず、既にこのcrateがWebSocket/APIキーハッシュでsha1/sha2を使う方針と同じ境界線)。<code>ChallengeStore</code>+<code>GET /.well-known/acme-challenge/:token</code>は<code>acme</code> feature非依存で常時コンパイル。<strong>検証範囲の明記</strong>: HTTP-01検証はCA側からこのサーバーへ公開インターネット経由で到達できる必要があり、この開発環境(サンドボックス、公開ドメイン無し)では実運用のLet's Encryptに対する最終確認はできない。代わりに、<code>hyper_compat::serve</code>で構築した実チャレンジ応答サーバー(本番と同じ<code>ChallengeStore</code>/<code>challenge_response_handler</code>)と、実際にそのサーバーへ実HTTPで公開鍵認証をフェッチしに行くモックCAサーバーの、2つの独立プロセス間の実HTTPラウンドトリップで全フローを検証(<code>acme::client::tests::full_http01_flow_against_mock_ca_with_real_challenge_loopback</code>)。ES256署名が正しいfixed-length形式(64バイト、ASN.1 DERではない)であることも単体テストで確認済み</td>
+</tr>
+<tr>
+<td><s>gRPC(poem-grpc相当)</s></td>
+<td><code>crates/open-runo-router/src/grpc.rs</code>(<code>serve_grpc</code>、常時コンパイル・新規依存無し)</td>
+<td>✅ 完了(2026-07-12、同日中にストリーミング追加)。<code>grpc.health.v1.Health/Check</code>(unary)に加え<code>/Watch</code>(サーバーストリーミング)を実装し、「ストリーミング未対応」のギャップを解消。実HTTP/2(h2c、prior knowledge)+手書きProtocol Buffersコーデック(この2メッセージ分のみ)で実装。HTTP/2自体はhyperの既存<code>full</code>feature(<code>h2</code>crate、新規依存無し)を利用——WebSocket/multipartと同じ「プロトコル・データ形状は手書き、監査済みライブラリが要る部分(暗号)以外は自前実装」の方針。専用ポート(<code>OPEN_RUNO_GRPC_BIND_ADDR</code>、未設定なら起動しない)。CargoのバグではなくCIサンドボックスの制約(edition2024を要求する無関係な推移的依存の解決失敗)により本セッションのcargoではワークスペース全体のビルド確認ができなかったため、<code>grpc.rs</code>を依存バージョンを固定した独立クレートに切り出して検証: 実HTTP/2サーバーを起動し、独立した<code>hyper-util</code>クライアントで<code>Check</code>(unary)・<code>Watch</code>(streaming、trailers経由のgrpc-status・protobufバイト列を含む)双方の実ラウンドトリップを確認、9件全テスト合格。<strong>2026-07-14追加</strong>: <code>grpc.reflection.v1.ServerReflection</code>に<code>file_containing_symbol</code>対応を追加——<code>grpc.health.v1.Health</code>用の手書き<code>FileDescriptorProto</code>(サービス/メソッド/メッセージ定義を含む、<code>HealthCheckResponse.status</code>はTYPE_INT32で簡略化・実際のenum型ではない点を明記)を実際に返す。既知シンボル(<code>grpc.health.v1.Health</code>とそのメソッド/メッセージ型)は実DescriptorProto返却、未知シンボルは<code>NOT_FOUND</code>(health-check未知サービス名と同じ扱い)。実HTTP/2で6件のテスト(単体4件+E2E2件、既知シンボルで実際にService/Check/Watch各名がバイト列に含まれることを確認・未知シンボルでNOT_FOUND確認)追加、全27件gRPCテストgreen。grpcurl等の外部ツールでの追加検証はこの環境に無かったため未実施</td>
+</tr>
+<tr>
+<td><s>ACME TLS-ALPN-01チャレンジ(RFC 8737)</s></td>
+<td><code>crates/open-runo-router/src/acme.rs</code>(<code>tls_alpn01</code>サブモジュール、<code>acme</code> feature)</td>
+<td>✅ 完了(2026-07-12)。HTTP-01と異なりポート80への到達性が不要——ACME CAは通常のTLSポートへ直接接続し<code>acme-tls/1</code> ALPNプロトコルをネゴシエートする。サーバーは実データを一切送受信せず、鍵認証のSHA-256ダイジェストを含むcritical拡張(id-pe-acmeIdentifier、OID <code>1.3.6.1.5.5.7.1.31</code>)を持つ使い捨て自己署名証明書を提示するだけ。既存の<code>hyper_compat::tls</code>と同じrustlsスタックを再利用し、<code>rustls::server::ResolvesServerCert</code>をClientHelloのALPN要求で分岐させる<code>TlsAlpnResolver</code>を新設——<code>acme-tls/1</code>が要求された接続だけ検証用証明書を返し、それ以外(通常のHTTPS含む)は<code>fallback</code>証明書のまま。<strong>検証</strong>: 証明書生成の単体テスト(ダイジェストがOCTET STRINGとしてDERに含まれること、異なるダイジェストで異なる証明書になること)に加え、<code>resolver_serves_validation_cert_only_for_acme_tls_alpn1_connections</code>で<strong>実TCP+実rustls TLSハンドシェイクを2回</strong>行い、<code>acme-tls/1</code>で接続した場合のみ検証用証明書が返り、<code>http/1.1</code>で接続した場合はfallback証明書が返ることを<code>peer_certificates()</code>の実バイト比較で確認(実装中、TLSセッションチケット再開により2回目の接続が1回目の証明書を再利用してしまう実バグを発見——各接続ごとに独立した<code>ServerConfig</code>を使う形に修正して解消)。CAオーケストレーション(<code>obtain_certificate</code>)はHTTP-01の<code>obtain_certificate_http01</code>と同型で、公開ドメイン到達性が無いこの環境では実CAに対する最終確認はできない(HTTP-01と同じ制約)</td>
+</tr>
+<tr>
+<td><s>ACME DNS-01チャレンジ(RFC 8555 §8.4)</s></td>
+<td><code>crates/open-runo-router/src/acme.rs</code>(<code>dns01</code>サブモジュール、<code>acme</code> feature)</td>
+<td>✅ 完了(2026-07-14)。3チャレンジ型のうち唯一、ドメインに一切サーバーを立てず(ポート80もTLSポートも不要)DNSレコードの存在だけで検証でき、ワイルドカード証明書にも対応できる方式。トレードオフとして実DNSゾーンへの書き込み権限が必要——このサンドボックスには実DNSゾーン・プロバイダ資格情報が無いため、実プロバイダとの相互運用は最終確認できない(HTTP-01/TLS-ALPN-01と同じ制約が一段階外側に移動しただけ)。<strong>DNSプロバイダは小さな<code>DnsProvider</code> trait</strong>(<code>create_txt_record</code>/<code>delete_txt_record</code>)として抽象化し、実装例としてCloudflare REST API(bearerトークンのみ・署名不要で最も単純な実プロバイダAPIの一つ)向け<code>CloudflareDnsProvider</code>を用意——プレースホルダではなく実際に使えるプロバイダ実装。TXT値の計算(base64url(SHA-256(鍵認証))、レコード名<code>_acme-challenge.&lt;domain&gt;</code>)はRFC 8555 §8.4準拠。<strong>検証</strong>: <code>CloudflareDnsProvider</code>単体のcreate/delete往復を<code>hyper_compat::serve</code>によるモックCloudflare APIサーバーに対する実HTTPで確認(未作成のレコードに対するdeleteが実際に何もHTTPリクエストを送らないno-opであることも含む)。加えてHTTP-01と同じモックCA手法+このモックCloudflareサーバーを組み合わせた<code>full_dns01_flow_against_mock_ca_and_mock_dns_provider</code>で、TXTレコード公開→ACMEチャレンジ応答→検証→クリーンアップという<strong>順序自体</strong>をCA側のモック検証ロジック(TXTレコードが実際に作成された後でなければchallengeをvalidにしない)で実証</td>
+</tr>
+<tr>
+<td><s>MCP Server(poem-mcpserver相当)</s></td>
+<td><code>crates/open-runo-router/src/mcp.rs</code>(<code>POST /mcp</code>、新規依存無し)</td>
+<td>✅ 完了(2026-07-12)。Streamable HTTP transportの単純系(1リクエスト→1レスポンス、SSE無し)でJSON-RPC 2.0を実装。<code>initialize</code>/<code>tools/list</code>/<code>tools/call</code>/<code>resources/list</code>/<code>resources/read</code>に対応。実ツール2種(<code>health_check</code>・<code>self_issue_api_key</code>)+実リソース2種(<code>openapi://spec</code>・<code>health://status</code>)——いずれも既存の<code>GET /health</code>・<code>POST /api/keys/self-issue</code>・<code>GET /api/openapi.json</code>と同じ本番ロジック・データを共有し、MCP専用のスタブや別データソースではない(単体テストでOpenAPIリソースがREST版と完全一致することを直接比較して確認)。実バイナリ+curlでinitialize→tools/list→tools/call→resources/list→resources/readの一連を確認済み。<strong>Prompts対応も完了(2026-07-12)</strong>——<code>prompts/list</code>(1件: <code>summarize_api</code>)・<code>prompts/get</code>。<code>summarize_api</code>はダミーではなく、Resourcesと同じ<code>openapi::spec()</code>(実際に現在稼働中のOpenAPIドキュメント)をレンダリングしたユーザーメッセージを返す<code>GetPromptResult</code>形状のJSONを生成——プロンプト定義時点のスナップショットではなく常に最新のAPI仕様を埋め込む。単体テストで、返るメッセージ本文が実際の<code>openapi::spec()</code>の出力を包含していることを直接比較で確認(スタブでないことの証明)。実バイナリ+curlでprompts/list→prompts/get(summarize_api)→prompts/get(未知の名前、-32602エラー)を確認済み</td>
+</tr>
+</tbody>
+</table>
+<h2>3. 優先度付きギャップ一覧</h2>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>優先度</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><s>gzip/br圧縮ミドルウェア</s></td>
+<td>★★☆</td>
+<td>✅ 完了(2026-07-11)。本番運用のパフォーマンス向上に直結。<code>GET /api/openapi.json</code>で実測10265→2115バイト(約79%削減)を確認</td>
+</tr>
+<tr>
+<td><s>汎用WebSocket対応</s></td>
+<td>★★☆</td>
+<td>✅ 完了(2026-07-11)。RFC 6455ハンドシェイク・フレーミングを<code>sha1</code>のみでhyper_compatに手書き実装、実バイナリ+実WSクライアント(Node.js <code>WebSocket</code>)でエコーの往復を確認</td>
+</tr>
+<tr>
+<td><s>Multipart/ファイルアップロード</s></td>
+<td>★☆☆</td>
+<td>✅ 完了(2026-07-11)。<code>POST /api/schemas/upload</code>でSDLファイルの直接アップロードに対応</td>
+</tr>
+<tr>
+<td><s>Cookie/セッション + CSRF</s></td>
+<td>★☆☆</td>
+<td>✅ 完了(2026-07-12)。X-Api-Key認証への追加経路として実装(置き換えではない)</td>
+</tr>
+<tr>
+<td><s>ACME(自動証明書発行)</s></td>
+<td>★★☆</td>
+<td>✅ 完了。HTTP-01(2026-07-12)・TLS-ALPN-01(2026-07-12)・DNS-01(2026-07-14)の3チャレンジ型すべてに対応</td>
+</tr>
+<tr>
+<td><s>gRPC対応</s></td>
+<td>★☆☆</td>
+<td>✅ 完了。<code>grpc.health.v1.Health/Check</code>(unary)・<code>/Watch</code>(streaming、2026-07-12)・<code>grpc.reflection.v1.ServerReflection</code>の<code>list_services</code>(2026-07-12)+<code>file_containing_symbol</code>(2026-07-14、<code>grpc.health.v1.Health</code>用の手書き<code>FileDescriptorProto</code>を実際に返す——<code>grpcurl &lt;addr&gt; describe grpc.health.v1.Health</code>が動く程度のスキーマ内省に対応)。<code>file_by_filename</code>・extension query・Health以外のサービスへの内省は未対応(このサーバーが実装するのはHealth serviceのみのため、現実に使われる範囲を超える)</td>
+</tr>
+<tr>
+<td><s>Multipart以外のファイル添付</s></td>
+<td>★☆☆</td>
+<td>✅ 完了(2026-07-12)。<code>POST /api/schemas/upload-raw</code>で生バイト列(<code>Content-Type: application/octet-stream</code>等)+クエリパラメータ(<code>service_name</code>必須、<code>stage</code>/<code>namespace</code>任意)による登録に対応。JSON・Multipartと同じ<code>register_schema_and_respond</code>に集約しているため3経路とも同一の登録結果に収束する</td>
+</tr>
+<tr>
+<td><s>MCP Server対応</s></td>
+<td>★☆☆</td>
+<td>✅ 完了(2026-07-12)</td>
+</tr>
+</tbody>
+</table>
+<h2>4. 結論</h2>
+<p>hyper_compatはPoemの<strong>コア機能(ルーティング・エクストラクタ・レスポンス・
+ミドルウェア・SSE・静的配信・テスト・Multipart・Cookie/セッション+CSRF・
+TLS・ACME・gRPC・MCP Server)を実用上必要十分にカバー</strong>している。gzip
+圧縮・汎用WebSocket・Multipartファイルアップロード・Cookie/セッション
+管理・CSRF保護・TLS終端・ACME(HTTP-01)・gRPC(grpc.health.v1.Health)・
+MCP Server(Tools)はいずれも2026-07-11〜12に実装完了。<code>docs/poem-parity.md</code>
+4a節時点で列挙していたギャップは全て解消し、MCP ServerもTools/
+Resources/Prompts全て完了(2026-07-12)。ACMEもHTTP-01に加えTLS-ALPN-01
+チャレンジが完了(2026-07-12)。gRPCもストリーミング(<code>Health/Watch</code>)・
+リフレクション(<code>ServerReflection</code>、<code>list_services</code>のみ)・未知サービス名への
+<code>NOT_FOUND</code>応答を同日中に追加(2026-07-12)。Multipart以外のファイル添付
+(<code>POST /api/schemas/upload-raw</code>、生バイト列 + クエリパラメータ)も完了
+(2026-07-12)。ACMEもDNS-01チャレンジが完了(2026-07-14、<code>DnsProvider</code>
+trait+Cloudflare REST API実装)し、3チャレンジ型(HTTP-01/TLS-ALPN-01/
+DNS-01)すべてに対応済み。残るのは各機能の対応範囲拡大(gRPCの他
+サービス・<code>file_containing_symbol</code>等の他リクエスト種別)のみ。</p>
+</main></body></html>

@@ -1,0 +1,307 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RPoem · README-English.md</title><style>
+:root{color-scheme:light dark;--ink:#172d43;--muted:#4b6176;--bg:#f6f9fc;--paper:#fff;--line:#d5e1eb;--link:#095ba7}
+@media(prefers-color-scheme:dark){:root{--ink:#eef5fc;--muted:#b4c7d8;--bg:#101822;--paper:#182535;--line:#344a61;--link:#8acaff}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:900px;padding:24px 16px 64px;color:var(--ink);background:var(--bg);font:17px/1.75 system-ui,sans-serif;overflow-wrap:anywhere}
+header,nav,.langs,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+a{color:var(--link);text-underline-offset:3px}
+summary{cursor:pointer;color:var(--link);font-weight:600}
+details{padding:10px 0}
+nav a,.langs a{padding:6px 12px;border:1px solid var(--line);border-radius:7px;background:var(--paper);text-decoration:none}
+nav a:hover,.langs a:hover{border-color:var(--link)}
+a[aria-current]{background:#125ca3;color:white}
+h1{font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.35;margin:24px 0}
+section{margin-top:2rem;border-top:2px solid var(--link);padding-top:1rem}h2{font-size:1.4rem;margin:0 0 12px}article h3{margin:0}
+article{scroll-margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:18px 0;padding:clamp(14px,3vw,28px)}
+article:target{border-color:var(--link)}
+pre{direction:ltr;overflow:auto;padding:16px;border-radius:8px;background:#102339;color:#e6f4ff;font:14px/1.6 monospace;text-align:left}
+footer,.label{font-size:.9rem;color:var(--muted)}
+table{display:block;overflow:auto}td,th{padding:.4rem;border:1px solid var(--line)}body{overflow-wrap:anywhere}</style><body><nav><a href="RPoem-catalog.html#usage">操作説明書 / User guide</a><a href="https://github.com/aon-co-jp/RPoem/blob/main/README-English.md">GitHub</a></nav><main dir="auto"><h1>RPoem</h1>
+<h2>RGraphQL の統合と互換性 / RGraphQL integration and compatibility</h2>
+<p>RPoem は open-cosmo の登録処理を同じソースで保持します。UDP 通知の受信処理ではライブラリ間のエラー型を変換します。</p>
+<p>RPoem keeps the same registration source as open-cosmo. The UDP notice receiver converts errors across library boundaries.</p>
+<table>
+<thead>
+<tr>
+<th>基盤 / Project</th>
+<th>機能・互換性 / Integration</th>
+<th>利点 / Benefit</th>
+<th>制約 / Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RGraphQL</td>
+<td>公開 API と構文解析 / Parsing and public API</td>
+<td>実行環境に依存しない事前検証 / Framework-independent checks</td>
+<td>型検証と実行は範囲外 / No schema validation or execution</td>
+</tr>
+<tr>
+<td>open-cosmo</td>
+<td>登録前に同梱ソースを実行 / Bundled source runs on registration</td>
+<td>不正な文書の保存を防ぐ / Reject invalid documents before storage</td>
+<td>更新ごとに同期が必要 / Copies must track upstream</td>
+</tr>
+<tr>
+<td>RPoem</td>
+<td>同じ登録処理をソースで同梱 / Same registration path in source</td>
+<td>サーバー側でも同じ判定 / Consistent server decisions</td>
+<td>別の依存環境でも要試験 / Separate dependency graph to test</td>
+</tr>
+<tr>
+<td>RPoRea</td>
+<td>RPoem の登録処理を再公開 / Re-export RPoem registration</td>
+<td>パーサーの重複なし / No extra parser copy</td>
+<td>兄弟リポジトリの配置が必要 / Requires sibling checkouts</td>
+</tr>
+<tr>
+<td>RFaRea</td>
+<td>open-cosmo のコア・合成・履歴のみ / Core, composition and registry only</td>
+<td>WASM にサーバー依存を含めない / No server dependencies in WASM</td>
+<td>RGraphQL の自動検査は未接続 / No automatic RGraphQL checks</td>
+</tr>
+</tbody>
+</table>
+<p>Query、Mutation、Subscription の構文を扱います。open-cosmo と RPoem は自動登録と明示登録に同じ検査を適用します。既存のハッシュ参照や直接実行には追加検査を行いません。完全な GraphQL 互換性や性能向上は未確認です。</p>
+<p>RGraphQL parses query, mutation and subscription syntax. Both registration paths in open-cosmo and RPoem share the same checks. Existing hash lookups and direct execution are unchanged. Full conformance and performance gains remain unverified.</p>
+<p><a href="https://github.com/aon-co-jp/RGraphQL">RGraphQL</a> · <a href="RPoem-doc-29ee6724c19056a786a7.html">移植と試験 / Porting and tests</a> · <a href="RPoem-doc-7bccec245164b8770638.html">運用方針 / Policy</a></p>
+<blockquote>
+<p>📌 Pending task (2026-08-06): a plan exists to incorporate Toshiba SBM / DeepSeek techniques. See <a href="RPoem-doc-6ebdb617a8104a7756d0.html">CLAUDE.md</a> for details.</p>
+</blockquote>
+<p><strong>GraphQL Federation platform built with Rust</strong> (Poem/Tauri/Cosmo are never
+direct dependencies — their functionality is hand-implemented for
+compatibility on tokio+hyper) — WunderGraph Cosmo's paid-plan features,
+delivered as OSS. Ships with its own self-learning AI (no external LLM
+contract required). Successor to / consolidation target for the former
+open-runo and poem-runo repositories. <strong>Both Poem and Tauri — including
+in-browser execution capability — are developed from scratch and
+reproduced with full compatibility.</strong></p>
+<p>📖 Other languages: <a href="RPoem-doc-90d8080a4b068a615dc7.html">日本語</a> / <a href="RPoem-doc-7e5b1c13e20f69d1cca9.html">中文</a> /
+<a href="RPoem-doc-4250166b5457073eb7d0.html">한국어</a> / <a href="RPoem-doc-01eb96d46275ed35a993.html">Español</a> / <a href="RPoem-doc-a68cd6dc7b10f32eef81.html">Français</a> /
+<a href="RPoem-doc-27f864f4f22ba16a9a08.html">Deutsch</a> / <a href="RPoem-doc-ea8d5afd860d2aacbbfb.html">Italiano</a> / <a href="RPoem-doc-b9b2fef6eb8a2d0d355a.html">Русский</a> /
+<a href="RPoem-doc-0aa94153fd99638d1c48.html">العربية</a> ·
+To integrate open-runo into another project, see <strong><a href="RPoem-doc-29ee6724c19056a786a7.html">PORTING.md</a></strong>.</p>
+<h2>What is open-runo?</h2>
+<p>As microservices multiply, REST APIs sprawl out of control (BFF hell, <code>/v1 /v2</code>
+version explosion, unmanageable endpoint growth). open-runo solves this at the
+root with <strong>GraphQL Federation + VersionlessAPI</strong>. Features that WunderGraph
+Cosmo (written in Go) only offers on paid plans (Launch / Scale / Enterprise)
+are implemented here in pure Rust — <strong>entirely free, as OSS</strong>.</p>
+<h2>Feature comparison</h2>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th style="text-align:center">Cosmo free</th>
+<th style="text-align:center">Cosmo paid</th>
+<th style="text-align:center"><strong>open-runo</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GraphQL Federation / Schema Registry</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+</tr>
+<tr>
+<td>GraphQL Subscriptions (WebSocket)</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+</tr>
+<tr>
+<td>Persisted Queries / Trusted Documents</td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅ <strong>free</strong></td>
+</tr>
+<tr>
+<td>Fine-grained RBAC (per route)</td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅ <strong>free</strong></td>
+</tr>
+<tr>
+<td>SSO (OIDC / JWKS RS256)</td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅ <strong>free</strong></td>
+</tr>
+<tr>
+<td>SCIM 2.0 provisioning (Users/Groups)</td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅ <strong>free</strong></td>
+</tr>
+<tr>
+<td>Audit log (stored via Git-on-SQL)</td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅ <strong>free</strong></td>
+</tr>
+<tr>
+<td>Fine-grained rate limiting (token bucket)</td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅ <strong>free</strong></td>
+</tr>
+<tr>
+<td>Response caching</td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅ <strong>free</strong></td>
+</tr>
+<tr>
+<td>Multi-graph / namespaces</td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅ <strong>free</strong></td>
+</tr>
+<tr>
+<td>Request / team-size / retention limits</td>
+<td style="text-align:center">Yes</td>
+<td style="text-align:center">Relaxed</td>
+<td style="text-align:center"><strong>None at all</strong></td>
+</tr>
+</tbody>
+</table>
+<h3>Features unique to open-runo</h3>
+<ul>
+<li>🧠 <strong>Self-learning AI</strong> (zero external LLM cost) — automatic HTML page cache
+decisions (cold-start prediction via URL pattern generalization), rendering-cost
+learning, adaptive TTL, stale-while-revalidate pre-generation (users never see a MISS)</li>
+<li>🔑 <strong>KeyGuardian</strong> — fully automated API key lifecycle: SCIM-linked auto issuance
+and revocation, automatic quarantine and recovery for anomalous key usage</li>
+<li>🗄️ <strong>DUAL DATABASE</strong> — mirrored MongoDB + aruaru-db writes, with automatic
+consistency verification and self-healing</li>
+<li>📦 <strong>One-step move / one-step restore</strong> — export all data + AI learning state
+to a single portable JSON, auto-backed up to two locations (local + a Google
+Drive sync folder), with a one-call <code>restore-latest</code></li>
+<li>🔀 <strong>Engine conversion &amp; distributed integration</strong> — convert
+MySQL→PostgreSQL→CockroachDB with a single function call (with automatic
+verification), export SQL/CSV for Snowflake, unify internal distributed DBs
+via FederatedBackend</li>
+<li>⚡ <strong>VersionlessAPI</strong> — a compatibility rule engine that avoids ever creating <code>/v1 /v2</code></li>
+<li>🖥️ <strong>Desktop management app</strong> compiled from Rust to WebAssembly (no Tauri,
+no Node.js, no TypeScript build chain)</li>
+</ul>
+<h2>Quick start</h2>
+<pre><code class="language-bash">git clone https://github.com/aon-co-jp/RPoem
+cd RPoem
+cargo test --workspace          # 342 tests (361 with --all-features)
+cargo run -p open-runo-gateway  # start the GraphQL server (poem-free; no REST API needed)
+</code></pre>
+<pre><code class="language-bash"># GraphQL (GraphiQL is served on GET /graphql)
+curl -X POST http://localhost:8080/graphql \
+     -H 'content-type: application/json' \
+     -d '{&quot;query&quot;:&quot;{ health }&quot;}'
+
+# Schema registration (admin endpoint, not the application API)
+curl -X POST http://localhost:8080/api/schemas \
+     -H 'x-api-key: dev-key' \
+     -d '{&quot;service_name&quot;:&quot;users&quot;,&quot;sdl&quot;:&quot;type User { id: ID! }&quot;}'
+</code></pre>
+<h3>Trying RPoem-specific features (the Poem/Tauri reimplementation, in practice)</h3>
+<p>These are unique to this repo, not <code>open-runo</code> (see §0.5 of
+<code>docs/HYBRID_NETWORK_ARCHITECTURE.md</code>) -- they're the concrete output of
+this repo's larger mission of reimplementing Poem itself.</p>
+<pre><code class="language-bash"># Verify gzip compression (auto-compresses based on Accept-Encoding)
+curl -s -H 'Accept-Encoding: gzip' -o /dev/null -D - \
+     http://localhost:8080/api/openapi.json | grep -i content-encoding
+# =&gt; a &quot;content-encoding: gzip&quot; line confirms it's working
+
+# Generic WebSocket echo (install wscat first: `npm i -g wscat`)
+wscat -c ws://localhost:8080/api/ws-echo
+# type anything and it's echoed straight back
+
+# Upload a schema as a real multipart file instead of inlining SDL in JSON
+echo 'type User { id: ID! }' &gt; users.graphql
+curl -X POST http://localhost:8080/api/schemas/upload \
+     -H 'x-api-key: dev-key' \
+     -F 'service_name=users' \
+     -F 'sdl_file=@users.graphql'
+</code></pre>
+<p>These are the fastest way to see the gaps listed in <code>docs/poem-parity.md</code>
+(gzip, generic WebSocket, multipart, etc.) actually working. See that
+doc for gRPC health checks, MCP Server, and ACME (HTTP-01/TLS-ALPN-01).</p>
+<h3>Using the management UI (WASM frontend)</h3>
+<p><code>cargo run</code> alone starts the API server; the management UI it serves at
+<code>GET /</code> (<code>apps/desktop-wasm</code>) needs a one-time build:</p>
+<pre><code class="language-bash">rustup target add wasm32-unknown-unknown         # once
+cargo install wasm-bindgen-cli --version 0.2.126  # once (must match Cargo.lock's version)
+make wasm-frontend                                # generates apps/desktop-wasm/www/pkg
+cargo run -p open-runo-gateway                    # now serves the built UI too
+</code></pre>
+<p>Open <code>http://localhost:8080/</code> for a 10-page admin UI: Dashboard, Schema
+Registry, Federation, AI Routing, DUAL DATABASE, SCIM, Persisted Queries,
+Feature Flags, Cache &amp; Backup, and Analytics (monthly request-count
+metering + per-operation latency/error-rate, <code>docs/cosmo-parity.md</code> 4a) —
+Rust compiled to WebAssembly, no Tauri/Node.js/TypeScript.</p>
+<p>See <strong><a href="RPoem-doc-29ee6724c19056a786a7.html">PORTING.md</a></strong> for enabling the AI HTML cache in your own app,
+plus the full list of environment variables and endpoints.</p>
+<h2>Workspace structure (15 crates)</h2>
+<p>Composed of <code>open-runo-router</code> (HTTP gateway for administration / auth / audit / AI HTML cache /
+self-maintenance), <code>open-runo-gateway</code> (GraphQL endpoint: Federation /
+Subscriptions / Persisted Queries / response cache), <code>open-runo-federation</code>
+(schema composition / breaking-change detection), <code>open-runo-db</code> (<code>DbBackend</code>
+abstraction over 9 engines, DUAL / Federated / migrate), <code>open-runo-security</code>
+(API keys / JWT / OIDC / RBAC / rate limiting), <code>open-runo-scim</code> (SCIM 2.0),
+<code>open-runo-cache</code>, <code>open-runo-persisted-queries</code>, <code>open-runo-ai-routing</code>,
+<code>open-runo-versionless-api</code>, and <code>open-runo-history</code> / <code>-backup</code> /
+<code>-observability</code>. See <a href="RPoem-doc-140eef3ba41bdcf401d5.html">docs/architecture.md</a> for details.</p>
+<h2>Deployment</h2>
+<p>The same binary runs unmodified on a self-hosted server, a VPS, AWS, or Docker.
+Scale from a minimal single-SQLite setup up to <code>--features full</code> (DUAL + Redis +
+ClickHouse) via feature flags. There is no functionality gated behind a
+&quot;managed-only&quot; tier.</p>
+<h2>Investigation: rescuing code from <code>open-runo</code> (2026-07-24, conclusion: nothing to port)</h2>
+<p>Following a request to check whether the GitHub <code>open-runo</code> repo (formerly
+<code>open-cosmo</code>) still held Poem/Tauri/web-acceleration code that rightfully
+belonged in RPoem, <code>crates/</code> and <code>apps/</code> in <code>F:\runo\open-runo</code> were
+diffed file-by-file against this repository. <code>apps/desktop-tray</code> and
+<code>apps/desktop-wasm</code> (the Tauri-equivalent desktop experience) were
+byte-identical in source. Of the crates that differed, every one was a
+strict superset in RPoem's favor (extra files such as
+<code>appserver_tenants.rs</code>, <code>udp_notice.rs</code>, <code>router/tests/</code>, and the
+<code>open-runo-db::put_versioned</code> fix existed only on the RPoem side; RPoem
+also has <code>open-runo-poem-compat</code>/<code>-macro</code>, which <code>open-runo</code> lacks
+entirely). No code was ported as a result — see <code>PORTING.md</code> section 13
+and the matching <code>CLAUDE.md</code> HANDOFF entry for the full comparison.</p>
+<h2>Related Projects</h2>
+<p>There is a target architecture combining <code>open-web-server</code> with this
+repository, <code>open-runo</code>, PostgreSQL, <code>aruaru-db</code>, and <code>open-raid-z</code>,
+designed to prevent network loss of paid-item and financial/securities
+data in 3D online games (quadruple-redundant transport and quadruple-
+redundant DB writes, revised 2026-07-11). RPoem can participate
+as a Federation Gateway / backend within that architecture (see
+<a href="https://github.com/aon-co-jp/open-web-server">open-web-server</a>'s
+<code>README.md</code>/<code>CLAUDE.md</code> for the full picture).</p>
+<h2>License</h2>
+<p>Apache-2.0 OR MIT (your choice). See <a href="RPoem-doc-eca12c0a30e25b4b4652.html">CONTRIBUTING.md</a> to contribute.</p>
+<h2>JSON handling policy: use <code>parse_secure_sonic</code> (fast type + secure) and <code>sonic-rs</code> everywhere they can be used (2026-10-14, user instruction)</h2>
+<p>The source of truth is <a href="https://github.com/aon-co-jp/RJSON"><code>RJSON</code></a> (<code>README.md</code>, <code>PORTING.md</code>).</p>
+<p><strong>Policy</strong>: wherever JSON is read, use <code>parse_secure_sonic</code> from <code>rjson</code> (RJSON, the <code>fast</code> feature; the result is <code>sonic_rs::Value</code>) <strong>everywhere it can be used</strong>.
+Use <code>sonic-rs</code> directly where possible too (e.g. reading into typed structs). Where it cannot be used, use <code>parse_secure</code> (result: <code>serde_json::Value</code>).
+Untrusted input from outside (HTTP bodies, files over the network, uploads) <strong>must always be read with size / depth / duplicate-key limits</strong>.</p>
+<p><strong>Measured (7 MB, 40,000 records)</strong>: <code>serde_json</code> 200 ms / <code>parse_secure</code> 217 ms / <strong><code>parse_secure_sonic</code> 83 ms (about 2.4x faster, with the defences)</strong> / raw <code>sonic-rs</code> 33 ms (about 6x, no defences).
+Reading into <code>serde_json::Value</code> gives almost no speed-up even with SIMD (188 ms). <strong>The speed comes from the value type that packs the result into contiguous memory.</strong></p>
+<p><strong>Where it can / cannot be used</strong></p>
+<ul>
+<li>✅ Read-heavy code that parses large or frequent JSON (cache JSON, config, API responses, logs, indexes).</li>
+<li>✅ Entrances for outside input (the goal there is defence rather than speed; <code>parse_secure</code> is fine).</li>
+<li>⚠️ Existing code that passes <code>serde_json::Value</code> between functions needs its type changed to <code>sonic_rs::Value</code> (methods from <code>JsonValueTrait</code> / <code>JsonContainerTrait</code>). Reading into <code>serde_json::Value</code> without that change is not faster.</li>
+<li>❌ WASM (<code>rjson::light</code>, zero dependencies) and the JSON handling on the PHP / JavaScript side (Rust components cannot be used there).</li>
+<li>Note: the <code>sonic-rs</code> dependency uses <code>unsafe</code> internally (our own code has none). For small JSON (a few KB) the difference is not noticeable; do speed-motivated rewrites where measurements show a benefit.</li>
+</ul>
+<p><strong>Adoption</strong>: in <code>Cargo.toml</code>, <code>rjson = { path = &quot;../RJSON&quot;, features = [&quot;fast&quot;] }</code>. Example in <code>RJSON/README.md</code>.</p>
+<p><strong>Status in this repository</strong>: Not yet applied (policy only). Code will be switched over place by place, starting where measurements show large or frequent JSON reads.</p>
+<h2>DUAL DB · aruaru-db + MongoDB</h2>
+<p>Back up and verify existing data before switching.</p>
+<p><code>--features dual · DUAL_ARUARU_URL · DUAL_MONGODB_URI · DUAL_MONGODB_DATABASE</code></p>
+<p>Set all three variables. MongoDB stores sessions and other operational data. aruaru-db stores history. For shared tables such as schemas, one write may succeed while the other fails. Existing data is not migrated automatically.</p>
+<h2>VPS · aruaru-db</h2>
+<p>VPS の通常運用では aruaru-db だけを使います。MongoDB は接続確認用に設定済みで、通常は停止しています。二重書き込みは無効です。</p>
+<p>The VPS uses aruaru-db alone. MongoDB is configured for connection tests and stays stopped during normal operation. Dual writes are disabled.</p>
+</main></body></html>

@@ -1,0 +1,303 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RPoem · docs/cosmo-parity.md</title><style>
+:root{color-scheme:light dark;--ink:#172d43;--muted:#4b6176;--bg:#f6f9fc;--paper:#fff;--line:#d5e1eb;--link:#095ba7}
+@media(prefers-color-scheme:dark){:root{--ink:#eef5fc;--muted:#b4c7d8;--bg:#101822;--paper:#182535;--line:#344a61;--link:#8acaff}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:900px;padding:24px 16px 64px;color:var(--ink);background:var(--bg);font:17px/1.75 system-ui,sans-serif;overflow-wrap:anywhere}
+header,nav,.langs,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+a{color:var(--link);text-underline-offset:3px}
+summary{cursor:pointer;color:var(--link);font-weight:600}
+details{padding:10px 0}
+nav a,.langs a{padding:6px 12px;border:1px solid var(--line);border-radius:7px;background:var(--paper);text-decoration:none}
+nav a:hover,.langs a:hover{border-color:var(--link)}
+a[aria-current]{background:#125ca3;color:white}
+h1{font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.35;margin:24px 0}
+section{margin-top:2rem;border-top:2px solid var(--link);padding-top:1rem}h2{font-size:1.4rem;margin:0 0 12px}article h3{margin:0}
+article{scroll-margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:18px 0;padding:clamp(14px,3vw,28px)}
+article:target{border-color:var(--link)}
+pre{direction:ltr;overflow:auto;padding:16px;border-radius:8px;background:#102339;color:#e6f4ff;font:14px/1.6 monospace;text-align:left}
+footer,.label{font-size:.9rem;color:var(--muted)}
+table{display:block;overflow:auto}td,th{padding:.4rem;border:1px solid var(--line)}body{overflow-wrap:anywhere}</style><body><nav><a href="RPoem-catalog.html#other">その他 / Other</a><a href="https://github.com/aon-co-jp/RPoem/blob/main/docs/cosmo-parity.md">GitHub</a></nav><main dir="auto"><h1>Cosmo 互換ロードマップ — open-runo を GraphQL ファーストへ</h1>
+<blockquote>
+<p><strong>仕様変更日</strong>: 2026-07-03
+<strong>方針</strong>: WunderGraph Cosmo（Apache 2.0 / Go 製）の無償版 + <strong>有料版（Launch / Scale / Enterprise）機能</strong>を
+Pure Rust + Poem で互換実装し、GitHub 上のオープンソース・フレームワーク
+（GraphQL Federation プラットフォーム）として提供する。
+自前サーバー / AWS / VPS / クラウドいずれでも同一バイナリで動作すること。</p>
+</blockquote>
+<p>参考: <a href="https://wundergraph.com/cosmo">https://wundergraph.com/cosmo</a> / <a href="https://cosmo-docs.wundergraph.com/overview">https://cosmo-docs.wundergraph.com/overview</a> / <a href="https://graphql.org/">https://graphql.org/</a></p>
+<hr>
+<h2>1. 基本方針の変更点</h2>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>旧方針</th>
+<th>新方針</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>API の主軸</td>
+<td>REST (VersionlessAPI) が主、GraphQL は追加</td>
+<td><strong>GraphQL (Federation) が主軸</strong>。REST は管理・互換 API として維持</td>
+</tr>
+<tr>
+<td>互換ターゲット</td>
+<td>Cosmo OSS 相当</td>
+<td><strong>Cosmo 有料版（Launch/Scale/Enterprise）機能まで互換</strong></td>
+</tr>
+<tr>
+<td>提供形態</td>
+<td>未定</td>
+<td>GitHub で全機能 OSS 公開（機能制限なし・Apache 2.0 OR MIT）</td>
+</tr>
+<tr>
+<td>収益版との差</td>
+<td>—</td>
+<td>open-runo では<strong>全機能を無償開放</strong>（リクエスト数制限・チーム人数制限・データ保持制限を設けない）</td>
+</tr>
+</tbody>
+</table>
+<p>Cosmo が有料プランでのみ解放している機能を、open-runo はすべて OSS で提供する。
+これが open-runo の最大の差別化ポイントとなる。</p>
+<hr>
+<h2>2. Cosmo 機能 → open-runo クレート対応表</h2>
+<h3>2.1 無償版 (Developer/OSS) 相当 — 既存実装</h3>
+<table>
+<thead>
+<tr>
+<th>Cosmo 機能</th>
+<th>open-runo 対応</th>
+<th>状態</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cosmo Router（クエリエンジン）</td>
+<td><code>open-runo-router</code> + <code>open-runo-gateway</code> (POST /graphql)</td>
+<td>✅ 実装済み</td>
+</tr>
+<tr>
+<td>Schema Registry</td>
+<td><code>open-runo-schema-registry</code> (+ REST /api/schemas)</td>
+<td>✅ 実装済み</td>
+</tr>
+<tr>
+<td>Federation 合成・破壊的変更検出</td>
+<td><code>open-runo-federation</code></td>
+<td>✅ 実装済み（SDL 完全対応は今後）</td>
+</tr>
+<tr>
+<td>Cosmo Studio（ダッシュボード）</td>
+<td><code>apps/desktop-wasm</code> (Rust→WebAssembly) → 将来 aruaru-web 版</td>
+<td>✅ 基本 5 ページ</td>
+</tr>
+<tr>
+<td>OTEL テレメトリ</td>
+<td><code>open-runo-observability</code>(<code>init_tracing_with_otlp</code>、<code>open-runo-gateway</code>から実際に呼び出し済み)</td>
+<td>✅ 実装済み(訂正 2026-07-12: このドキュメントは「tracingのみ」と古い記載のままだったが、コード確認の結果OTLP HTTPエクスポータ(Jaeger/Tempo/Grafana等OTLP互換バックエンド向け)は既に実装・配線済みだった。エンドポイント未設定時はコンソールのみへ安全にフォールバック)</td>
+</tr>
+</tbody>
+</table>
+<h3>2.2 有料版 (Launch / Scale) 相当 — 次の実装ターゲット</h3>
+<table>
+<thead>
+<tr>
+<th>Cosmo 有料機能</th>
+<th>open-runo 実装先</th>
+<th>優先度</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Persisted Queries / Trusted Documents</strong></td>
+<td><code>open-runo-persisted-queries</code> + gateway 統合</td>
+<td>✅ 実装済み</td>
+<td>SHA-256 登録・APQ 互換。<code>/graphql</code> が <code>OPEN_RUNO_PQ_MODE=disabled|allow|enforce</code> で動作。REST: <code>/api/persisted-queries</code></td>
+</tr>
+<tr>
+<td><strong>細粒度レートリミット</strong></td>
+<td><code>open-runo-security::TokenBucketLimiter</code></td>
+<td>✅ 実装済み</td>
+<td>per-key トークンバケット + <code>with_override</code>。ルート単位のミドルウェア化は今後</td>
+</tr>
+<tr>
+<td><strong>キャッシュ制御 (Response / Entity Cache)</strong></td>
+<td><code>open-runo-cache</code> + gateway 統合</td>
+<td>✅ 実装済み</td>
+<td><code>OPEN_RUNO_CACHE=on</code> で operation 単位の TTL レスポンスキャッシュ。<code>redis-backend</code> feature で Redis 共有。per-field <code>@cacheControl</code> は今後</td>
+</tr>
+<tr>
+<td><s><strong>月間リクエスト数の計測</strong>（制限はしない）</s></td>
+<td><code>open-runo-observability</code> + ClickHouse</td>
+<td>✅ 完了</td>
+<td><strong>2026-07-13実装済み</strong>: 新規<code>crates/open-runo-observability/src/request_metrics.rs</code>の<code>RequestMetrics</code>が、<code>open-runo-router::middleware_hyper::with_metrics</code>(既存<code>with_tracing</code>と同じ場所で method/path/status/duration を捕捉するフック、<code>build_hyper_app</code>の<code>wrap</code>に配線済み)から全リクエストを記録。月別カウント(<code>requests_per_month()</code>)はメモリ内<code>HashMap</code>集計として即座に読めるようにし、<code>GET /api/analytics/requests-per-month</code>で提供(既存<code>authenticate_with_session</code>で保護、課金/レート制限には一切使用しない——<code>open-runo-security::RateLimiter</code>と完全に独立)。加えてバッチ行を<code>buffer</code>に貯め、30秒毎の<code>spawn_periodic_flush</code>バックグラウンドタスクが<code>MetricsSink</code>(既定<code>InMemorySink</code>、<code>OPEN_RUNO_CLICKHOUSE_URL</code>+<code>clickhouse</code> Cargo featureで<code>open_runo_db::clickhouse_backend::ClickHouseBackend</code>と同じ接続パターンの<code>ClickHouseSink</code>に切替可能)へ非同期flushする——リクエストパスは一切ブロックしない設計(<code>open-runo-cache</code>のCachePredictor永続化と同じbuffer→periodic-flush形)。</td>
+</tr>
+<tr>
+<td><s><strong>Analytics / Tracing (Studio 相当)</strong></s></td>
+<td>ClickHouse :8123 + <code>apps/desktop-wasm</code>ダッシュボード</td>
+<td>✅ 完了(ClickHouse実接続の検証は未実施、理由は本文参照)</td>
+<td><strong>2026-07-13実装済み</strong>: 同じ<code>RequestMetrics</code>のオペレーション別集計(<code>operations_summary()</code>、method+pathごとのcount/error_count/avg_duration_ms/error_rate)を<code>GET /api/analytics/operations</code>で提供。ダッシュボードは<code>aruaru-web</code>独立プロジェクトではなく**<code>apps/desktop-wasm</code>に新規Analyticsページを追加**(既存のschemas/federation/feature-flags等と同じサイドバーnavパターン、<code>src/pages.rs::render_analytics</code>+<code>src/api.rs</code>)——理由: 4a節冒頭が定義する「REST APIを不要にする」目的への寄与と、既存の8ページ構成(dashboard/schemas/federation/ai-routing/db/scim/persisted-queries/feature-flags/cache-backup)への素直な追加という一貫性を優先。実際に<code>cargo run -p open-runo-router</code>+実ブラウザ(<code>apps/desktop-wasm</code>をwasm-bindgenで再ビルド)で、自己発行キー取得→複数リクエスト発行→Analyticsページで月別件数・オペレーション別レイテンシ/エラー率テーブルが実データで描画されることを確認済み(コンソールエラー無し)。<strong>未検証点(正直に記載)</strong>: このサンドボックス環境には到達可能なClickHouseインスタンスが無い(<code>docker-compose.yml</code>に<code>clickhouse</code>サービス無し、<code>:8123</code>へのTCP接続確認でも不通)。そのため<code>ClickHouseSink</code>自体は<code>#[ignore]</code>テスト(<code>request_metrics::tests::live_clickhouse_write_batch_round_trip</code>、<code>OPEN_RUNO_CLICKHOUSE_URL</code>環境変数で実インスタンス相手に明示実行可能)としてのみ用意し、実クエリのラウンドトリップは行単位のバッファリング/flushロジック(モックの<code>InMemorySink</code>で完全に検証、5テストgreen)の範囲でのみ確認済み。</td>
+</tr>
+</tbody>
+</table>
+<h3>2.3 Enterprise 相当 — 中期実装ターゲット</h3>
+<table>
+<thead>
+<tr>
+<th>Cosmo Enterprise 機能</th>
+<th>open-runo 実装先</th>
+<th>優先度</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SSO (OIDC)</strong></td>
+<td><code>open-runo-security::oidc</code> + <code>ApiKeyAuth::with_oidc</code></td>
+<td>✅ 実装済み</td>
+<td>JWKS/RS256 検証（kid・iss・aud・exp）。env: <code>OPEN_RUNO_OIDC_ISSUER</code> / <code>OPEN_RUNO_OIDC_JWKS_FILE</code>。Discovery 自動フェッチは今後</td>
+</tr>
+<tr>
+<td><strong>厳密な RBAC</strong></td>
+<td><code>open-runo-security::rbac</code> + <code>ApiKeyAuth::with_rbac</code></td>
+<td>✅ 実装済み</td>
+<td><code>OPEN_RUNO_RBAC=enforce</code> で JWT roles をルート単位に認可（403）。admin/developer/viewer 組み込み</td>
+</tr>
+<tr>
+<td><strong>SCIM (ユーザープロビジョニング)</strong></td>
+<td><code>open-runo-scim</code> + <code>/scim/v2/Users</code> <code>/scim/v2/Groups</code></td>
+<td>✅ 実装済み</td>
+<td>RFC 7643/7644 Users + Groups CRUD、<code>OPEN_RUNO_SCIM_TOKEN</code>（IdP 用 Bearer）</td>
+</tr>
+<tr>
+<td><strong>監査ログ</strong></td>
+<td><code>open-runo-router::audit</code> + <code>audit_log</code> テーブル</td>
+<td>✅ 実装済み</td>
+<td>schema / db / persisted-query / SCIM の全変更を actor 付きで aruaru-db (Git-on-SQL) に記録</td>
+</tr>
+<tr>
+<td><strong>マルチグラフ / namespace</strong></td>
+<td><code>SchemaRegistry::register_in</code> ほか + REST <code>?namespace=</code></td>
+<td>✅ 実装済み</td>
+<td>namespace ごとに独立したグラフ。既存 API は <code>default</code> namespace で完全互換</td>
+</tr>
+<tr>
+<td><strong>SOC2/HIPAA 対応基盤</strong></td>
+<td>docs/security.md 拡充</td>
+<td>★☆☆</td>
+<td>暗号化・保持ポリシー・アクセス制御の文書化（認証取得は範囲外）</td>
+</tr>
+<tr>
+<td>GraphQL Subscriptions (WS/SSE)</td>
+<td><code>SubscriptionRoot::schema_events</code> + <code>GET /graphql/ws</code></td>
+<td>✅ 実装済み</td>
+<td>graphql-ws プロトコル。broadcast ブローカーでスキーマ変更を配信</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>3. 実装フェーズ</h2>
+<ol>
+<li><strong>Phase A（次セッション）</strong>: <code>open-runo-persisted-queries</code> クレート新設、
+<code>open-runo-security</code> のレートリミット拡張（per-key トークンバケット）、RBAC マトリクス設計。</li>
+<li><strong>Phase B</strong>: OIDC SSO（JWKS 検証）、監査ログ配線、<code>@cacheControl</code> + Redis キャッシュ。</li>
+<li><strong>Phase C</strong>: SCIM 2.0、マルチグラフ/namespace、GraphQL Subscriptions、
+ClickHouse アナリティクス + aruaru-web ダッシュボード統合。</li>
+</ol>
+<p>すべて feature フラグで無効化可能にし、最小構成（シングルバイナリ + SQLite +
+<code>DualBackend::single</code>）でも VPS 1 台で動くことを維持する。</p>
+<hr>
+<h2>4a. 未実装・要検討ギャップ（2026-07-11、公式ドキュメント調査）</h2>
+<p><a href="https://wundergraph.com/cosmo">https://wundergraph.com/cosmo</a> と <a href="https://cosmo-docs.wundergraph.com/enterprise">https://cosmo-docs.wundergraph.com/enterprise</a>
+を実際にWeb調査し、上記の対応表と照合した結果、open-runoに<strong>まだ存在しない</strong>
+Cosmoの機能を洗い出した。優先度は「REST APIを不要にする」という本プロジェクトの
+目的への寄与度で判断。</p>
+<table>
+<thead>
+<tr>
+<th>Cosmo機能</th>
+<th>内容</th>
+<th>open-runoの状況</th>
+<th>優先度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><s><strong>Event-Driven Federated Subscriptions (EDFS) / Cosmo Streams</strong></s></td>
+<td>Kafka/NATS/Redis をGraphQL Subscriptionsのイベント源として統合</td>
+<td><strong>2026-07-12実装済み</strong>: 新規<code>crates/open-runo-router/src/edfs.rs</code>(<code>edfs</code> Cargo feature、<code>dep:redis</code>)。既存の<code>AppState::events</code>(in-process <code>broadcast::Sender&lt;SchemaEvent&gt;</code>)を置き換えず、Redis Pub/Subで橋渡しする設計——<code>spawn_bridge</code>がRedisチャンネルを購読し受信メッセージを既存broadcastへ転送、<code>publish</code>がスキーマ登録時にRedisへも発行(<code>register_schema_and_respond</code>に配線済み)。既存のGraphQL Subscriptionsコンシューマ側コードは無変更のまま、複数インスタンス(ロードバランサ配下)間でイベントが伝播するようになる。起動時<code>OPEN_RUNO_EDFS_REDIS_URL</code>(+任意<code>OPEN_RUNO_EDFS_CHANNEL</code>)が未設定ならRedis自体に一切接続しない(既定の単一インスタンス運用に影響なし)。Kafka/NATSは未対応、Redisのみ</td>
+<td>✅ 完了(Redisのみ)</td>
+</tr>
+<tr>
+<td><s><strong>gRPC対応 (Cosmo Connect)</strong></s></td>
+<td>既存gRPCサービスをGraphQLスキーマとして federation に取り込む</td>
+<td><strong>2026-07-12実装済み(最小スコープ)</strong>: <code>open-runo-router::grpc::check_remote_health</code>(実HTTP/2クライアント、<code>grpc.health.v1.Health/Check</code>)を追加し、<code>open-runo-gateway</code>のGraphQL <code>grpcHealthCheck(endpoint, service)</code>フィールドから任意のgRPCサービス(自ホスト・外部問わず)の稼働状況を問い合わせ可能に。Cosmo Connect本来の「任意の<code>.proto</code>定義から動的にGraphQLスキーマを合成する」機能とは異なり、<code>grpc.health.v1.Health</code>という1つの既知サービスのみを対象にしたスコープ限定版(本格的なreflection駆動のスキーマ生成は今回のセッション規模を超えるため見送り、正直に記載)。自サーバーへの実HTTP/2 e2eテスト(SERVING確認・未知サービスNOT_FOUND確認・到達不能アドレスのエラー確認)3件で検証済み</td>
+<td>✅ 完了(Health serviceのみ)</td>
+</tr>
+<tr>
+<td><s><strong>Feature Flags(スキーマ変更・トラフィックルーティング)</strong></s></td>
+<td>カナリアリリース、プレビュー環境へのトラフィック振り分け</td>
+<td><strong>2026-07-11実装済み</strong>(open-runo側で先行実装、こちらへ逆方向ミラー): 新規crate<code>crates/open-runo-feature-flags</code>(<code>FeatureFlagRegistry</code>: <code>upsert</code>/<code>get</code>/<code>list</code>/<code>delete</code>/<code>evaluate(name, bucket_key) -&gt; Option&lt;bool&gt;</code>、<code>DefaultHasher</code>による決定的0-100バケッティングでrollout_percent%のトラフィックを同一callerに対し常に同じ側へ振り分け)。REST: <code>POST /api/feature-flags</code>(upsert)・<code>GET /api/feature-flags</code>(list)・<code>GET /api/feature-flags/:name</code>(get、404)・<code>DELETE /api/feature-flags/:name</code>(delete、404)・<code>GET /api/feature-flags/:name/evaluate?bucket_key=...</code>(evaluate、flag自体が未知なら404)。<code>open-runo-api-types</code>に<code>FeatureFlagRequest</code>/<code>FeatureFlagResponse</code>/<code>FeatureFlagListResponse</code>/<code>FeatureFlagEvaluationResponse</code>追加。実バイナリ+curlでself-issue→upsert→get→list→evaluate→evaluate-unknown(404)→no-key(401)→delete→get(404)のroundtripを確認済み</td>
+<td>✅ 完了</td>
+</tr>
+<tr>
+<td><s><strong>Powerful CLI (<code>wgc</code>相当)</strong></s></td>
+<td>スキーマ検索・ドキュメント生成・composition checkをCLIから実行</td>
+<td><strong>2026-07-11実装済み</strong>: 新規crate <code>crates/open-runo-cli</code>(バイナリ<code>open-runo-cli</code>)。<code>schema register/get/history</code>・<code>federation status</code>・<code>openapi</code>(OpenAPI 3.0スペックのdump=ドキュメント生成相当)・<code>login</code>を実装。<code>--api-key</code>未指定時は<code>POST /api/keys/self-issue</code>で自動取得(人間がAPIキーを意識しないという既存方針を踏襲)。<code>--json</code>で生JSON、デフォルトは人間可読出力。実バイナリ(<code>cargo run -p open-runo-router</code>)に対しCLIから登録→取得→履歴確認のroundtripおよび404エラーパスを実際に確認済み</td>
+<td>✅ 完了</td>
+</tr>
+<tr>
+<td><s><strong>MCP (Model Context Protocol) Server統合</strong></s></td>
+<td>LLMエージェントがCosmoのスキーマ/データを直接操作できるMCPサーバー</td>
+<td><strong>訂正(2026-07-12)</strong>: 本表は「未実装」のままだったが、<code>crates/open-runo-router/src/mcp.rs</code>で<code>POST /mcp</code>エンドポイントとしてJSON-RPC 2.0 + <code>initialize</code>/<code>tools</code>(<code>health_check</code>・<code>self_issue_api_key</code>)/<code>resources</code>(<code>openapi://spec</code>・<code>health://status</code>)/<code>prompts</code>(<code>summarize_api</code>)全カテゴリが実装済み、実HTTPテストで検証済み(<code>docs/poem-parity.md</code>にも記載)。<code>mcp.rs</code>冒頭の古いdocコメント(「resources/promptsは未実装」)も同日中に修正</td>
+<td>✅ 実装済み</td>
+</tr>
+<tr>
+<td><s><strong>Federation v1 互換の明示</strong></s></td>
+<td>v1/v2両対応を明言</td>
+<td><strong>2026-07-11実装済み</strong>: 調査の結果、既存の<code>compose()</code>はSDLを一切パースせず(呼び出し側が事前に<code>{service_name, types: {Type: [fields]}}</code>というJSONへ手作業で変換する必要があった)、そもそもv1/v2という区別が生じる余地がなかった(真のギャップは「SDLベースの合成が一切存在しない」ことだった)。新規<code>crates/open-runo-federation/src/sdl.rs</code>に手書きSDLパーサー<code>parse_service_sdl(service_name, sdl) -&gt; Result&lt;ServiceSchema&gt;</code>(<code>type</code>/<code>interface</code>/<code>extend type</code>ブロックからフィールド名を抽出、ディレクティブ・引数・<code>implements</code>句は両方言で同じ構文位置に現れるため汎用的にスキップ)と<code>detect_federation_version(sdl) -&gt; FederationVersion</code>(<code>@link(url: &quot;https://specs.apollo.dev/federation/v2...&quot;)</code>があればV2、無くても<code>@key</code>/<code>@requires</code>/<code>@provides</code>/<code>@external</code>があればV1=旧来の暗黙ディレクティブ方式、どちらも無ければNone)を追加。<code>POST /api/federation/compose</code>の<code>ServiceInput</code>に<code>sdl: Option&lt;String&gt;</code>を追加(後方互換、既存の<code>types</code>直接指定も引き続き動作)。実バイナリ(<code>cargo run -p open-runo-router</code>)に対し、本物のv1スタイル部分グラフ(bare <code>@key</code>/<code>@external</code>、<code>@link</code>無し)と本物のv2スタイル部分グラフ(<code>@link(url:&quot;https://specs.apollo.dev/federation/v2.3&quot;...)</code>+<code>@shareable</code>)を<strong>同一リクエストで同時に</strong><code>POST /api/federation/compose</code>へ送信し、<code>User</code>型のフィールドが両方(v1由来の<code>name</code>/<code>reviews</code>、v2由来の<code>plan</code>/<code>balanceCents</code>、共通の<code>id</code>)から正しくマージされた1つのスーパーグラフになることを実HTTPで確認済み。ユニットテスト7本追加(v1検出・v2検出・None検出・v1パース・v2パース・v1+v2混在合成・空SDL拒否)</td>
+<td>✅ 完了</td>
+</tr>
+<tr>
+<td><s><strong>本格的なDistributed Tracing (OTEL export)</strong></s></td>
+<td>トレースの外部エクスポート(Jaeger/Tempo等)</td>
+<td><strong>2026-07-11実装済み</strong>: <code>open-runo-observability::init_tracing_with_otlp</code>が<code>OPEN_RUNO_OTLP_ENDPOINT</code>環境変数(未設定時は従来通りコンソールのみ)経由でOTLP HTTPエクスポータ(<code>opentelemetry-otlp</code>、非同期reqwestクライアント)を配線。ワークスペースが元々宣言のみで未使用だった<code>opentelemetry</code>/<code>opentelemetry-jaeger</code>(0.22)を実際に使う最新版(<code>opentelemetry</code>/<code>opentelemetry_sdk</code>/<code>opentelemetry-otlp</code> 0.32、<code>tracing-opentelemetry</code> 0.33)に更新し置き換え</td>
+<td>✅ 完了</td>
+</tr>
+</tbody>
+</table>
+<p><strong>REST APIを不要にするという核心仕様(GraphQL Federation + VersionlessAPIで
+REST APIの乱立を根本解決する)自体は、Cosmo有料版と同一方針で既に実装済み</strong>
+(Schema Registry・Federation合成・Persisted Queries・RBAC・OIDC・SCIM・
+監査ログ・マルチグラフ・レートリミット・レスポンスキャッシュ・
+Subscriptions、いずれも2.1〜2.3節の通り実装済み)。上表のギャップは
+「Cosmoにあってopen-runoにまだない付加機能」であり、コア仕様の欠落ではない。</p>
+<hr>
+<h2>4. デプロイ形態（すべて同一バイナリ）</h2>
+<table>
+<thead>
+<tr>
+<th>形態</th>
+<th>構成</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>自前サーバー / VPS (ConoHa 等)</td>
+<td><code>open-runo-gateway</code> バイナリ + SQLite or PostgreSQL、systemd</td>
+</tr>
+<tr>
+<td>AWS / クラウド</td>
+<td>同バイナリ + RDS/ElastiCache、Docker (<code>Dockerfile</code> 済)</td>
+</tr>
+<tr>
+<td>フルスタック</td>
+<td>DUAL DATABASE (PostgreSQL + aruaru-db) + Redis + ClickHouse (<code>--features full</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Cosmo と異なり「マネージド版でしか使えない機能」を作らない。</p>
+</main></body></html>

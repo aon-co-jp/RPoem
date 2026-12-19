@@ -1,0 +1,122 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RPoem · README-Russia.md</title><style>
+:root{color-scheme:light dark;--ink:#172d43;--muted:#4b6176;--bg:#f6f9fc;--paper:#fff;--line:#d5e1eb;--link:#095ba7}
+@media(prefers-color-scheme:dark){:root{--ink:#eef5fc;--muted:#b4c7d8;--bg:#101822;--paper:#182535;--line:#344a61;--link:#8acaff}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:900px;padding:24px 16px 64px;color:var(--ink);background:var(--bg);font:17px/1.75 system-ui,sans-serif;overflow-wrap:anywhere}
+header,nav,.langs,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+a{color:var(--link);text-underline-offset:3px}
+summary{cursor:pointer;color:var(--link);font-weight:600}
+details{padding:10px 0}
+nav a,.langs a{padding:6px 12px;border:1px solid var(--line);border-radius:7px;background:var(--paper);text-decoration:none}
+nav a:hover,.langs a:hover{border-color:var(--link)}
+a[aria-current]{background:#125ca3;color:white}
+h1{font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.35;margin:24px 0}
+section{margin-top:2rem;border-top:2px solid var(--link);padding-top:1rem}h2{font-size:1.4rem;margin:0 0 12px}article h3{margin:0}
+article{scroll-margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:18px 0;padding:clamp(14px,3vw,28px)}
+article:target{border-color:var(--link)}
+pre{direction:ltr;overflow:auto;padding:16px;border-radius:8px;background:#102339;color:#e6f4ff;font:14px/1.6 monospace;text-align:left}
+footer,.label{font-size:.9rem;color:var(--muted)}
+table{display:block;overflow:auto}td,th{padding:.4rem;border:1px solid var(--line)}body{overflow-wrap:anywhere}</style><body><nav><a href="RPoem-catalog.html#usage">操作説明書 / User guide</a><a href="https://github.com/aon-co-jp/RPoem/blob/main/README-Russia.md">GitHub</a></nav><main dir="auto"><h1>open-runo</h1>
+<p><strong>Платформа GraphQL Federation / веб-фреймворк на Rust + Poem</strong>
+— платные функции WunderGraph Cosmo в виде открытого ПО.
+Встроен собственный самообучающийся ИИ (без контрактов с внешними LLM).</p>
+<p>📖 Другие языки: <a href="RPoem-doc-90d8080a4b068a615dc7.html">日本語</a> / <a href="RPoem-doc-8b01c2e624059119278a.html">English</a> ·
+Для интеграции в другие проекты см. <strong><a href="RPoem-doc-29ee6724c19056a786a7.html">PORTING.md</a></strong>.</p>
+<h2>Что такое open-runo?</h2>
+<p>Рост числа микросервисов приводит к разрастанию REST API (ад BFF,
+взрыв версий <code>/v1 /v2</code>, неуправляемое количество эндпоинтов).
+open-runo решает эту проблему в корне с помощью <strong>GraphQL Federation + VersionlessAPI</strong>.
+Функции, которые WunderGraph Cosmo (на Go) предлагает только в платных
+тарифах (Launch/Scale/Enterprise), здесь <strong>полностью реализованы на чистом Rust,
+бесплатно, как OSS</strong>.</p>
+<h2>Сравнение функций</h2>
+<table>
+<thead>
+<tr>
+<th>Функция</th>
+<th style="text-align:center">Cosmo Free</th>
+<th style="text-align:center">Cosmo Paid</th>
+<th style="text-align:center"><strong>open-runo</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GraphQL Federation / Schema Registry</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+</tr>
+<tr>
+<td>Persisted Queries</td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅ <strong>бесплатно</strong></td>
+</tr>
+<tr>
+<td>Гранулярный RBAC</td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅ <strong>бесплатно</strong></td>
+</tr>
+<tr>
+<td>SSO (OIDC / JWKS RS256)</td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅ <strong>бесплатно</strong></td>
+</tr>
+<tr>
+<td>SCIM 2.0 провижининг</td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅ <strong>бесплатно</strong></td>
+</tr>
+<tr>
+<td>Аудит-лог</td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅ <strong>бесплатно</strong></td>
+</tr>
+<tr>
+<td>Лимиты запросов/команды/хранения</td>
+<td style="text-align:center">Есть</td>
+<td style="text-align:center">Смягчены</td>
+<td style="text-align:center"><strong>Отсутствуют</strong></td>
+</tr>
+</tbody>
+</table>
+<h3>Только в open-runo</h3>
+<ul>
+<li>🧠 Самообучающийся ИИ (без затрат на внешние LLM) — адаптивный HTML-кэш, динамический TTL</li>
+<li>🔑 KeyGuardian — полностью автоматическое управление API-ключами (выпуск/отзыв через SCIM)</li>
+<li>🗄️ DUAL DATABASE — зеркалирование MongoDB + aruaru-db, автопроверка и автовосстановление</li>
+<li>📦 Простой перенос/восстановление — все данные + состояние ИИ в одном переносимом JSON</li>
+<li>🔀 Конвертация движков и распределённая интеграция — MySQL→PostgreSQL→CockroachDB одной командой</li>
+<li>⚡ VersionlessAPI — не нужно создавать <code>/v1 /v2</code> благодаря движку правил совместимости</li>
+<li>🖥️ Десктопное приложение на Tauri 2 (TypeScript + Bootstrap 5)</li>
+</ul>
+<h2>Быстрый старт</h2>
+<pre><code class="language-bash">git clone https://github.com/aon-co-jp/open-runo
+cd open-runo
+cargo test --workspace          # 342 тестов (361 с --all-features)
+cargo run -p open-runo-gateway  # сервер GraphQL (REST API не нужен)
+</code></pre>
+<h2>Структура workspace (15 крейтов)</h2>
+<p>Состоит из <code>open-runo-router</code> (REST-шлюз/аутентификация/аудит),
+<code>open-runo-gateway</code> (GraphQL-эндпоинт), <code>open-runo-federation</code> (композиция схем),
+<code>open-runo-db</code> (абстракция над несколькими движками БД) и др. Подробнее: <a href="RPoem-doc-140eef3ba41bdcf401d5.html">docs/architecture.md</a>.</p>
+<h2>Связанные проекты</h2>
+<p>Существует целевая архитектура, объединяющая <code>open-web-server</code> с этим
+репозиторием, <code>open-runo</code>, PostgreSQL, <code>aruaru-db</code> и <code>open-raid-z</code>,
+призванная предотвратить сетевую потерю платных предметов и финансовых/
+биржевых данных в 3D-онлайн-играх (четырёхкратно избыточная передача
+данных и четырёхкратно избыточная запись в БД, редакция от 2026-07-11).
+poem-cosmo-tauri может участвовать в ней как Federation Gateway/бэкенд
+(подробности см. в <code>README.md</code>/<code>CLAUDE.md</code> репозитория
+<a href="https://github.com/aon-co-jp/open-web-server">open-web-server</a>).</p>
+<h2>Лицензия</h2>
+<p>Apache-2.0 OR MIT (на выбор). Как внести вклад — см. <a href="RPoem-doc-eca12c0a30e25b4b4652.html">CONTRIBUTING.md</a>.</p>
+<h2>DUAL DB · aruaru-db + MongoDB</h2>
+<p>Перед переключением сохраните резервную копию и проверьте данные.</p>
+<p><code>--features dual · DUAL_ARUARU_URL · DUAL_MONGODB_URI · DUAL_MONGODB_DATABASE</code></p>
+</main></body></html>

@@ -1,0 +1,31 @@
+<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RPoem · docs/i18n/uk/PORTING.md</title><style>
+:root{color-scheme:light dark;--ink:#172d43;--muted:#4b6176;--bg:#f6f9fc;--paper:#fff;--line:#d5e1eb;--link:#095ba7}
+@media(prefers-color-scheme:dark){:root{--ink:#eef5fc;--muted:#b4c7d8;--bg:#101822;--paper:#182535;--line:#344a61;--link:#8acaff}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:900px;padding:24px 16px 64px;color:var(--ink);background:var(--bg);font:17px/1.75 system-ui,sans-serif;overflow-wrap:anywhere}
+header,nav,.langs,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+a{color:var(--link);text-underline-offset:3px}
+summary{cursor:pointer;color:var(--link);font-weight:600}
+details{padding:10px 0}
+nav a,.langs a{padding:6px 12px;border:1px solid var(--line);border-radius:7px;background:var(--paper);text-decoration:none}
+nav a:hover,.langs a:hover{border-color:var(--link)}
+a[aria-current]{background:#125ca3;color:white}
+h1{font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.35;margin:24px 0}
+section{margin-top:2rem;border-top:2px solid var(--link);padding-top:1rem}h2{font-size:1.4rem;margin:0 0 12px}article h3{margin:0}
+article{scroll-margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:18px 0;padding:clamp(14px,3vw,28px)}
+article:target{border-color:var(--link)}
+pre{direction:ltr;overflow:auto;padding:16px;border-radius:8px;background:#102339;color:#e6f4ff;font:14px/1.6 monospace;text-align:left}
+footer,.label{font-size:.9rem;color:var(--muted)}
+table{display:block;overflow:auto}td,th{padding:.4rem;border:1px solid var(--line)}body{overflow-wrap:anywhere}</style><body><nav><a href="RPoem-catalog.html#porting">移植・変換 / Porting</a><a href="https://github.com/aon-co-jp/RPoem/blob/main/docs/i18n/uk/PORTING.md">GitHub</a></nav><main dir="auto"><h1>RPoem — передача справ</h1>
+<ul>
+<li>Зроблено: перехід адміністрування на gRPC, гібрид gRPC-web і Connect, заміна обробки протоколів спільними крейтами, зменшення WASM (751 КБ → 382 КБ), розширення для DevTools, сканування RustSec (version-control).</li>
+<li>Не зроблено: підтримка HTTP/2 в open-web-server (для чистого gRPC потрібна потокова відповідь із трейлерами).</li>
+<li>Не зроблено: потокова передача для connect-rust (апстрім ще до версії 1.0; поки що використовується власний крейт client).</li>
+<li>Відкладено: гілку rest-to-graphql в open-web-server відправлено, але не злито (викликана сторона має бути новим шлюзом).</li>
+<li>Продовжувати з розділу «зміна курсу (gRPC)» на початку CLAUDE.md та цієї передачі справ.</li>
+</ul>
+<blockquote>
+<p>Українська · 2026-11-01 時点の要約 / summary of the state on 2026-11-01. 正本・詳細: リポジトリ直下の PORTING.md (ja/en).</p>
+</blockquote>
+</main></body></html>

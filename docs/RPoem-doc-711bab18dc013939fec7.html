@@ -1,0 +1,652 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RPoem · docs/HANDOFF.md</title><style>
+:root{color-scheme:light dark;--ink:#172d43;--muted:#4b6176;--bg:#f6f9fc;--paper:#fff;--line:#d5e1eb;--link:#095ba7}
+@media(prefers-color-scheme:dark){:root{--ink:#eef5fc;--muted:#b4c7d8;--bg:#101822;--paper:#182535;--line:#344a61;--link:#8acaff}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:900px;padding:24px 16px 64px;color:var(--ink);background:var(--bg);font:17px/1.75 system-ui,sans-serif;overflow-wrap:anywhere}
+header,nav,.langs,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+a{color:var(--link);text-underline-offset:3px}
+summary{cursor:pointer;color:var(--link);font-weight:600}
+details{padding:10px 0}
+nav a,.langs a{padding:6px 12px;border:1px solid var(--line);border-radius:7px;background:var(--paper);text-decoration:none}
+nav a:hover,.langs a:hover{border-color:var(--link)}
+a[aria-current]{background:#125ca3;color:white}
+h1{font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.35;margin:24px 0}
+section{margin-top:2rem;border-top:2px solid var(--link);padding-top:1rem}h2{font-size:1.4rem;margin:0 0 12px}article h3{margin:0}
+article{scroll-margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:18px 0;padding:clamp(14px,3vw,28px)}
+article:target{border-color:var(--link)}
+pre{direction:ltr;overflow:auto;padding:16px;border-radius:8px;background:#102339;color:#e6f4ff;font:14px/1.6 monospace;text-align:left}
+footer,.label{font-size:.9rem;color:var(--muted)}
+table{display:block;overflow:auto}td,th{padding:.4rem;border:1px solid var(--line)}body{overflow-wrap:anywhere}</style><body><nav><a href="RPoem-catalog.html#other">その他 / Other</a><a href="https://github.com/aon-co-jp/RPoem/blob/main/docs/HANDOFF.md">GitHub</a></nav><main dir="auto"><h1>open-runo — 新セッション引き継ぎ文書</h1>
+<blockquote>
+<p><strong>作成日</strong>: 2026-07-03<br>
+<strong>目的</strong>: 新しい Cowork / Claude セッションへのプロジェクト状態の完全引き継ぎ</p>
+</blockquote>
+<hr>
+<h2>-1. 自律メンテナンスパス（2026-07-10、無人・毎時実行）</h2>
+<ul>
+<li><code>cargo check --workspace</code> / <code>cargo test --workspace --no-run</code>: 変更前から
+成功（ビルド破損なし、176 テストコンパイル済み）。</li>
+<li><code>todo!()</code> / <code>unimplemented!()</code> / TODO / FIXME / フェイクデータを返す
+スタブ関数をリポジトリ全体で検索 → <strong>該当なし</strong>。実装は最新 Phase（F）まで
+完了している。</li>
+<li>README 多言語版（10言語）を精査 → <strong>README-Japan.md と README-English.md
+が Phase A 以前の古いビジョン文書のまま残存</strong>しており、実際の実装内容と
+矛盾していた（「設計・開発初期段階」「License TBD」「外部LLMプロバイダへ
+ルーティング」等、現状の自己学習AI・15クレート・176テストと不一致）。
+→ ルート <code>README.md</code>（最新・正確）を基準に両ファイルを修正済み。
+他8言語版（中/韓/西/仏/独/伊/露/アラビア語）は内容確認済みで正確、変更不要。</li>
+<li><code>CLAUDE.md</code> は open-raid-z の正本と技術スタック・関連プロジェクト一覧が
+一致していることを確認、HANDOFF 節を追記。</li>
+<li>次回パスへの引き継ぎ: 緊急課題なし。次点候補は本ファイル §「次セッション
+候補」（Google Drive API 直接統合、FederatedBackend の TOML 設定化、
+個人化パターンのサンプル実装、per-field <code>@cacheControl</code> 等）。</li>
+</ul>
+<hr>
+<h2>0. セッション更新履歴（2026-07-03 午後）</h2>
+<h3>仕様変更（ユーザー決定）</h3>
+<p><strong>GraphQL ファースト + Cosmo 有料版互換へ方針変更。</strong>
+詳細な機能対応表と実装フェーズは <strong><code>docs/cosmo-parity.md</code></strong> を参照。
+Cosmo の Launch/Scale/Enterprise 限定機能（SSO・SCIM・RBAC・永続クエリ・
+キャッシュ制御・細粒度レートリミット）を Rust+Poem で OSS 実装する。
+次セッションは Phase A（persisted-queries クレート新設、レートリミット拡張、RBAC 設計）から。</p>
+<h3>今回の実装・修正</h3>
+<ol>
+<li><code>DualBackend::single(backend)</code> + <code>is_single()</code> を open-runo-db に追加。
+<code>AppState::with_single_db()</code> で router からも利用可（HANDOFF 項目 7 完了）。</li>
+<li>Tauri コマンド <code>db_list</code> / <code>db_get</code> / <code>db_put</code> を追加、TS 側 <code>dbList/dbGet/dbPut</code> も追加（項目 8 完了）。
+さらに TS から呼ばれていたのに Rust 側に無かった <code>compose_schemas</code> コマンドを実装（バグ修正）。</li>
+<li><code>docs/architecture.md</code> に open-aruaru 中心ミドルウェア全体図を追記（項目 6 完了）。</li>
+<li><strong>ビルドを壊していたバグ群を修正</strong>（前回状態はコンパイル不能だった）:
+<ul>
+<li>root Cargo.toml: poem に存在しない <code>macros</code> feature 指定 → 削除</li>
+<li><code>open-runo-observability/src/lib.rs</code>・<code>open-runo-ai-routing/src/lib.rs</code>: ファイル末尾がディスク上で欠損 → テスト復元</li>
+<li><code>DatabaseTarget</code> に <code>Default</code> 未実装なのに <code>RoutingTable</code> が derive(Default) → 修正</li>
+<li>全 handler の <code>Data&lt;Arc&lt;AppState&gt;&gt;</code> → poem の正しい <code>Data&lt;&amp;Arc&lt;AppState&gt;&gt;</code> 形式へ</li>
+<li>router(bin) → gateway → router(lib) の循環依存 → <strong>統合バイナリを open-runo-gateway 側へ移動</strong>。
+<code>cargo run -p open-runo-gateway</code> = REST + /graphql、<code>cargo run -p open-runo-router</code> = REST のみ</li>
+<li>open-runo-db に dev-dependencies tokio 追加、ai-routing テストの一時値 borrow 修正</li>
+<li>poem TestClient の <code>resp.json().await</code> 型不一致 → <code>.value().deserialize()</code> に修正（router/gateway）</li>
+<li>JWT: jsonwebtoken の leeway 60 秒デフォルトで期限切れ判定テストが失敗 → <code>leeway = 0</code> に設定</li>
+</ul>
+</li>
+<li><strong>検証結果</strong>: <code>cargo check --workspace</code> 警告 0 で成功。
+<code>cargo test --workspace --exclude open-runo-gateway</code> <strong>全 23 スイート成功</strong>。
+open-runo-gateway は <code>cargo check --tests</code> 成功（実行テストはサンドボックスの
+45 秒制限内でリンクできず未実行 → Windows 側で <code>cargo test -p open-runo-gateway</code> を要実行）。</li>
+</ol>
+<h3>Phase A 実装完了（同日・仕様変更後）</h3>
+<ol>
+<li><strong><code>open-runo-persisted-queries</code> クレート新設</strong>（13 クレート目）。
+SHA-256 Trusted Documents。<code>EnforcementMode::{Disabled, Allow, Enforce}</code>。
+Allow は Apollo APQ 互換（hash+query の初回自動登録）、Enforce は登録済みハッシュのみ実行。
+<code>persisted_queries</code> テーブルは DUAL ルーティングで <code>Both</code>（耐久性）。</li>
+<li><strong><code>open-runo-security</code> 拡張</strong>: <code>TokenBucketLimiter</code>（per-key トークンバケット、
+<code>with_override</code> で API キー別バジェット）。既存 fixed-window <code>RateLimiter</code> は互換維持。</li>
+<li><strong><code>open-runo-security::rbac</code> 新設</strong>: <code>Resource</code> × <code>Action</code> 権限マトリクス、
+組み込みロール admin / developer / viewer（Cosmo Studio 準拠）、<code>Claims.roles</code> と接続可能。</li>
+<li><strong>router 配線</strong>: <code>POST /api/persisted-queries</code>（登録）/ <code>GET /api/persisted-queries/:hash</code>（取得）。</li>
+<li><strong>検証</strong>: <code>cargo check --workspace</code> 成功、<code>cargo test --workspace --lib</code> <strong>13 スイート全成功</strong>
+（<strong>open-runo-gateway 2 テスト含む — Windows 側での再確認は不要になった</strong>が、
+<code>cargo test --workspace</code>（doctest 含むフル）を一度回しておくと安心）。</li>
+<li>Cargo.lock を open-runo 直下に生成（バージョン固定）。</li>
+</ol>
+<h3>Phase B 実装完了</h3>
+<ol>
+<li><strong>gateway に Persisted Queries 統合</strong>: <code>/graphql</code> が
+<code>extensions.persistedQuery.sha256Hash</code> を解釈。
+<code>OPEN_RUNO_PQ_MODE=disabled|allow|enforce</code>（既定 allow）。
+Enforce = Trusted Documents。テスト用 <code>graphql_route_with_mode</code> 公開。</li>
+<li><strong>RBAC 配線</strong>: <code>ApiKeyAuth::with_rbac</code> / <code>OPEN_RUNO_RBAC=enforce</code>。
+JWT 呼び出しをメソッド+パス → <code>(Resource, Action)</code>（<code>auth::required_permission</code>）
+で認可、拒否 403。API キーは RBAC 対象外。Claims は request extensions へ。</li>
+<li><strong>監査ログ</strong>: <code>router::audit</code>。schema.register / db.put / db.delete /
+persisted_query.register を <code>audit_log</code>（aruaru-db ルート）に記録。</li>
+</ol>
+<h3>Phase B2 実装完了</h3>
+<ol>
+<li><strong>OIDC SSO</strong>（<code>open-runo-security::oidc</code>）: JWKS/RS256 検証（kid・iss・aud・exp、
+leeway 0、alg 混同ガード）。env: <code>OPEN_RUNO_OIDC_ISSUER</code> +
+<code>OPEN_RUNO_OIDC_JWKS_FILE</code>（+ <code>OPEN_RUNO_OIDC_AUDIENCE</code>）。
+<code>ApiKeyAuth::with_oidc</code> で HS256 と併用可。テスト鍵:
+<code>crates/open-runo-security/testdata/</code>（テスト専用、本番使用禁止）。</li>
+<li><strong>SCIM 2.0 Users</strong>（<code>open-runo-scim</code>）: RFC 7643/7644、<code>/scim/v2/Users</code> CRUD、
+IdP 用固定トークン <code>OPEN_RUNO_SCIM_TOKEN</code>（<code>/scim/*</code> 限定 Bearer）、
+RBAC 上は <code>Resource::Admin</code>、監査ログ記録。</li>
+</ol>
+<h3>Phase C 実装完了（15 クレート・132 テスト）</h3>
+<ol>
+<li><strong><code>open-runo-cache</code> クレート</strong>: <code>Cache</code> トレイト + <code>InMemoryTtlCache</code>。
+<code>redis-backend</code> feature で Redis/KeyDB/DragonflyDB（コンパイル確認済み）。
+<strong>gateway レスポンスキャッシュ</strong>: <code>OPEN_RUNO_CACHE=on</code> +
+<code>OPEN_RUNO_CACHE_TTL_SECS</code>（既定 30 秒）。query のみ、キーは
+document+variables+operation の SHA-256、エラー応答は非キャッシュ。</li>
+<li><strong>GraphQL Subscriptions</strong>: <code>AppState.events</code>（broadcast、容量 256）。
+スキーマ登録で <code>SchemaEvent</code> 配信、<code>SubscriptionRoot::schema_events</code>、
+WebSocket は <code>GET /graphql/ws</code>（graphql-ws プロトコル）。</li>
+<li><strong>SCIM Groups</strong>: <code>/scim/v2/Groups</code> CRUD、<code>displayName eq &quot;x&quot;</code> フィルタ、
+PUT でメンバーシップ全置換、監査ログ記録。</li>
+<li><strong>マルチグラフ / namespace</strong>: <code>SchemaRegistry::register_in/latest_in/history_in/ namespaces/services_in</code>（既存 API は <code>default</code> namespace で完全互換）。
+REST: body <code>namespace</code> / <code>?namespace=</code>。レスポンスに <code>namespace</code> 追加。</li>
+<li><strong>検証</strong>: check 警告ゼロ、全 15 スイート <strong>132 テスト成功</strong>。</li>
+</ol>
+<h3>Phase D 実装完了（2026-07-04、152 テスト）— AI HTML ページキャッシュ</h3>
+<p><strong>「同じ表示を繰り返すページを判定して Rust+Poem 側でキャッシュする」ミドルウェア + 独自 AI</strong>
+（外部 LLM・有料契約は一切不要。純 Rust の統計学習のみで、使うほど賢くなる）。</p>
+<ol>
+<li><strong><code>open-runo-cache::predictor::CachePredictor</code>（自己学習 AI）</strong>:
+<ul>
+<li>リクエスト到着間隔の EWMA 学習（key 単位 + URL パターン単位）</li>
+<li><strong>パターン汎化</strong> = <code>/page/123</code> → <code>/page/*</code> として学習し、初見の
+<code>/page/999</code> でも初回からキャッシュ判定可能（コールドスタート予測）</li>
+<li><strong>コスト学習</strong> = レンダリング所要時間を学習し、重いページほど
+低トラフィックでも積極キャッシュ + TTL 延長（サーバー負荷を優先削減）</li>
+<li><strong>適応 TTL</strong> = purge（更新）間隔の EWMA から TTL を自動調整
+（更新頻度不明時は default 60 秒から開始、上下限 env 設定可）</li>
+<li>snapshot/restore（serde）で学習結果の永続化・観測が可能</li>
+</ul>
+</li>
+<li><strong>HTML ページキャッシュ・ミドルウェア</strong>（<code>router::middleware::html_cache</code>）:
+<ul>
+<li>セーフティファースト: GET のみ / Cookie・Authorization・X-Api-Key で
+bypass / <code>/api</code> <code>/scim</code> <code>/graphql</code> <code>/health</code> 除外 /
+<code>Cache-Control: private|no-store</code> 検知 / 200 のみ保存</li>
+<li>URL 正規化（utm_*・fbclid 等除去 + クエリソート）、x-cache HIT/MISS/COLD</li>
+<li><strong>Singleflight</strong>（per-key ロック）でサンダリングハード防止
+（テスト: 同時 10 リクエストでレンダリング 1 回を実証）</li>
+<li><strong>先回り再生成（SWR）</strong>: TTL の 80% 経過後のヒットで即時返却 +
+裏で自動再レンダリング → ユーザーは MISS を見なくなる</li>
+<li><code>InMemoryTtlCache::with_capacity</code>（OOM ガード、満杯時は期限最短を追い出し）</li>
+<li>AI OFF 時は 2-Hit 最小カウントにフォールバック</li>
+</ul>
+</li>
+<li><strong>管理 API</strong>: <code>POST /api/cache/purge</code>（記事更新時のピンポイント破棄）/
+<code>purge-all</code> / <code>GET /api/cache/ai-stats</code>（ヒット率・学習パターン Top20）。
+RBAC は Admin リソース、全操作監査ログ記録。</li>
+<li><strong>env 設定</strong>（ハードコーディングなし）: <code>OPEN_RUNO_HTML_CACHE=on</code>、
+<code>_TTL_SECS</code> <code>_MAX_ENTRIES</code> <code>_MIN_HITS</code> <code>_AI=off</code> <code>_REFRESH_RATIO</code>、
+AI 側 <code>OPEN_RUNO_CACHE_AI_{MIN,MAX,DEFAULT}_TTL_SECS</code> <code>_MAX_TRACKED</code>
+<code>_MIN_EXPECTED_HITS</code></li>
+<li><strong>検証</strong>: check 警告ゼロ、全 15 スイート <strong>152 テスト成功</strong>。</li>
+<li><code>.github/workflows/ci.yml</code> 追加（fmt / clippy -D warnings / test / redis feature）。</li>
+</ol>
+<h3>Phase E 実装完了（2026-07-04、164 テスト）— 自己運用・自己修復・二重バックアップ</h3>
+<ol>
+<li><strong>KeyGuardian（API キー完全自動運用）</strong>（<code>router::keyring</code>）:
+人手による鍵管理は不要。SCIM でユーザー登録 → ロール付き鍵を<strong>自動発行</strong>
+（応答の <code>urn:open-runo:params:scim:api-key</code> に一度だけ平文表示、保存は SHA-256）。
+無効化・削除 → <strong>自動失効</strong>。期限切れ → 参照時に<strong>自動掃除</strong>。
+鍵ごとの利用レートを EWMA 学習し、盗難鍵の暴走のような異常は<strong>自動隔離</strong>
+→ 冷却後<strong>自動復帰</strong>（env: <code>OPEN_RUNO_KEY_ANOMALY_FACTOR</code> 等）。
+台帳が空の間は従来どおり寛容（開発モード）、鍵が 1 本でも発行されると自動で厳格化。</li>
+<li><strong>AI 学習モデルの二重永続化</strong>（<code>router::maintenance</code>）:
+<code>ai_model</code> テーブルは DUAL ルーティング <strong>Both</strong> = PostgreSQL と aruaru-db の
+両方に保存。起動時に自動復元（再起動しても賢いまま）、
+<code>OPEN_RUNO_AI_PERSIST_SECS</code>（既定 300 秒）ごとに自動保存。</li>
+<li><strong>整合性の AI 自動検証・自動修復</strong>（<code>DbBackend::consistency_check_and_heal</code>）:
+Both テーブルを両 DB で突き合わせ、「存在する方が正 → 欠損側に複製」
+「JSON として読める方が正 → 破損側を上書き」「両方有効で不一致 → 主系を正」
+のポリシーで<strong>誤り側を削除・正しい方で上書き</strong>。全件を報告
+（REST 応答 + 監査ログ）。<code>OPEN_RUNO_INTEGRITY_SECS</code>（既定 1 時間）の定期実行
+<ul>
+<li><code>POST /api/integrity/check</code> で随時実行。</li>
+</ul>
+</li>
+<li><strong>引っ越し可能ファイル + 二か所バックアップ</strong>:
+全テーブル（全 DATA + 学習記録）を<strong>単一のポータブル JSON</strong> に書き出し。
+<code>OPEN_RUNO_BACKUP_DIR</code>（一次）と <code>OPEN_RUNO_BACKUP_MIRROR_DIR</code>（二次）の
+<strong>両方へ同時書き込み</strong>。二次に <strong>Google Drive for Desktop の同期フォルダ</strong>
+（例 <code>G:\マイドライブ\open-runo-backups</code>）を指定すれば、Google ログイン済みの
+Drive へ自動でクラウド二重化される。<code>OPEN_RUNO_BACKUP_SECS</code> で定期実行、
+<code>POST /api/backup/export</code> / <code>POST /api/backup/import</code> で随時実行・復元。</li>
+<li>RBAC: <code>/api/backup</code> <code>/api/integrity</code> は Admin リソース。全操作監査ログ記録。</li>
+<li><strong>検証</strong>: check 警告ゼロ、<strong>164 テスト成功</strong>（KeyGuardian 5 / 整合性 2 /
+永続化・バックアップ 3 / E2E 2 を含む）。</li>
+</ol>
+<h3>Phase F 実装完了（2026-07-04、176 テスト）— お引越し・復活・変換・分散統合</h3>
+<ol>
+<li><strong>移行エンジン</strong>（<code>open-runo-db::migrate</code>）: <code>transfer</code> / <code>verify</code> /
+<code>transfer_verified</code>。全対応エンジン（PostgreSQL / MySQL / SQLite /
+aruaru-db / CockroachDB / YugabyteDB / MongoDB / Redis / ClickHouse）は
+同一 <code>DbBackend</code> トレイトなので <strong>MySQL→PostgreSQL→CockroachDB など任意の
+組合せを 1 関数で変換</strong>。転送後の自動照合（欠損・不一致検出）付き。</li>
+<li><strong>FederatedBackend</strong>（<code>open-runo-db::federated</code>）: 社内に散らばる複数 DB を
+1 つの DB として統合運用。テーブル単位ルーティング + broadcast（全拠点複製）
+<ul>
+<li>読み取り全メンバーフォールバック。<code>migrate::transfer_verified</code> と併用して
+<strong>無停止の段階的片寄せ</strong>が可能。</li>
+</ul>
+</li>
+<li><strong>簡単復活</strong>: <code>POST /api/backup/restore-latest</code> — 一次・ミラー
+（Google Drive フォルダ含む）から最新バックアップを自動発見して一発復元。</li>
+<li><strong>エンジン変換エクスポート</strong>: <code>POST /api/migrate/export-sql</code>
+（dialect: postgres / mysql / generic）と <code>POST /api/migrate/export-csv</code>
+（RFC 4180、<strong>Snowflake の COPY INTO 用</strong>）。どちらも二か所へ書き込み。</li>
+<li><code>docs/migration.md</code> 新設（お引越し 3 手順・復活・変換・統合・分散バックアップ）。</li>
+<li>RBAC: <code>/api/migrate</code> も Admin。全操作監査ログ。</li>
+<li><strong>検証</strong>: check 警告ゼロ、<strong>176 テスト成功</strong>（migrate 3 / federated 6 /
+復活・SQL・CSV 3 を含む）。</li>
+</ol>
+<h3>次セッション候補</h3>
+<ul>
+<li>Google Drive API 直接統合（OAuth デバイスフロー、Drive for Desktop 不要化）</li>
+<li>FederatedBackend の設定ファイル化（TOML で members/routes を宣言）</li>
+<li>個人化部分の分離パターン（共通 HTML + JS Fetch）のサンプル実装</li>
+<li>per-field <code>@cacheControl</code>、JWKS 定期リフレッシュ、README 刷新</li>
+</ul>
+<hr>
+<h2>1. プロジェクト概要</h2>
+<p><strong>open-runo</strong>（旧称: OpenCosmo）は <code>F:\open-aruaru\open-runo\</code> に存在する<br>
+Rust + Poem 製の <strong>GraphQL Federation プラットフォーム / Web フレームワーク</strong>であり、
+open-aruaru エコシステムの中心基盤。</p>
+<blockquote>
+<p><strong>呼称について（2026-07-04 決定）</strong>: 単体の部品（認証・キャッシュ等）は
+poem の「ミドルウェア」だが、open-runo 全体は 15 クレートの上に
+サブプロジェクト（open-e-gov / OpenRedmine / OpenWordPress）を構築する
+基盤なので、対外的には <strong>「フレームワーク」または「プラットフォーム」</strong>
+と表記する（Cosmo も &quot;GraphQL federation platform&quot; を自称）。</p>
+</blockquote>
+<p>WunderGraph Cosmo（Go 製）の問題（低速・GC・型安全性不足）を解決するために、<br>
+Pure Rust で 0 から再実装した次世代 Web ミドルウェア。</p>
+<h3>open-aruaru プロジェクト群での位置づけ</h3>
+<pre><code>F:\open-aruaru\
+├── open-runo\          ← 本プロジェクト（中心ミドルウェア）
+├── aruaru-db\          ← Pure Rust Git-on-SQL 分散 DB（pgwire :5433）
+├── aruaru-ai\          ← AI モデル選択・エージェント基盤
+├── aruaru-web\         ← aruaru-web ダッシュボード（Poem + TypeScript）
+├── open-cuda\          ← GPU 計算クレート
+└── docs\               ← プロジェクト横断ドキュメント
+</code></pre>
+<p>open-runo は以下の全サブプロジェクトのバックボーンとして機能する:</p>
+<ul>
+<li><strong>open-e-gov</strong> (電子政府)</li>
+<li><strong>OpenRedmine</strong> (Rust+Poem 版 Redmine)</li>
+<li><strong>OpenWordPress</strong> (Rust+Poem 版 WordPress 互換)</li>
+<li><strong>aruaru-llm</strong> (独自 LLM)</li>
+<li><strong>OpenDirectX / OpenCuda</strong></li>
+</ul>
+<hr>
+<h2>2. 技術スタック</h2>
+<table>
+<thead>
+<tr>
+<th>層</th>
+<th>採用技術</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>言語</td>
+<td>Rust (edition 2021, MSRV 1.80)</td>
+</tr>
+<tr>
+<td>HTTP フレームワーク</td>
+<td>Poem 3.x + Tokio</td>
+</tr>
+<tr>
+<td>デスクトップ</td>
+<td>Tauri 2 + TypeScript + Vite</td>
+</tr>
+<tr>
+<td>GraphQL</td>
+<td>async-graphql + Federation</td>
+</tr>
+<tr>
+<td>データベース</td>
+<td>DUAL DATABASE (PostgreSQL :5432 + aruaru-db :5433)</td>
+</tr>
+<tr>
+<td>キャッシュ</td>
+<td>Redis / KeyDB / DragonflyDB :6379</td>
+</tr>
+<tr>
+<td>分析</td>
+<td>ClickHouse :8123</td>
+</tr>
+<tr>
+<td>認証</td>
+<td>X-Api-Key ヘッダ（ApiKeyAuth middleware）</td>
+</tr>
+<tr>
+<td>監視</td>
+<td>tracing + opentelemetry（open-runo-observability）</td>
+</tr>
+<tr>
+<td>ビルド</td>
+<td>cargo workspace（11 クレート）</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>3. ワークスペース構造</h2>
+<pre><code>open-runo/
+├── Cargo.toml                   ← workspace root（11 クレート）
+├── crates/
+│   ├── open-runo-core/           ← 共通型（AppError, Config, Result）
+│   ├── open-runo-router/         ← HTTP ゲートウェイ（メイン実行バイナリ）
+│   ├── open-runo-db/             ← DUAL DATABASE 抽象化レイヤ
+│   ├── open-runo-federation/     ← GraphQL Federation エンジン
+│   ├── open-runo-schema-registry/← スキーマ管理
+│   ├── open-runo-history/        ← 変更履歴
+│   ├── open-runo-ai-routing/     ← AI プロバイダ選択
+│   ├── open-runo-security/       ← セキュリティ基盤
+│   ├── open-runo-observability/  ← ログ・トレース
+│   ├── open-runo-versionless-api/← VersionlessAPI エンジン
+│   └── open-runo-backup/         ← バックアップ
+├── apps/
+│   └── desktop/                 ← Tauri 2 デスクトップアプリ
+│       ├── src-tauri/           ← Rust バックエンド（6 Tauri コマンド）
+│       ├── src/                 ← TypeScript + Bootstrap 5 フロント
+│       └── index.html           ← SPA エントリポイント
+└── docs/
+    ├── api-spec.md              ← 全エンドポイント仕様
+    ├── architecture.md          ← アーキテクチャ図
+    ├── database.md              ← DUAL DATABASE 設計
+    ├── why-open-runo.md          ← REST API との比較表
+    └── HANDOFF.md               ← 本ファイル
+</code></pre>
+<hr>
+<h2>4. 実装済み REST エンドポイント（open-runo-router）</h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/health</code></td>
+<td>ヘルスチェック（認証不要）</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/healthz</code></td>
+<td>Kubernetes liveness probe（認証不要）</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/schemas</code></td>
+<td>スキーマ登録</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/schemas/:service</code></td>
+<td>スキーマ取得</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/schemas/:service/history</code></td>
+<td>スキーマ履歴</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/federation/compose</code></td>
+<td>Federation 合成</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/federation/status</code></td>
+<td>Federation 状態</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/ai/route</code></td>
+<td>AI プロバイダ選択</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/db/status</code></td>
+<td>DB バックエンド確認</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/db/routing</code></td>
+<td>テーブルルーティング確認</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/db/:table</code></td>
+<td>テーブル一覧</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/db/:table/:key</code></td>
+<td>レコード取得</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/api/db/:table/:key</code></td>
+<td>レコード upsert</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/db/:table/:key</code></td>
+<td>レコード削除</td>
+</tr>
+</tbody>
+</table>
+<p>全 <code>/api/*</code> は <code>X-Api-Key</code> ヘッダ必須（<code>/health</code>・<code>/healthz</code> は免除）。</p>
+<hr>
+<h2>5. open-runo-db — サポート DB</h2>
+<p><code>DbBackend</code> トレイトで全 DB を統一。feature フラグで切り替える。</p>
+<table>
+<thead>
+<tr>
+<th>feature</th>
+<th>Backend</th>
+<th>接続先</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(常時)</td>
+<td>InMemoryBackend</td>
+<td>メモリ（テスト用）</td>
+</tr>
+<tr>
+<td><code>postgres</code></td>
+<td>PostgresBackend</td>
+<td>PostgreSQL :5432</td>
+</tr>
+<tr>
+<td><code>mysql</code></td>
+<td>MySqlBackend</td>
+<td>MySQL 8 / MariaDB :3306</td>
+</tr>
+<tr>
+<td><code>sqlite</code></td>
+<td>SqliteBackend</td>
+<td>SQLite (file/:memory:)</td>
+</tr>
+<tr>
+<td><code>aruaru</code></td>
+<td>AruaruDbBackend</td>
+<td>aruaru-db :5433 (pgwire)</td>
+</tr>
+<tr>
+<td><code>cockroach</code></td>
+<td>CockroachBackend</td>
+<td>CockroachDB :26257</td>
+</tr>
+<tr>
+<td><code>yugabyte</code></td>
+<td>YugabyteBackend</td>
+<td>YugabyteDB (pgwire)</td>
+</tr>
+<tr>
+<td><code>mongodb</code></td>
+<td>MongoBackend</td>
+<td>MongoDB :27017</td>
+</tr>
+<tr>
+<td><code>redis</code></td>
+<td>RedisBackend</td>
+<td>Redis :6379</td>
+</tr>
+<tr>
+<td><code>clickhouse</code></td>
+<td>ClickHouseBackend</td>
+<td>ClickHouse :8123</td>
+</tr>
+</tbody>
+</table>
+<p>複合プリセット: <code>dual</code>（標準）/ <code>single-pg</code> / <code>single-my</code> / <code>dev</code> / <code>full</code> / <code>cluster</code></p>
+<p>DualBackend のルーティング（テーブル名で自動振り分け）:</p>
+<ul>
+<li><code>sessions</code> / <code>api_keys</code> / <code>rate_limits</code> → PostgreSQL のみ</li>
+<li><code>schemas</code> / <code>backup_jobs</code> → 両方（耐久性）</li>
+<li><code>schema_history</code> / <code>change_records</code> / <code>audit_log</code> → aruaru-db のみ</li>
+</ul>
+<hr>
+<h2>6. AppState（open-runo-router の共有状態）</h2>
+<pre><code class="language-rust">pub struct AppState {
+    pub schema_registry: Arc&lt;Mutex&lt;SchemaRegistry&gt;&gt;,
+    pub federation_schema: Arc&lt;Mutex&lt;ComposedSchema&gt;&gt;,
+    pub history: Arc&lt;Mutex&lt;History&gt;&gt;,
+    pub db: Arc&lt;dyn DbBackend&gt;,  // ← DUAL DATABASE（テストは InMemory）
+}
+</code></pre>
+<p><code>AppState::new()</code> → InMemoryBackend（テスト用）<br>
+<code>AppState::with_db(arc)</code> → DualBackend など任意バックエンドを注入</p>
+<hr>
+<h2>7. Tauri 2 デスクトップアプリ（apps/desktop/）</h2>
+<p><code>src-tauri/src/lib.rs</code> に 6 つの Tauri コマンド:</p>
+<ul>
+<li><code>health_check</code> → GET /health</li>
+<li><code>register_schema</code> → POST /api/schemas</li>
+<li><code>get_schema</code> → GET /api/schemas/:service</li>
+<li><code>get_schema_history</code> → GET /api/schemas/:service/history</li>
+<li><code>federation_status</code> → GET /api/federation/status</li>
+<li><code>ai_route</code> → POST /api/ai/route</li>
+</ul>
+<p>TypeScript SPA: Bootstrap 5 ダークテーマ、4 ページ（Dashboard / Schemas / Federation / AI Routing）、30 秒ごとヘルスポーリング。</p>
+<hr>
+<h2>8. 次にやるべきこと（優先度順）</h2>
+<h3>高優先度（次セッションで着手）</h3>
+<ol>
+<li>
+<p><strong>WebSocket / SSE エンドポイント追加</strong><br>
+<code>GET /api/events</code> — SSE でリアルタイム更新をクライアントにプッシュ<br>
+ファイル: <code>crates/open-runo-router/src/handlers/events.rs</code></p>
+</li>
+<li>
+<p><strong>CORS ミドルウェア</strong><br>
+<code>crates/open-runo-router/src/middleware/cors.rs</code><br>
+Poem の <code>CorsMiddleware</code> を設定する</p>
+</li>
+<li>
+<p><strong>JWT 認証オプション</strong><br>
+現在は X-Api-Key のみ。JWT Bearer token も受け付けられるよう<br>
+<code>auth.rs</code> を拡張する</p>
+</li>
+<li>
+<p><strong>スキーマバリデーション</strong><br>
+リクエストボディの JSON スキーマ検証を handler レベルで追加</p>
+</li>
+<li>
+<p><strong>open-runo-gateway クレート</strong><br>
+GraphQL エンドポイント <code>POST /graphql</code> を実装し、<br>
+Federation された単一 GraphQL インターフェイスを公開する</p>
+</li>
+</ol>
+<h3>中優先度</h3>
+<ol start="6">
+<li>
+<p><strong>open-runo を中心ミドルウェア化するアーキテクチャ更新</strong><br>
+<code>docs/architecture.md</code> に open-runo が open-e-gov / OpenRedmine / OpenWordPress の<br>
+共通バックボーンとして機能する全体図を追加</p>
+</li>
+<li>
+<p><strong>DUAL DATABASE のシングル対応を AppState に統合</strong><br>
+<code>DualBackend::single(backend)</code> ラッパーを追加して<br>
+シングル DB 環境でも同じコードパスを通る設計にする</p>
+</li>
+<li>
+<p><strong>Tauri コマンドに DB 操作を追加</strong><br>
+<code>db_get</code> / <code>db_put</code> / <code>db_list</code> Tauri コマンドを apps/desktop に追加</p>
+</li>
+</ol>
+<h3>低優先度（将来）</h3>
+<ol start="9">
+<li>OpenAPI / Swagger UI の自動生成（Poem の OpenAPI 機能活用）</li>
+<li>GraphQL Subscriptions（WebSocket over <code>/graphql</code>）</li>
+<li>aruaru-db ブランチ操作 API（<code>/api/db/branches</code>）</li>
+<li>ClickHouse 連携ダッシュボード</li>
+</ol>
+<hr>
+<h2>9. 重要な設計判断と経緯</h2>
+<table>
+<thead>
+<tr>
+<th>判断</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>名称を OpenCosmo → open-runo に変更</td>
+<td>商標問題の懸念</td>
+</tr>
+<tr>
+<td>aruaru-db を pgwire で接続</td>
+<td>sqlx::PgPool 1 種で PostgreSQL と共通ドライバが使える</td>
+</tr>
+<tr>
+<td>TypeScript + Tauri を採用（最初は否定後に変更）</td>
+<td>ユーザーが仕様変更を決定</td>
+</tr>
+<tr>
+<td>VersionlessAPI（/v1 /v2 なし）</td>
+<td>バージョン爆発問題の根本解決</td>
+</tr>
+<tr>
+<td>feature フラグで DB を切り替え</td>
+<td>テスト時は InMemory、本番は Dual/Full</td>
+</tr>
+<tr>
+<td>X-Api-Key を health 以外に必須</td>
+<td>シンプルな認証。JWT は拡張予定</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>10. よく使うコマンド</h2>
+<pre><code class="language-bash"># ビルド確認
+cargo check -p open-runo-router
+
+# テスト（全クレート）
+cargo test --workspace
+
+# router のみテスト
+cargo test -p open-runo-router
+
+# dual feature で DB クレートをテスト
+cargo test -p open-runo-db --features dual
+
+# router 起動（バイナリ）
+cargo run -p open-runo-router
+
+# Tauri デスクトップ起動
+cd apps/desktop &amp;&amp; npm install &amp;&amp; npm run tauri dev
+</code></pre>
+<hr>
+<h2>11. 関連ドキュメント（open-runo 内）</h2>
+<ul>
+<li><code>docs/api-spec.md</code> — 全エンドポイントの Request/Response 詳細</li>
+<li><code>docs/architecture.md</code> — システム構成図</li>
+<li><code>docs/database.md</code> — DUAL DATABASE ルーティング詳細</li>
+<li><code>docs/why-open-runo.md</code> — REST API vs Cosmo vs open-runo 比較表</li>
+<li><code>docs/federation.md</code> — GraphQL Federation 設計</li>
+<li><code>docs/versionless-api.md</code> — VersionlessAPI 仕様</li>
+<li><code>docs/security.md</code> — 認証・レートリミット設計</li>
+</ul>
+<h2>12. 関連ドキュメント（open-aruaru 全体）</h2>
+<ul>
+<li><code>F:\open-aruaru\docs\database.md</code> — システム全体 DUAL DATABASE 設計</li>
+<li><code>F:\open-aruaru\docs\SPEC_v0.3-second-kusanagi-vision.md</code> — 製品ビジョン</li>
+<li><code>F:\open-aruaru\docs\STACK_SELECTOR.md</code> — 技術スタック選択ガイド</li>
+</ul>
+</main></body></html>

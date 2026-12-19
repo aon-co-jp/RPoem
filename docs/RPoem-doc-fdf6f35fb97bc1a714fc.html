@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RPoem · docs/backup.md</title><style>
+:root{color-scheme:light dark;--ink:#172d43;--muted:#4b6176;--bg:#f6f9fc;--paper:#fff;--line:#d5e1eb;--link:#095ba7}
+@media(prefers-color-scheme:dark){:root{--ink:#eef5fc;--muted:#b4c7d8;--bg:#101822;--paper:#182535;--line:#344a61;--link:#8acaff}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:900px;padding:24px 16px 64px;color:var(--ink);background:var(--bg);font:17px/1.75 system-ui,sans-serif;overflow-wrap:anywhere}
+header,nav,.langs,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+a{color:var(--link);text-underline-offset:3px}
+summary{cursor:pointer;color:var(--link);font-weight:600}
+details{padding:10px 0}
+nav a,.langs a{padding:6px 12px;border:1px solid var(--line);border-radius:7px;background:var(--paper);text-decoration:none}
+nav a:hover,.langs a:hover{border-color:var(--link)}
+a[aria-current]{background:#125ca3;color:white}
+h1{font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.35;margin:24px 0}
+section{margin-top:2rem;border-top:2px solid var(--link);padding-top:1rem}h2{font-size:1.4rem;margin:0 0 12px}article h3{margin:0}
+article{scroll-margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:18px 0;padding:clamp(14px,3vw,28px)}
+article:target{border-color:var(--link)}
+pre{direction:ltr;overflow:auto;padding:16px;border-radius:8px;background:#102339;color:#e6f4ff;font:14px/1.6 monospace;text-align:left}
+footer,.label{font-size:.9rem;color:var(--muted)}
+table{display:block;overflow:auto}td,th{padding:.4rem;border:1px solid var(--line)}body{overflow-wrap:anywhere}</style><body><nav><a href="RPoem-catalog.html#other">その他 / Other</a><a href="https://github.com/aon-co-jp/RPoem/blob/main/docs/backup.md">GitHub</a></nav><main dir="auto"><h1>Distributed Backup Engine</h1>
+<p>Implemented in <a href="https://github.com/aon-co-jp/RPoem/blob/main/crates/open-runo-backup"><code>crates/open-runo-backup</code></a>.</p>
+<h2>Scope (Phase 5)</h2>
+<ul>
+<li><code>BackupTarget</code>: <code>LocalStorage</code>, <code>RemoteVps</code>, <code>S3Compatible</code>,
+<code>PeerOpenRunoNode</code>, <code>GitArchive</code>.</li>
+<li><code>BackupKind</code>: <code>Full</code> / <code>Incremental</code>.</li>
+<li><code>BackupJob</code>: models the lifecycle <code>Scheduled -&gt; Running -&gt; Succeeded</code>
+(or <code>Failed { reason }</code>), enforcing valid transitions (e.g. you cannot
+mark a <code>Scheduled</code> job <code>Succeeded</code> without it having run).</li>
+<li>Jobs default to <code>encrypted: true</code>.</li>
+</ul>
+<h2>Not yet implemented</h2>
+<p>This crate models backup <em>plans and state transitions</em>; it does not yet
+implement the actual transport for any <code>BackupTarget</code> (no S3 client, no
+rsync-over-SSH, no peer-node protocol). Scheduling (cron-like recurring
+jobs), integrity checks, and restore-test workflows (README §7) are also
+future work — they would consume <code>BackupJob</code> as their unit of work.</p>
+</main></body></html>

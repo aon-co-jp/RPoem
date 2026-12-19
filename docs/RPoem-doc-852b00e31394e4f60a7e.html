@@ -1,0 +1,211 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RPoem · docs/connect-hybrid.md</title><style>
+:root{color-scheme:light dark;--ink:#172d43;--muted:#4b6176;--bg:#f6f9fc;--paper:#fff;--line:#d5e1eb;--link:#095ba7}
+@media(prefers-color-scheme:dark){:root{--ink:#eef5fc;--muted:#b4c7d8;--bg:#101822;--paper:#182535;--line:#344a61;--link:#8acaff}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:900px;padding:24px 16px 64px;color:var(--ink);background:var(--bg);font:17px/1.75 system-ui,sans-serif;overflow-wrap:anywhere}
+header,nav,.langs,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+a{color:var(--link);text-underline-offset:3px}
+summary{cursor:pointer;color:var(--link);font-weight:600}
+details{padding:10px 0}
+nav a,.langs a{padding:6px 12px;border:1px solid var(--line);border-radius:7px;background:var(--paper);text-decoration:none}
+nav a:hover,.langs a:hover{border-color:var(--link)}
+a[aria-current]{background:#125ca3;color:white}
+h1{font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.35;margin:24px 0}
+section{margin-top:2rem;border-top:2px solid var(--link);padding-top:1rem}h2{font-size:1.4rem;margin:0 0 12px}article h3{margin:0}
+article{scroll-margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:18px 0;padding:clamp(14px,3vw,28px)}
+article:target{border-color:var(--link)}
+pre{direction:ltr;overflow:auto;padding:16px;border-radius:8px;background:#102339;color:#e6f4ff;font:14px/1.6 monospace;text-align:left}
+footer,.label{font-size:.9rem;color:var(--muted)}
+table{display:block;overflow:auto}td,th{padding:.4rem;border:1px solid var(--line)}body{overflow-wrap:anywhere}</style><body><nav><a href="RPoem-catalog.html#other">その他 / Other</a><a href="https://github.com/aon-co-jp/RPoem/blob/main/docs/connect-hybrid.md">GitHub</a></nav><main dir="auto"><h1>gRPC-web-Connect</h1>
+<p><strong>Connect と gRPC-web の「良いとこ取り」ハイブリッド</strong>を、サーバー(Rust/hyper)とブラウザ(Rust→WASM)の
+両方で提供するライブラリです。1つのパス・1つのサービス定義で、次の<strong>5つの通信方式</strong>をContent-Typeで判別して扱います。</p>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>Content-Type</th>
+<th>向き</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>gRPC</td>
+<td><code>application/grpc[+proto]</code></td>
+<td>サーバー間・CLI(HTTP/2のトレーラー)</td>
+</tr>
+<tr>
+<td>gRPC-web</td>
+<td><code>application/grpc-web[+proto]</code></td>
+<td>ブラウザ(トレーラーを本文の末尾フレームに置く)</td>
+</tr>
+<tr>
+<td>gRPC-web-text</td>
+<td><code>application/grpc-web-text[+proto]</code></td>
+<td>古いブラウザ/XHR(各フレームをbase64)</td>
+</tr>
+<tr>
+<td>Connect(単項)</td>
+<td><code>application/proto</code> / <code>application/json</code></td>
+<td>ブラウザ・<strong>curl</strong>(素の本文、エラーはHTTPステータス)</td>
+</tr>
+<tr>
+<td>Connect(ストリーム)</td>
+<td><code>application/connect+proto</code> / <code>application/connect+json</code></td>
+<td>ブラウザ(エンベロープ+終端フレーム)</td>
+</tr>
+</tbody>
+</table>
+<h2>なぜハイブリッドか</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Connect</th>
+<th>gRPC-web</th>
+<th><strong>このライブラリ</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>curl・開発者ツールで読める</td>
+<td>◎(素のHTTP+JSON)</td>
+<td>✕(バイナリ+末尾トレーラー)</td>
+<td>◎ 単項はConnect</td>
+</tr>
+<tr>
+<td>エラーがHTTPステータスで見える</td>
+<td>◎</td>
+<td>✕(常に200)</td>
+<td>◎</td>
+</tr>
+<tr>
+<td>gRPCのコード体系・既存ツール</td>
+<td>△</td>
+<td>◎</td>
+<td>◎ Connectのエラーにも<code>grpc-status</code>/<code>grpc-message</code>ヘッダを付ける</td>
+</tr>
+<tr>
+<td>プロキシ・古い環境での互換</td>
+<td>△</td>
+<td>◎</td>
+<td>◎ Connectを話さないサーバーなら<strong>自動でgRPC-webへ切り替え</strong></td>
+</tr>
+<tr>
+<td>ブラウザでサーバーストリーミング</td>
+<td>○</td>
+<td>○</td>
+<td>◎ <code>ReadableStream</code>+<code>AbortController</code>、複数を同時に</td>
+</tr>
+<tr>
+<td>同じ処理を方式ごとに書き直す</td>
+<td>-</td>
+<td>-</td>
+<td><strong>不要</strong>(<code>Service::call</code>は方式を知らない)</td>
+</tr>
+</tbody>
+</table>
+<h2>構成</h2>
+<ul>
+<li><code>crates/core</code>(<code>open-runo-connect-core</code>): 方式の判別、フレーム、gRPC-webトレーラー、Connect終端フレーム、
+base64テキスト、ステータスコードの対応(gRPC⇔HTTP⇔Connect)。HTTPスタックに依存せず<strong>wasm32でも動く</strong>。</li>
+<li><code>crates/server</code>(<code>open-runo-connect-server</code>): <code>Service</code>を実装して<code>handle</code>に渡すだけ。proto/JSONの両コーデック
+(JSONは記述子から<code>prost-reflect</code>で変換、<code>json</code> feature)、単項・サーバーストリーミング。</li>
+<li><code>crates/client</code>(<code>open-runo-connect-client</code>): ブラウザ用。単項=Connect、ストリーム=<code>ReadableStream</code>、
+自動フォールバック、並列実行、呼び出しの記録(インスペクタ用)、<code>debug</code>で開発者ツールのConsoleにも出力。</li>
+</ul>
+<h2>使い方(サーバー)</h2>
+<pre><code class="language-rust">use async_trait::async_trait;
+use open_runo_connect_server::{handle, MethodInfo, Output, Service};
+use open_runo_connect_server::proto_core::{code, Status};
+
+struct Demo;
+#[async_trait]
+impl Service for Demo {
+    fn service_name(&amp;self) -&gt; &amp;str { &quot;demo.v1.Demo&quot; }
+    fn method(&amp;self, name: &amp;str) -&gt; Option&lt;MethodInfo&gt; {
+        (name == &quot;Echo&quot;).then(MethodInfo::unary) // JSONも使うなら MethodInfo::with_descriptors(..)
+    }
+    async fn call(&amp;self, _method: &amp;str, headers: &amp;hyper::HeaderMap, msg: &amp;[u8]) -&gt; Result&lt;Output, Status&gt; {
+        if headers.get(&quot;x-api-key&quot;).is_none() {
+            return Err(Status::new(code::UNAUTHENTICATED, &quot;key required&quot;));
+        }
+        Ok(Output::unary(msg.to_vec()))
+    }
+}
+// hyperのサービス関数の中で: handle(&amp;Demo, req).await
+</code></pre>
+<p><code>async-trait</code>は利用側の依存に加えてください(<code>use async_trait::async_trait;</code>)。</p>
+<h2>使い方(ブラウザ/WASM)</h2>
+<pre><code class="language-rust">let client = open_runo_connect_client::Client::new(&quot;demo.v1.Demo&quot;); // 同一オリジン
+client.set_header(&quot;x-api-key&quot;, &amp;key);
+let reply = client.unary(&quot;Echo&quot;, &amp;request_bytes).await?;       // Connect(失敗時はHTTPステータスが見える)
+let h = client.server_stream(&quot;Watch&quot;, &amp;req, |msg| { /* … */ }, |end| { /* … */ })?; // ストリーム
+h.stop();                                                        // 中断
+client.set_debug(true);                                          // 開発者ツールのConsoleにも出す
+</code></pre>
+<h2>curlで叩く</h2>
+<pre><code class="language-bash">curl -s -X POST http://localhost:8080/demo.v1.Demo/Echo \
+  -H 'content-type: application/json' -H 'x-api-key: KEY' -d '{&quot;text&quot;:&quot;hi&quot;}'
+</code></pre>
+<h2>状況</h2>
+<ul>
+<li>出自: <a href="https://github.com/aon-co-jp/RPoem"><code>RPoem</code></a>の管理サービス(<code>open_runo.admin.v1.Admin</code>)で実機確認した
+方式(管理画面10ページ、connect-rustのWASMクライアント、実HTTP/2のCLI)を、汎用ライブラリとして切り出した。</li>
+<li>テスト: <code>cargo test</code>(core 4件・server 6件。5方式の単項/ストリーム/エラー/圧縮拒否/取り違えを網羅)。
+clientは<code>cargo check --target wasm32-unknown-unknown</code>(ブラウザでの動作はRPoemの管理画面で確認済み)。</li>
+<li>未了・制限: 圧縮(gzip等)は未対応(identityのみ、要求されたら<code>unimplemented</code>)。クライアント/双方向
+ストリーミングはブラウザのfetchの制約で不可。TLS・HTTP/2の待ち受けは利用側(hyper)の責務。
+RPoem側は当面、同等のコードを自前で持つ(このライブラリへの置き換えは<code>PORTING.md</code>の次の一手)。</li>
+</ul>
+<p>ライセンス: Apache-2.0 OR MIT</p>
+<h2>サーバーストリーミング(2026-11-07)</h2>
+<p><strong>対応範囲</strong>: サーバーストリーミング(1回の要求 → 複数の応答)。クライアント/双方向ストリーミングは fetch の制約で不可(必要なら WebSocket を別途)。</p>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>Content-Type</th>
+<th>1件の形</th>
+<th>終端</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Connect(JSON)</td>
+<td><code>application/connect+json</code></td>
+<td>5バイトのエンベロープ(フラグ+長さ)+JSON</td>
+<td>フラグ<code>0x02</code>の終端フレーム(<code>{}</code>=正常、<code>{&quot;error&quot;:{...}}</code>=失敗)</td>
+</tr>
+<tr>
+<td>Connect(proto)</td>
+<td><code>application/connect+proto</code></td>
+<td>同上+proto</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>gRPC-web[-text]</td>
+<td><code>application/grpc-web[-text]</code></td>
+<td>エンベロープ+proto</td>
+<td>フラグ<code>0x80</code>のトレーラーフレーム(<code>grpc-status</code>)</td>
+</tr>
+<tr>
+<td>gRPC</td>
+<td><code>application/grpc</code></td>
+<td>エンベロープ+proto</td>
+<td>HTTP/2トレーラー</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>実装は<code>open-runo-connect-server</code>(<code>Reply::Stream</code> = 失敗しないストリーム、<code>Reply::TryStream</code> = 途中で<code>Err(Status)</code>を返せるストリーム)。
+管理APIでは<code>WatchEvents</code>(スキーマ登録・履歴件数のイベント)が使う。</li>
+<li><strong>エラーは必ず終端フレームで返す</strong>: ストリーム開始前の失敗(認証など)も、Connect/gRPC-webはHTTP 200+終端フレームの<code>error</code>。途中の失敗(<code>Err</code>)も同じ形で閉じる。</li>
+<li><strong>上限</strong>(<code>StreamLimits</code>、<code>handle_with</code>で変更、<code>handle</code>は既定値): 1本あたり最大100万件(超過=<code>RESOURCE_EXHAUSTED</code>)・最長1時間(超過=<code>DEADLINE_EXCEEDED</code>)。超過しても終端フレームで閉じる。
+同時ストリーム数はHTTP/2の1接続あたり128(hyperの設定)。接続数の制限は前面側の責務。</li>
+<li><strong>切断</strong>: クライアントが切ると応答ボディが捨てられ、元のストリームとその資源も解放される(試験済み)。</li>
+<li><strong>使い分け</strong>: 一回で済む操作=単項。サーバーから<strong>変化を押し出したい</strong>(イベント通知・長い処理の進捗・トークン逐次生成)ときだけストリーム。ポーリング・SSE・WebSocketの置き換え先。</li>
+<li>試験: <code>open-runo-connect-server</code>(途中エラー3方式・上限2種・切断解放)、<code>open-runo-router</code>の<code>connect_json_watch_events_over_real_http</code>(実TCP、認証なし=終端エラー、鍵あり=イベント受信、切断後も健全)と<code>real_http2_server_streaming_delivers_events</code>(実HTTP/2)。</li>
+<li><code>curl</code>の例: <code>curl -N -X POST $URL/open_runo.admin.v1.Admin/WatchEvents -H 'content-type: application/connect+json' -H &quot;x-api-key: $KEY&quot; --data-binary $'\x00\x00\x00\x00\x02{}'</code>(先頭5バイトがエンベロープ)。</li>
+</ul>
+</main></body></html>
