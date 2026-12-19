@@ -1,0 +1,31 @@
+<!doctype html><html lang="hybrid-network"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RPoem · docs/i18n/hybrid-network/README.Spain.md</title><style>
+:root{color-scheme:light dark;--ink:#172d43;--muted:#4b6176;--bg:#f6f9fc;--paper:#fff;--line:#d5e1eb;--link:#095ba7}
+@media(prefers-color-scheme:dark){:root{--ink:#eef5fc;--muted:#b4c7d8;--bg:#101822;--paper:#182535;--line:#344a61;--link:#8acaff}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:900px;padding:24px 16px 64px;color:var(--ink);background:var(--bg);font:17px/1.75 system-ui,sans-serif;overflow-wrap:anywhere}
+header,nav,.langs,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+a{color:var(--link);text-underline-offset:3px}
+summary{cursor:pointer;color:var(--link);font-weight:600}
+details{padding:10px 0}
+nav a,.langs a{padding:6px 12px;border:1px solid var(--line);border-radius:7px;background:var(--paper);text-decoration:none}
+nav a:hover,.langs a:hover{border-color:var(--link)}
+a[aria-current]{background:#125ca3;color:white}
+h1{font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.35;margin:24px 0}
+section{margin-top:2rem;border-top:2px solid var(--link);padding-top:1rem}h2{font-size:1.4rem;margin:0 0 12px}article h3{margin:0}
+article{scroll-margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:18px 0;padding:clamp(14px,3vw,28px)}
+article:target{border-color:var(--link)}
+pre{direction:ltr;overflow:auto;padding:16px;border-radius:8px;background:#102339;color:#e6f4ff;font:14px/1.6 monospace;text-align:left}
+footer,.label{font-size:.9rem;color:var(--muted)}
+table{display:block;overflow:auto}td,th{padding:.4rem;border:1px solid var(--line)}body{overflow-wrap:anywhere}</style><body><nav><a href="RPoem-catalog.html#usage">操作説明書 / User guide</a><a href="https://github.com/aon-co-jp/RPoem/blob/main/docs/i18n/hybrid-network/README.Spain.md">GitHub</a></nav><main dir="auto"><h1>Arquitectura de Red Híbrida (Resumen)</h1>
+<p><strong>Misión (fusionada en v0.2):</strong> Entrega garantizada y lectura/escritura garantizadas para datos que nunca deben perderse — objetos de pago en juegos 3D online, finanzas online, valores/corretaje online. La velocidad y la pila de transporte de 4 capas existen para servir esta misión, no para competir con ella.</p>
+<p><strong>Objetivo:</strong> Combinar una pila de transporte de 4 capas (UDP crudo → QUIC/HTTP3 → repliegue TCP → multiplexación de federación GraphQL) con las garantías ACID de <code>aruaru-db</code> y la integridad estilo ZFS de <code>open-raid-z</code>, en <code>open-runo</code>, <code>poem-cosmo-tauri</code>, <code>open-web-server</code>, <code>aruaru-db</code> y <code>open-raid-z</code>.</p>
+<p><strong>Estado actual:</strong> La integración Poem de <code>aruaru-db</code> está verificada como rápida; la compatibilidad SQL UPSERT con <code>open-runo</code> sigue pendiente. <code>open-raid-z</code> tiene E/S no alineada y herramientas de migración funcionales, pero los tipos nativos de Windows no están disponibles en CI de Linux. <code>open-web-server</code> aún no ha sido auditado.</p>
+<p><strong>Próximos pasos:</strong> (1) corregir el parser de UPSERT, (2) auditar <code>open-web-server</code>, (3) definir un contrato compartido de negociación de transporte, (4) conectar sumas de verificación estilo ZFS a la ruta de escritura de la base de datos, (5) construir la ruta rápida QUIC/UDP al final.</p>
+<p>Reglas completas en <code>docs/HYBRID_NETWORK_ARCHITECTURE.md</code>. Nota: redactado sin búsqueda web en vivo; las afirmaciones de &quot;vanguardia&quot; deben tratarse como no verificadas hasta el benchmark.</p>
+<p><strong>Regla de investigación:</strong> El desarrollo y mantenimiento deben buscar activamente en la web (p. ej. Google) y en GitHub según sea necesario — y las búsquedas deben realizarse <strong>tanto en japonés como en inglés</strong>, ya que la información relevante (publicaciones de blog, avisos, issues) suele aparecer en un solo idioma.</p>
+<p><strong>Actualización (v0.6):</strong> en esta sesión, poem-cosmo-tauri cerró varias brechas previamente pospuestas (streaming/reflection de gRPC, carga no-Multipart, EDFS vía Redis, un campo Cosmo Connect de alcance limitado) y corrigió dos errores de documentación obsoletos. Ver §0.6 en el documento completo para el registro y lo que sigue realmente bloqueado por el entorno.</p>
+<p><strong>Actualización (v0.7):</strong> aruaru-db ahora tiene una capa de checksum compatible con ZFS (algoritmo SHA-256 idéntico byte a byte al de open-raid-z), hibridada con sus transacciones ACID existentes -- cada escritura recibe un checksum, cada lectura se verifica, y un método equivalente a zpool scrub encuentra todas las filas corruptas. Ver §0.7 para más detalles.</p>
+<p><strong>Directiva para la próxima sesión (v0.8):</strong> continuar fusionando el híbrido ZFS+ACID entre repositorios, e investigar (mediante búsquedas en Google/GitHub en japonés E inglés, no solo de memoria) para luego implementar la pila de transporte de 4 capas/4 redundancias (TCP-IP/UDP-IP/QUIC-MPQUIC/MPTCP-SCTP) -- como UN único pipeline fusionado de pérdida cero para datos de juegos/finanzas/valores/tarjetas de crédito, no funciones separadas. Ver §0.8.</p>
+<p><strong>Actualización (v0.9):</strong> la misión de reproducción de Poem/Tauri ahora se declara explícitamente: ambos se desarrollan desde cero y se reproducen con compatibilidad total, incluyendo la ejecución en el navegador. También se corrigieron las menciones obsoletas de dirección única líder/espejo y se alinearon a la izquierda las listas de enlaces de documentación en los README de open-runo/poem-cosmo-tauri. Nota: en esta sesión no había ninguna herramienta de búsqueda web en vivo disponible para la directiva de investigación del §0.8.</p>
+</main></body></html>

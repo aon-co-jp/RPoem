@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RPoem · SECURITY.md</title><style>
+:root{color-scheme:light dark;--ink:#172d43;--muted:#4b6176;--bg:#f6f9fc;--paper:#fff;--line:#d5e1eb;--link:#095ba7}
+@media(prefers-color-scheme:dark){:root{--ink:#eef5fc;--muted:#b4c7d8;--bg:#101822;--paper:#182535;--line:#344a61;--link:#8acaff}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:900px;padding:24px 16px 64px;color:var(--ink);background:var(--bg);font:17px/1.75 system-ui,sans-serif;overflow-wrap:anywhere}
+header,nav,.langs,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+a{color:var(--link);text-underline-offset:3px}
+summary{cursor:pointer;color:var(--link);font-weight:600}
+details{padding:10px 0}
+nav a,.langs a{padding:6px 12px;border:1px solid var(--line);border-radius:7px;background:var(--paper);text-decoration:none}
+nav a:hover,.langs a:hover{border-color:var(--link)}
+a[aria-current]{background:#125ca3;color:white}
+h1{font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.35;margin:24px 0}
+section{margin-top:2rem;border-top:2px solid var(--link);padding-top:1rem}h2{font-size:1.4rem;margin:0 0 12px}article h3{margin:0}
+article{scroll-margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:18px 0;padding:clamp(14px,3vw,28px)}
+article:target{border-color:var(--link)}
+pre{direction:ltr;overflow:auto;padding:16px;border-radius:8px;background:#102339;color:#e6f4ff;font:14px/1.6 monospace;text-align:left}
+footer,.label{font-size:.9rem;color:var(--muted)}
+table{display:block;overflow:auto}td,th{padding:.4rem;border:1px solid var(--line)}body{overflow-wrap:anywhere}</style><body><nav><a href="RPoem-catalog.html#security">セキュリティ / Security</a><a href="https://github.com/aon-co-jp/RPoem/blob/main/SECURITY.md">GitHub</a></nav><main dir="auto"><h1>Security Policy</h1>
+<h2>Supported Versions</h2>
+<p>open-runo is currently in pre-<code>0.1.0</code> / Phase 1 development (see the
+Development Roadmap in <code>README-English.md</code> / <code>README-Japan.md</code>). There is no
+long-term-supported release line yet; security fixes land on <code>main</code> and are
+included in the next tagged release.</p>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Supported</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>main</code></td>
+<td>:white_check_mark:</td>
+</tr>
+<tr>
+<td>&lt; 0.1.0 tags</td>
+<td>:x: (pre-release, best effort only)</td>
+</tr>
+</tbody>
+</table>
+<h2>Reporting a Vulnerability</h2>
+<p>Please do <strong>not</strong> open a public GitHub issue for security vulnerabilities.</p>
+<p>Instead:</p>
+<ol>
+<li>Open a private <a href="https://github.com/aon-co-jp/open-runo/security/advisories/new">GitHub Security Advisory</a>
+for this repository, or</li>
+<li>If that is not available, contact a maintainer directly with a
+description of the issue, affected crate(s)/version(s), and, if
+possible, a minimal reproduction.</li>
+</ol>
+<p>We aim to acknowledge reports within 5 business days. Once a fix is ready,
+we will coordinate a disclosure timeline with the reporter before making
+details public.</p>
+<h2>Scope</h2>
+<p>Given open-runo's architecture (see <code>docs/architecture.md</code>), security-relevant
+reports are especially welcome for:</p>
+<ul>
+<li><code>open-runo-security</code> (authentication, API keys, rate limiting)</li>
+<li><code>open-runo-router</code> (the public HTTP entrypoint)</li>
+<li><code>open-runo-db</code> (data access, especially the <code>postgres</code> feature)</li>
+<li>Supply-chain issues surfaced by <code>cargo audit</code> / <code>cargo deny</code> (see
+<code>docs/quality-gates.md</code>) that aren't yet caught by CI</li>
+</ul>
+<h2>Our Commitments</h2>
+<ul>
+<li>We will not take legal action against good-faith security research
+conducted under this policy.</li>
+<li>We will credit reporters in the fix's changelog entry (<code>CHANGELOG.md</code>)
+unless anonymity is requested.</li>
+</ul>
+</main></body></html>

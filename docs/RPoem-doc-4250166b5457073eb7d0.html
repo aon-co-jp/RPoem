@@ -1,0 +1,118 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RPoem · README-Korea.md</title><style>
+:root{color-scheme:light dark;--ink:#172d43;--muted:#4b6176;--bg:#f6f9fc;--paper:#fff;--line:#d5e1eb;--link:#095ba7}
+@media(prefers-color-scheme:dark){:root{--ink:#eef5fc;--muted:#b4c7d8;--bg:#101822;--paper:#182535;--line:#344a61;--link:#8acaff}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:900px;padding:24px 16px 64px;color:var(--ink);background:var(--bg);font:17px/1.75 system-ui,sans-serif;overflow-wrap:anywhere}
+header,nav,.langs,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+a{color:var(--link);text-underline-offset:3px}
+summary{cursor:pointer;color:var(--link);font-weight:600}
+details{padding:10px 0}
+nav a,.langs a{padding:6px 12px;border:1px solid var(--line);border-radius:7px;background:var(--paper);text-decoration:none}
+nav a:hover,.langs a:hover{border-color:var(--link)}
+a[aria-current]{background:#125ca3;color:white}
+h1{font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.35;margin:24px 0}
+section{margin-top:2rem;border-top:2px solid var(--link);padding-top:1rem}h2{font-size:1.4rem;margin:0 0 12px}article h3{margin:0}
+article{scroll-margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:18px 0;padding:clamp(14px,3vw,28px)}
+article:target{border-color:var(--link)}
+pre{direction:ltr;overflow:auto;padding:16px;border-radius:8px;background:#102339;color:#e6f4ff;font:14px/1.6 monospace;text-align:left}
+footer,.label{font-size:.9rem;color:var(--muted)}
+table{display:block;overflow:auto}td,th{padding:.4rem;border:1px solid var(--line)}body{overflow-wrap:anywhere}</style><body><nav><a href="RPoem-catalog.html#usage">操作説明書 / User guide</a><a href="https://github.com/aon-co-jp/RPoem/blob/main/README-Korea.md">GitHub</a></nav><main dir="auto"><h1>open-runo</h1>
+<p><strong>Rust + Poem 기반 GraphQL Federation 플랫폼 / 웹 프레임워크</strong>
+— WunderGraph Cosmo 유료 플랜 기능을 OSS로 제공. 자체 학습 AI 내장(외부 LLM 계약 불필요).</p>
+<p>📖 다른 언어: <a href="RPoem-doc-90d8080a4b068a615dc7.html">日本語</a> / <a href="RPoem-doc-8b01c2e624059119278a.html">English</a> ·
+다른 프로젝트 연동은 <strong><a href="RPoem-doc-29ee6724c19056a786a7.html">PORTING.md</a></strong> 참고.</p>
+<h2>open-runo란?</h2>
+<p>마이크로서비스가 늘어나면서 REST API가 난립(BFF 지옥, <code>/v1 /v2</code> 버전 폭발,
+엔드포인트 관리 붕괴)합니다. open-runo는 <strong>GraphQL Federation + VersionlessAPI</strong>로
+이 문제를 근본적으로 해결합니다. Go로 만들어진 WunderGraph Cosmo가 유료 플랜
+(Launch/Scale/Enterprise)에서만 제공하는 기능을 Pure Rust로 <strong>전부 무료 OSS</strong>로 구현했습니다.</p>
+<h2>기능 비교</h2>
+<table>
+<thead>
+<tr>
+<th>기능</th>
+<th style="text-align:center">Cosmo 무료</th>
+<th style="text-align:center">Cosmo 유료</th>
+<th style="text-align:center"><strong>open-runo</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GraphQL Federation / Schema Registry</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+</tr>
+<tr>
+<td>Persisted Queries</td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅ <strong>무료</strong></td>
+</tr>
+<tr>
+<td>세밀한 RBAC</td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅ <strong>무료</strong></td>
+</tr>
+<tr>
+<td>SSO(OIDC/JWKS RS256)</td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅ <strong>무료</strong></td>
+</tr>
+<tr>
+<td>SCIM 2.0 프로비저닝</td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅ <strong>무료</strong></td>
+</tr>
+<tr>
+<td>감사 로그</td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅ <strong>무료</strong></td>
+</tr>
+<tr>
+<td>요청 수/팀 인원/보존 기간 제한</td>
+<td style="text-align:center">있음</td>
+<td style="text-align:center">완화</td>
+<td style="text-align:center"><strong>전혀 없음</strong></td>
+</tr>
+</tbody>
+</table>
+<h3>open-runo만의 기능</h3>
+<ul>
+<li>🧠 자체 학습 AI(외부 LLM 비용 없음) — HTML 캐시 자동 판정, 렌더링 비용 학습, 적응형 TTL</li>
+<li>🔑 KeyGuardian — API 키 완전 자동 운영(SCIM 연동 자동 발급/해지, 이상 사용 자동 격리)</li>
+<li>🗄️ DUAL DATABASE — MongoDB + aruaru-db 이중화, 정합성 자동 검증/복구</li>
+<li>📦 간편 이전/복구 — 전체 데이터 + AI 학습 상태를 단일 이식 가능 JSON으로</li>
+<li>🔀 엔진 변환·분산 통합 — MySQL→PostgreSQL→CockroachDB 원클릭 변환</li>
+<li>⚡ VersionlessAPI — <code>/v1 /v2</code> 없이 호환성 규칙 엔진으로 대응</li>
+<li>🖥️ Tauri 2 데스크톱 관리 앱(TypeScript + Bootstrap 5)</li>
+</ul>
+<h2>빠른 시작</h2>
+<pre><code class="language-bash">git clone https://github.com/aon-co-jp/open-runo
+cd open-runo
+cargo test --workspace          # 테스트 342개(--all-features 시 361개)
+cargo run -p open-runo-gateway  # GraphQL 서버 실행 (REST API 불필요)
+</code></pre>
+<h2>워크스페이스 구성(15개 crate)</h2>
+<p><code>open-runo-router</code>(REST 게이트웨이/인증/감사), <code>open-runo-gateway</code>(GraphQL 엔드포인트),
+<code>open-runo-federation</code>(스키마 합성), <code>open-runo-db</code>(멀티 엔진 DB 추상화) 등으로 구성됩니다.
+자세한 내용은 <a href="RPoem-doc-140eef3ba41bdcf401d5.html">docs/architecture.md</a> 참고.</p>
+<h2>관련 프로젝트</h2>
+<p><code>open-web-server</code>를 중심으로 이 저장소·<code>open-runo</code>·PostgreSQL·
+<code>aruaru-db</code>·<code>open-raid-z</code>를 결합하여, 3D 온라인 게임의 유료 아이템 및
+금융/증권 데이터가 네트워크상에서 손실되지 않도록 하는 목표 아키텍처가
+있습니다(통신 계층 4중화 및 DB 쓰기 4중화, 2026-07-11 개정). poem-cosmo-tauri는
+해당 아키텍처에서 Federation Gateway/백엔드로 참여할 수 있습니다(전체
+내용은 <a href="https://github.com/aon-co-jp/open-web-server">open-web-server</a>의
+<code>README.md</code>/<code>CLAUDE.md</code> 참고).</p>
+<h2>License</h2>
+<p>Apache-2.0 OR MIT(원하는 쪽 선택). 기여는 <a href="RPoem-doc-eca12c0a30e25b4b4652.html">CONTRIBUTING.md</a> 참고.</p>
+<h2>DUAL DB · aruaru-db + MongoDB</h2>
+<p>전환 전에 기존 데이터를 백업하고 검증하세요.</p>
+<p><code>--features dual · DUAL_ARUARU_URL · DUAL_MONGODB_URI · DUAL_MONGODB_DATABASE</code></p>
+</main></body></html>

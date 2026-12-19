@@ -1,0 +1,121 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RPoem · README-Arabic.md</title><style>
+:root{color-scheme:light dark;--ink:#172d43;--muted:#4b6176;--bg:#f6f9fc;--paper:#fff;--line:#d5e1eb;--link:#095ba7}
+@media(prefers-color-scheme:dark){:root{--ink:#eef5fc;--muted:#b4c7d8;--bg:#101822;--paper:#182535;--line:#344a61;--link:#8acaff}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:900px;padding:24px 16px 64px;color:var(--ink);background:var(--bg);font:17px/1.75 system-ui,sans-serif;overflow-wrap:anywhere}
+header,nav,.langs,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+a{color:var(--link);text-underline-offset:3px}
+summary{cursor:pointer;color:var(--link);font-weight:600}
+details{padding:10px 0}
+nav a,.langs a{padding:6px 12px;border:1px solid var(--line);border-radius:7px;background:var(--paper);text-decoration:none}
+nav a:hover,.langs a:hover{border-color:var(--link)}
+a[aria-current]{background:#125ca3;color:white}
+h1{font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.35;margin:24px 0}
+section{margin-top:2rem;border-top:2px solid var(--link);padding-top:1rem}h2{font-size:1.4rem;margin:0 0 12px}article h3{margin:0}
+article{scroll-margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:18px 0;padding:clamp(14px,3vw,28px)}
+article:target{border-color:var(--link)}
+pre{direction:ltr;overflow:auto;padding:16px;border-radius:8px;background:#102339;color:#e6f4ff;font:14px/1.6 monospace;text-align:left}
+footer,.label{font-size:.9rem;color:var(--muted)}
+table{display:block;overflow:auto}td,th{padding:.4rem;border:1px solid var(--line)}body{overflow-wrap:anywhere}</style><body><nav><a href="RPoem-catalog.html#usage">操作説明書 / User guide</a><a href="https://github.com/aon-co-jp/RPoem/blob/main/README-Arabic.md">GitHub</a></nav><main dir="auto"><h1>open-runo</h1>
+<p><strong>منصة GraphQL Federation / إطار عمل ويب مبني بلغة Rust وإطار Poem</strong>
+— ميزات الخطة المدفوعة من WunderGraph Cosmo، متاحة الآن كمصدر مفتوح.
+مزوّدة بذكاء اصطناعي ذاتي التعلّم (بدون الحاجة لعقود مع نماذج لغوية خارجية).</p>
+<p>📖 لغات أخرى: <a href="RPoem-doc-90d8080a4b068a615dc7.html">日本語</a> / <a href="RPoem-doc-8b01c2e624059119278a.html">English</a> ·
+لدمج المشروع في مشاريع أخرى راجع <strong><a href="RPoem-doc-29ee6724c19056a786a7.html">PORTING.md</a></strong>.</p>
+<h2>ما هو open-runo؟</h2>
+<p>مع تزايد الخدمات المصغرة تتكاثر واجهات REST API (جحيم BFF، انفجار الإصدارات
+<code>/v1 /v2</code>، إدارة نقاط نهاية خارجة عن السيطرة). يحل open-runo هذه المشكلة من
+جذورها باستخدام <strong>GraphQL Federation + VersionlessAPI</strong>. الميزات التي يوفرها
+WunderGraph Cosmo (المكتوب بلغة Go) فقط في خططه المدفوعة (Launch/Scale/Enterprise)
+تم تنفيذها هنا <strong>بالكامل بلغة Rust خالصة، مجانًا، كمصدر مفتوح</strong>.</p>
+<h2>مقارنة الميزات</h2>
+<table>
+<thead>
+<tr>
+<th>الميزة</th>
+<th style="text-align:center">Cosmo المجاني</th>
+<th style="text-align:center">Cosmo المدفوع</th>
+<th style="text-align:center"><strong>open-runo</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GraphQL Federation / Schema Registry</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅</td>
+</tr>
+<tr>
+<td>Persisted Queries</td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅ <strong>مجانًا</strong></td>
+</tr>
+<tr>
+<td>RBAC دقيق التحكم</td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅ <strong>مجانًا</strong></td>
+</tr>
+<tr>
+<td>SSO (OIDC / JWKS RS256)</td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅ <strong>مجانًا</strong></td>
+</tr>
+<tr>
+<td>توفير SCIM 2.0</td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅ <strong>مجانًا</strong></td>
+</tr>
+<tr>
+<td>سجل تدقيق</td>
+<td style="text-align:center">—</td>
+<td style="text-align:center">✅</td>
+<td style="text-align:center">✅ <strong>مجانًا</strong></td>
+</tr>
+<tr>
+<td>حدود الطلبات/الفريق/مدة الاحتفاظ</td>
+<td style="text-align:center">نعم</td>
+<td style="text-align:center">مخفّفة</td>
+<td style="text-align:center"><strong>لا توجد</strong></td>
+</tr>
+</tbody>
+</table>
+<h3>ميزات حصرية في open-runo</h3>
+<ul>
+<li>🧠 ذكاء اصطناعي ذاتي التعلّم (بدون تكاليف نماذج لغوية خارجية) — تخزين مؤقت تكيّفي لصفحات HTML</li>
+<li>🔑 KeyGuardian — إدارة كاملة وآلية لمفاتيح API (إصدار/إلغاء عبر SCIM)</li>
+<li>🗄️ DUAL DATABASE — مزامنة MongoDB مع aruaru-db، تحقق وإصلاح تلقائيان</li>
+<li>📦 نقل واستعادة سهلان — كل البيانات وحالة الذكاء الاصطناعي في ملف JSON واحد قابل للنقل</li>
+<li>🔀 تحويل المحركات والتكامل الموزّع — تحويل MySQL→PostgreSQL→CockroachDB بأمر واحد</li>
+<li>⚡ VersionlessAPI — تجنب إنشاء <code>/v1 /v2</code> عبر محرك قواعد توافق</li>
+<li>🖥️ تطبيق سطح مكتب Tauri 2 (TypeScript + Bootstrap 5)</li>
+</ul>
+<h2>البدء السريع</h2>
+<pre><code class="language-bash">git clone https://github.com/aon-co-jp/open-runo
+cd open-runo
+cargo test --workspace          # 342 اختبارًا (361 مع --all-features)
+cargo run -p open-runo-gateway  # تشغيل خادم GraphQL (دون الحاجة إلى REST API)
+</code></pre>
+<h2>بنية Workspace (15 حزمة)</h2>
+<p>يتكون من <code>open-runo-router</code> (بوابة REST/مصادقة/تدقيق)،
+<code>open-runo-gateway</code> (نقطة نهاية GraphQL)، <code>open-runo-federation</code> (تركيب المخططات)،
+<code>open-runo-db</code> (تجريد متعدد المحركات)، وغيرها. التفاصيل: <a href="RPoem-doc-140eef3ba41bdcf401d5.html">docs/architecture.md</a>.</p>
+<h2>مشاريع ذات صلة</h2>
+<p>توجد بنية مستهدفة تجمع بين <code>open-web-server</code> وهذا المستودع و<code>open-runo</code>
+وPostgreSQL و<code>aruaru-db</code> و<code>open-raid-z</code>، مصممة لمنع فقدان عناصر الشراء
+والبيانات المالية/بيانات الأوراق المالية عبر الشبكة في ألعاب الإنترنت
+ثلاثية الأبعاد (نقل رباعي التكرار وكتابة قاعدة بيانات رباعية التكرار،
+مُنقّحة بتاريخ 2026-07-11). يمكن لـ poem-cosmo-tauri المشاركة كـ
+Federation Gateway/خلفية ضمن هذه البنية (للاطلاع على الصورة الكاملة راجع
+<code>README.md</code>/<code>CLAUDE.md</code> الخاصين بـ
+<a href="https://github.com/aon-co-jp/open-web-server">open-web-server</a>).</p>
+<h2>الترخيص</h2>
+<p>Apache-2.0 OR MIT (اختر ما يناسبك). للمساهمة راجع <a href="RPoem-doc-eca12c0a30e25b4b4652.html">CONTRIBUTING.md</a>.</p>
+<h2>DUAL DB · aruaru-db + MongoDB</h2>
+<p>انسخ البيانات احتياطيًا وتحقق منها قبل التبديل.</p>
+<p><code>--features dual · DUAL_ARUARU_URL · DUAL_MONGODB_URI · DUAL_MONGODB_DATABASE</code></p>
+</main></body></html>

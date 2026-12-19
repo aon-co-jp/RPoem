@@ -1,0 +1,119 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RPoem · docs/rustjson.md</title><style>
+:root{color-scheme:light dark;--ink:#172d43;--muted:#4b6176;--bg:#f6f9fc;--paper:#fff;--line:#d5e1eb;--link:#095ba7}
+@media(prefers-color-scheme:dark){:root{--ink:#eef5fc;--muted:#b4c7d8;--bg:#101822;--paper:#182535;--line:#344a61;--link:#8acaff}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:900px;padding:24px 16px 64px;color:var(--ink);background:var(--bg);font:17px/1.75 system-ui,sans-serif;overflow-wrap:anywhere}
+header,nav,.langs,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+a{color:var(--link);text-underline-offset:3px}
+summary{cursor:pointer;color:var(--link);font-weight:600}
+details{padding:10px 0}
+nav a,.langs a{padding:6px 12px;border:1px solid var(--line);border-radius:7px;background:var(--paper);text-decoration:none}
+nav a:hover,.langs a:hover{border-color:var(--link)}
+a[aria-current]{background:#125ca3;color:white}
+h1{font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.35;margin:24px 0}
+section{margin-top:2rem;border-top:2px solid var(--link);padding-top:1rem}h2{font-size:1.4rem;margin:0 0 12px}article h3{margin:0}
+article{scroll-margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:18px 0;padding:clamp(14px,3vw,28px)}
+article:target{border-color:var(--link)}
+pre{direction:ltr;overflow:auto;padding:16px;border-radius:8px;background:#102339;color:#e6f4ff;font:14px/1.6 monospace;text-align:left}
+footer,.label{font-size:.9rem;color:var(--muted)}
+table{display:block;overflow:auto}td,th{padding:.4rem;border:1px solid var(--line)}body{overflow-wrap:anywhere}</style><body><nav><a href="RPoem-catalog.html#other">その他 / Other</a><a href="https://github.com/aon-co-jp/RPoem/blob/main/docs/rustjson.md">GitHub</a></nav><main dir="auto"><h1>RustJSON</h1>
+<p><strong>Concept</strong>: user/aon。<strong>文法設計・実装</strong>: Claude(2026-07-14)。</p>
+<h2>これは何か</h2>
+<p>RustJSON は、このエコシステム向けに設計した、人間が書きやすい JSON の
+上位互換フォーマットです。<strong>新しいデータモデルは導入しません</strong>——
+パース結果は標準の <code>serde_json::Value</code> そのものであり、このワーク
+スペースの他のあらゆる JSON 消費コードがそのまま扱えます。RustJSON が
+提供するのは「厳密な JSON(RFC 8259)が拒否する、書きやすさのための
+緩和」だけです。</p>
+<h2>文法拡張(strict JSON からの差分)</h2>
+<ol>
+<li><strong>トレイリングコンマ</strong>: <code>[1, 2, 3,]</code>、<code>{&quot;a&quot;: 1,}</code></li>
+<li><strong>コメント</strong>: <code>// 行コメント</code>、<code>/* ブロックコメント */</code></li>
+<li><strong>クォート無しキー</strong>: <code>{name: &quot;sword&quot;}</code>(識別子形状のキーのみ、
+<code>[A-Za-z_][A-Za-z0-9_]*</code>)</li>
+<li><strong>シングルクォート文字列</strong>: <code>'hello'</code></li>
+</ol>
+<p>意図的に<strong>含めない</strong>もの(将来検討、今回は文法をシンプルに保つ判断):
+16進/8進数値リテラル、複数行文字列、<code>NaN</code>/<code>Infinity</code>数値リテラル、
+YAMLのようなアンカー/参照。</p>
+<p>4つの拡張はいずれも「strict JSON が表現できる値と全く同じ値」に
+正規化されます——RustJSON が JSON にできない新しい意味表現を持つことは
+ありません。変わるのは<strong>入力テキストへの寛容さ</strong>だけです。</p>
+<h2>設計の系譜</h2>
+<p>拡張セット自体(トレイリングコンマ・コメント・クォート無しキー)は、
+<a href="https://json5.org/">JSON5</a>・
+<a href="https://code.visualstudio.com/docs/languages/json#_json-with-comments">JSONC</a>
+という確立された慣習の、最小限の組み合わせです。新しい種類の緩和を
+発明したわけではありません。実装は外部パースクレートに依存しない
+完全な自前実装(<code>crates/open-runo-rustjson</code>)——このワークスペースが
+WebSocketフレーミング・multipartパース・gRPCのProtocol Buffers
+コーデックで既に確立している「プロトコル/データ形状の層は手書き」
+という方針をそのまま踏襲しています。</p>
+<h2>実装(Phase 1、2026-07-14)</h2>
+<ul>
+<li><code>crates/open-runo-rustjson</code>: パーサー+シリアライザ本体。
+<code>parse(&amp;str) -&gt; Result&lt;serde_json::Value, RJsonError&gt;</code>・
+<code>to_string(&amp;Value) -&gt; String</code>(常に厳密な JSON を出力——RustJSON の
+緩さは入力側のみの利便性で、保存・送信される正規形は常に曖昧さの
+無い標準 JSON)。17件のユニットテストで4拡張すべて+エラーケース
+(未終端文字列・未終端コメント・不正キー等)を検証済み。</li>
+<li><code>crates/open-runo-db</code>(<code>rustjson</code> feature): <code>RJsonBackend</code>——
+<code>DbBackend</code> trait実装。<code>put</code>時に<code>open_runo_rustjson::parse</code>で検証し、
+失敗した値は書き込み拒否(<strong>DB層での自動バリデーション</strong>という
+ご提案の1つ目のメリットを実証)。保存されるのは常に正規化済みの
+strict JSON(コメント等は書き込み時に失われる——これは意図的な
+設計で、読み出し側は常に曖昧さの無い標準形を受け取る)。</li>
+</ul>
+<h2>実装(Phase 2、着手済み・2026-07-14)</h2>
+<p><strong>②ネットワーク帯域の節約(サーバー側での部分抽出)に着手</strong>:</p>
+<ul>
+<li><code>open_runo_rustjson::extract_path(&amp;Value, path: &amp;str) -&gt; Option&lt;&amp;Value&gt;</code>
+— ドット/ブラケット記法のパス言語(<code>stats.damage</code>・<code>bonuses[1]</code>・
+<code>items[2].name</code>)でサーバー側の値から部分抽出する。外部パースクレート
+非依存の自前実装。8件のユニットテスト(単一キー・ネストキー・配列
+インデックス・複合パス・存在しないキー/添字・非配列への添字アクセス
+等)ですべて検証済み(<code>open-runo-rustjson</code>は17→25テストに)。</li>
+<li><code>DbBackend</code> traitに<code>get_field(table, key, path) -&gt; Result&lt;Option&lt;String&gt;&gt;</code>
+のデフォルト実装(未対応→<code>AppError::Validation</code>)を追加。</li>
+<li><strong>未完了(次回セッションの最初のタスク)</strong>: <code>RJsonBackend</code>側での
+<code>get_field</code>の実装(保存済みJSONを<code>extract_path</code>で部分抽出して返す)、
+および<code>open-runo-router</code>側の対応するREST エンドポイント
+(例: <code>GET /api/db/:table/:key/field?path=stats.damage</code>)の配線。
+<code>open-runo-rustjson</code>クレート自体の<code>extract_path</code>は完成・テスト済みで
+すぐ使える状態——残るのは配線のみ。</li>
+</ul>
+<h2>今回のスコープ外(Phase 3以降、明示的な次回タスク)</h2>
+<p>ご提案いただいた3つのメリットのうち、①DB層での自動バリデーションは
+完了、②サーバー側部分抽出は上記の通りコア実装は完了・DB/REST配線が
+残っている状態です。以下は依然としてスコープ外として明記します:</p>
+<ul>
+<li><strong>③超高速な検索とインデックス化</strong>: 現状はインメモリ<code>HashMap</code>
+(<code>InMemoryBackend</code>と構造的に同一)であり、永続化・レプリケーション・
+Git-on-SQL的なバージョン管理・インデックスは一切ありません。
+これらは<code>aruaru-db</code>(複数クレート・複数開発パスにわたって構築)に
+匹敵する規模の開発が必要であり、1パスでは実装していません。</li>
+</ul>
+<p><code>RJsonBackend</code>は<code>DbBackend</code> traitを実装しているため、将来的に
+永続化・分散化されたRustJSON専用エンジンに差し替える際も、呼び出し側
+(ハンドラ等)のコード変更は不要な設計になっています。</p>
+<h2>デメリットへの対応方針(ご指摘の4点)</h2>
+<ol>
+<li><strong>独自パース処理の限界(RDBへの正規化の難しさ)</strong>: <code>RJsonBackend</code>は
+RDBではなくKVストア形状(<code>(table,key)→value</code>)のため、正規化の
+問題自体が今のところ発生しません。将来的なテーブル横断クエリ・
+結合が必要になった時点で再検討。</li>
+<li><strong>ロックイン(特定DBへの依存)</strong>: RustJSON自体は<code>serde_json::Value</code>を
+値モデルとするため、PostgreSQLのJSONB型固有の機能には一切依存
+していません(<code>open-runo-rustjson</code>クレートはDB非依存の純粋なパーサー
+/シリアライザ)。</li>
+<li><strong>シリアライズのオーバーヘッド</strong>: <code>to_string</code>は<code>serde_json</code>の
+コンパクトシリアライザをそのまま利用しており、RustJSON独自のシリア
+ライズコストはほぼゼロ(パース時の追加コストのみ)。</li>
+<li><strong>ORMエコシステムとの乖離</strong>: このワークスペースは元々Diesel/SeaORM
+等の外部ORMに依存しない方針(<code>DbBackend</code> traitによる自前抽象化)
+のため、この問題は構造的に発生しません——他言語/フレームワークから
+はREST API経由でアクセスする設計であり、RustJSON独自型をORMのRust
+マクロに認識させる必要がありません。</li>
+</ol>
+</main></body></html>

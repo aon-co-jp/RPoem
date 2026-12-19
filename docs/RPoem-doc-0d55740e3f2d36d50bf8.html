@@ -1,0 +1,31 @@
+<!doctype html><html lang="hybrid-network"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RPoem · docs/i18n/hybrid-network/README.Arabic.md</title><style>
+:root{color-scheme:light dark;--ink:#172d43;--muted:#4b6176;--bg:#f6f9fc;--paper:#fff;--line:#d5e1eb;--link:#095ba7}
+@media(prefers-color-scheme:dark){:root{--ink:#eef5fc;--muted:#b4c7d8;--bg:#101822;--paper:#182535;--line:#344a61;--link:#8acaff}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:900px;padding:24px 16px 64px;color:var(--ink);background:var(--bg);font:17px/1.75 system-ui,sans-serif;overflow-wrap:anywhere}
+header,nav,.langs,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+a{color:var(--link);text-underline-offset:3px}
+summary{cursor:pointer;color:var(--link);font-weight:600}
+details{padding:10px 0}
+nav a,.langs a{padding:6px 12px;border:1px solid var(--line);border-radius:7px;background:var(--paper);text-decoration:none}
+nav a:hover,.langs a:hover{border-color:var(--link)}
+a[aria-current]{background:#125ca3;color:white}
+h1{font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.35;margin:24px 0}
+section{margin-top:2rem;border-top:2px solid var(--link);padding-top:1rem}h2{font-size:1.4rem;margin:0 0 12px}article h3{margin:0}
+article{scroll-margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:18px 0;padding:clamp(14px,3vw,28px)}
+article:target{border-color:var(--link)}
+pre{direction:ltr;overflow:auto;padding:16px;border-radius:8px;background:#102339;color:#e6f4ff;font:14px/1.6 monospace;text-align:left}
+footer,.label{font-size:.9rem;color:var(--muted)}
+table{display:block;overflow:auto}td,th{padding:.4rem;border:1px solid var(--line)}body{overflow-wrap:anywhere}</style><body><nav><a href="RPoem-catalog.html#usage">操作説明書 / User guide</a><a href="https://github.com/aon-co-jp/RPoem/blob/main/docs/i18n/hybrid-network/README.Arabic.md">GitHub</a></nav><main dir="auto"><h1>بنية الشبكة الهجينة (ملخص)</h1>
+<p><strong>المهمة (مدمجة في الإصدار v0.2):</strong> تسليم مضمون وقراءة/كتابة مضمونة للبيانات التي يجب ألا تُفقد أبدًا — عناصر مدفوعة في ألعاب ثلاثية الأبعاد عبر الإنترنت، والتمويل عبر الإنترنت، والأوراق المالية/الوساطة عبر الإنترنت. السرعة ومكدس النقل رباعي الطبقات موجودان لخدمة هذه المهمة، لا لمنافستها.</p>
+<p><strong>الهدف:</strong> الجمع بين مكدس نقل رباعي الطبقات (UDP خام ← QUIC/HTTP3 ← التراجع إلى TCP ← تعدد إرسال اتحاد GraphQL) مع ضمانات ACID الخاصة بـ <code>aruaru-db</code> وسلامة نمط ZFS الخاصة بـ <code>open-raid-z</code>، عبر <code>open-runo</code> و <code>poem-cosmo-tauri</code> و <code>open-web-server</code> و <code>aruaru-db</code> و <code>open-raid-z</code>.</p>
+<p><strong>الوضع الحالي:</strong> تم التحقق من أن تكامل Poem في <code>aruaru-db</code> سريع؛ لا تزال توافقية SQL UPSERT مع <code>open-runo</code> قضية مفتوحة. يحتوي <code>open-raid-z</code> على إدخال/إخراج غير محاذٍ وأداة ترحيل فعّالة، لكن أنواع Windows الأصلية غير متاحة على CI الخاص بلينكس. لم تتم مراجعة <code>open-web-server</code> بعد.</p>
+<p><strong>الخطوات التالية:</strong> (1) إصلاح محلل UPSERT، (2) مراجعة <code>open-web-server</code>، (3) تحديد عقد تفاوض نقل مشترك، (4) ربط المجاميع الاختبارية بنمط ZFS بمسار كتابة قاعدة البيانات، (5) بناء المسار السريع QUIC/UDP في النهاية.</p>
+<p>راجع <code>docs/HYBRID_NETWORK_ARCHITECTURE.md</code> للقواعد الكاملة. ملاحظة: تم إعداد هذا المستند دون بحث ويب مباشر؛ يجب اعتبار ادعاءات &quot;أحدث التقنيات&quot; غير مؤكدة حتى إجراء القياس.</p>
+<p><strong>قاعدة البحث:</strong> يجب أن يقوم التطوير والصيانة بالبحث بنشاط على الويب (مثل Google) وعلى GitHub عند الحاجة — ويجب إجراء عمليات البحث <strong>باللغتين اليابانية والإنجليزية معًا</strong>، لأن المعلومات ذات الصلة (منشورات المدونات، التنبيهات، المشكلات) غالبًا ما تظهر بلغة واحدة فقط.</p>
+<p><strong>تحديث (v0.6):</strong> في هذه الجلسة، أغلق poem-cosmo-tauri عدة ثغرات كانت مؤجلة سابقًا (البث/الانعكاس عبر gRPC، الرفع بدون Multipart، EDFS عبر Redis، حقل Cosmo Connect محدود النطاق) وصحّح خطأين قديمين في التوثيق. راجع القسم §0.6 في المستند الكامل لسجل الإغلاق وما هو محظور فعليًا بسبب البيئة.</p>
+<p><strong>تحديث (v0.7):</strong> أصبح لدى aruaru-db الآن طبقة تجزئة متوافقة مع ZFS (خوارزمية SHA-256 مطابقة تمامًا لتلك الموجودة في open-raid-z)، مدمجة مع معاملات ACID الحالية — يتم حساب مجموع اختباري لكل عملية كتابة، ويتم التحقق من كل عملية قراءة، وتوجد طريقة مكافئة لـ zpool scrub تعثر على جميع الصفوف التالفة. راجع القسم §0.7 للتفاصيل.</p>
+<p><strong>توجيه الجلسة القادمة (v0.8):</strong> الاستمرار في دمج الهجين ZFS+ACID عبر جميع المستودعات، والبحث (عبر Google/GitHub باليابانية والإنجليزية معًا، وليس بالاعتماد على الذاكرة فقط) ثم تنفيذ مكدس النقل رباعي الطبقات ورباعي التكرار (TCP-IP/UDP-IP/QUIC-MPQUIC/MPTCP-SCTP) — كخط أنابيب واحد مدمج بلا فقدان للبيانات لعناصر الألعاب والتمويل والأوراق المالية وبيانات بطاقات الائتمان، وليس كميزات منفصلة. راجع القسم §0.8.</p>
+<p><strong>تحديث (v0.9):</strong> أصبحت مهمة إعادة إنتاج Poem/Tauri موضحة صراحة الآن: يتم تطوير كليهما من الصفر وإعادة إنتاجهما بتوافق كامل، بما في ذلك التنفيذ داخل المتصفح. كما تم تصحيح الصياغات القديمة أحادية الاتجاه للريادة/المرآة ومحاذاة قوائم روابط التوثيق إلى اليسار في ملفات README الخاصة بـ open-runo وpoem-cosmo-tauri. ملاحظة: لم تتوفر أداة بحث ويب مباشرة في هذه الجلسة لتوجيه البحث في القسم §0.8.</p>
+</main></body></html>

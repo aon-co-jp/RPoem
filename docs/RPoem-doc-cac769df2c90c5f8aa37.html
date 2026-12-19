@@ -1,0 +1,83 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RPoem · docs/federation.md</title><style>
+:root{color-scheme:light dark;--ink:#172d43;--muted:#4b6176;--bg:#f6f9fc;--paper:#fff;--line:#d5e1eb;--link:#095ba7}
+@media(prefers-color-scheme:dark){:root{--ink:#eef5fc;--muted:#b4c7d8;--bg:#101822;--paper:#182535;--line:#344a61;--link:#8acaff}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:900px;padding:24px 16px 64px;color:var(--ink);background:var(--bg);font:17px/1.75 system-ui,sans-serif;overflow-wrap:anywhere}
+header,nav,.langs,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+a{color:var(--link);text-underline-offset:3px}
+summary{cursor:pointer;color:var(--link);font-weight:600}
+details{padding:10px 0}
+nav a,.langs a{padding:6px 12px;border:1px solid var(--line);border-radius:7px;background:var(--paper);text-decoration:none}
+nav a:hover,.langs a:hover{border-color:var(--link)}
+a[aria-current]{background:#125ca3;color:white}
+h1{font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.35;margin:24px 0}
+section{margin-top:2rem;border-top:2px solid var(--link);padding-top:1rem}h2{font-size:1.4rem;margin:0 0 12px}article h3{margin:0}
+article{scroll-margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:18px 0;padding:clamp(14px,3vw,28px)}
+article:target{border-color:var(--link)}
+pre{direction:ltr;overflow:auto;padding:16px;border-radius:8px;background:#102339;color:#e6f4ff;font:14px/1.6 monospace;text-align:left}
+footer,.label{font-size:.9rem;color:var(--muted)}
+table{display:block;overflow:auto}td,th{padding:.4rem;border:1px solid var(--line)}body{overflow-wrap:anywhere}</style><body><nav><a href="RPoem-catalog.html#other">その他 / Other</a><a href="https://github.com/aon-co-jp/RPoem/blob/main/docs/federation.md">GitHub</a></nav><main dir="auto"><h1>Federation Engine</h1>
+<p>Implemented in <a href="https://github.com/aon-co-jp/RPoem/blob/main/crates/open-runo-federation"><code>crates/open-runo-federation</code></a>.</p>
+<h2>Scope (Phase 2)</h2>
+<ul>
+<li><code>ServiceSchema</code>: a backend service's exposed types/fields.</li>
+<li><code>compose(&amp;[ServiceSchema]) -&gt; Result&lt;ComposedSchema&gt;</code>: merges N service
+schemas into one federated schema, rejecting duplicate service
+registration.</li>
+<li><code>detect_breaking_changes(previous, next) -&gt; Vec&lt;String&gt;</code>: flags removed
+types/fields between two composed schemas.</li>
+</ul>
+<h2>SDL parsing and Federation v1/v2 compatibility (2026-07-11)</h2>
+<p><code>crates/open-runo-federation/src/sdl.rs</code> adds <code>parse_service_sdl(service_name, sdl) -&gt; Result&lt;ServiceSchema&gt;</code>, a minimal hand-written GraphQL SDL parser
+that extracts <code>type</code>/<code>interface</code>/<code>extend type</code> field names — this is what
+lets <code>POST /api/federation/compose</code> accept a subgraph's <em>real</em> SDL text
+(via an optional <code>sdl</code> field on each service entry) instead of requiring
+callers to pre-extract a <code>{type: [fields]}</code> JSON map by hand.</p>
+<p><code>detect_federation_version(sdl) -&gt; FederationVersion</code> classifies a
+subgraph's dialect:</p>
+<ul>
+<li><strong>V2</strong>: an <code>@link(url: &quot;https://specs.apollo.dev/federation/v2...&quot;)</code>
+import is present.</li>
+<li><strong>V1</strong>: no such import, but classic directives (<code>@key</code>, <code>@requires</code>,
+<code>@provides</code>, <code>@external</code>) appear directly — the pre-Federation-2
+convention where these directives were implicitly available.</li>
+<li><strong>None</strong>: no federation directives at all.</li>
+</ul>
+<p>Both dialects place their directives/arguments in the same syntactic
+positions, so the parser is directive-content-agnostic (it skips
+<code>@directive(...)</code> tokens wherever they occur) and handles v1 and v2
+subgraphs identically. See <code>sdl::tests::v1_and_v2_subgraphs_compose_together_into_one_supergraph</code>
+for a test that parses one authentic v1-style and one authentic v2-style
+subgraph and composes them into a single correct supergraph.</p>
+<h2>Remote subgraph forwarding (2026-10-18)</h2>
+<p><code>crates/open-runo-gateway/src/remote_subgraphs.rs</code> lets <code>POST /graphql</code> forward
+requests to <strong>external subgraphs over HTTP</strong>. Configure with
+<code>OPEN_RUNO_SUBGRAPHS=&quot;name=http://host:port/graphql,...&quot;</code>. At first use (and
+retried every 5 s while a subgraph is unreachable) the gateway introspects each
+subgraph's root <code>Query</code>/<code>Mutation</code> field names; a request whose root fields all
+belong to one subgraph is forwarded unchanged (query, variables, operationName)
+and the subgraph's response is returned. Fields unknown to every subgraph run on
+the gateway's own schema. <code>/graphql</code> also answers CORS preflight now, so
+browsers can call it directly.</p>
+<p>Verified end to end (browser -&gt; gateway -&gt; subgraph) against a FastAPI+Strawberry
+subgraph and a Rust+Poem+async-graphql subgraph (generated by
+<a href="https://github.com/aon-co-jp/open-vsc-claude">open-vsc-claude</a>), plus unit tests with a fake subgraph.</p>
+<p><strong>Limits (honest)</strong>: this is root-field routing, not a federated query planner.
+A request mixing root fields of two subgraphs, or of a subgraph and the local
+schema, is rejected with a GraphQL error; <code>@key</code> entity joins across subgraphs
+and subscriptions are not forwarded.</p>
+<h2>Not yet implemented</h2>
+<p>Query planning, distributed execution, and full GraphQL/gRPC/OpenAPI
+adapter support (see README §2) are out of scope for the current
+composition-only implementation. These build on top of <code>ComposedSchema</code>
+once <code>open-runo-router</code> starts dispatching requests through the Federation
+Engine (Phase 2 continuation).</p>
+<h2>Relationship to Schema Registry</h2>
+<p><code>open-runo-federation</code> computes <em>what</em> a composed schema looks like;
+<code>open-runo-schema-registry</code> (see <code>docs/database.md</code>... actually see its own
+crate docs) is responsible for <em>persisting</em> schema versions and their
+promotion across environments. Wiring composition output into registry
+storage is planned but not yet implemented — today they're used
+independently.</p>
+</main></body></html>

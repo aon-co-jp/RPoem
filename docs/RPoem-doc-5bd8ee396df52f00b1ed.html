@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RPoem · docs/leptos-evaluation.md</title><style>
+:root{color-scheme:light dark;--ink:#172d43;--muted:#4b6176;--bg:#f6f9fc;--paper:#fff;--line:#d5e1eb;--link:#095ba7}
+@media(prefers-color-scheme:dark){:root{--ink:#eef5fc;--muted:#b4c7d8;--bg:#101822;--paper:#182535;--line:#344a61;--link:#8acaff}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:900px;padding:24px 16px 64px;color:var(--ink);background:var(--bg);font:17px/1.75 system-ui,sans-serif;overflow-wrap:anywhere}
+header,nav,.langs,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+a{color:var(--link);text-underline-offset:3px}
+summary{cursor:pointer;color:var(--link);font-weight:600}
+details{padding:10px 0}
+nav a,.langs a{padding:6px 12px;border:1px solid var(--line);border-radius:7px;background:var(--paper);text-decoration:none}
+nav a:hover,.langs a:hover{border-color:var(--link)}
+a[aria-current]{background:#125ca3;color:white}
+h1{font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.35;margin:24px 0}
+section{margin-top:2rem;border-top:2px solid var(--link);padding-top:1rem}h2{font-size:1.4rem;margin:0 0 12px}article h3{margin:0}
+article{scroll-margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:18px 0;padding:clamp(14px,3vw,28px)}
+article:target{border-color:var(--link)}
+pre{direction:ltr;overflow:auto;padding:16px;border-radius:8px;background:#102339;color:#e6f4ff;font:14px/1.6 monospace;text-align:left}
+footer,.label{font-size:.9rem;color:var(--muted)}
+table{display:block;overflow:auto}td,th{padding:.4rem;border:1px solid var(--line)}body{overflow-wrap:anywhere}</style><body><nav><a href="RPoem-catalog.html#other">その他 / Other</a><a href="https://github.com/aon-co-jp/RPoem/blob/main/docs/leptos-evaluation.md">GitHub</a></nav><main dir="auto"><h1>Leptos (+ trunk) と RPoem 独自の UI 層 — 取り込みの評価 / Evaluation: adopting Leptos in RPoem</h1>
+<p>2026-10-19。<strong>日本語 → English</strong></p>
+<h2>日本語</h2>
+<h3>確認できた事実</h3>
+<ul>
+<li><code>open-vsc-claude</code> の生成テンプレート「Rust + Leptos(trunk)」は、<strong>自動テストで通る</strong>: <code>npm run test:leptos</code>(<code>scripts/e2e-leptos.js</code>)が、生成物の <code>trunk build</code> → 実 Chromium で項目を追加 → 一覧に出る、までを確認する。
+経路は 2 通りとも成功: ブラウザ → FastAPI サブグラフ(直接)、ブラウザ → <strong>RPoem ゲートウェイ(<code>babc658</code> の中継)</strong> → FastAPI サブグラフ。</li>
+<li>RPoem には<strong>独自の UI 層が既にある</strong>: <code>open-runo-view</code>(仮想 DOM・keyed 差分・hooks・SSR・DOM アプライヤ、約 1,300 行)、<code>open-runo-crossui</code>(1 回書いた画面から Windows/macOS/Linux/Android/Web 用を生成)、<code>apps/desktop-wasm</code>(<code>wasm-bindgen</code> + <code>web-sys</code> の直接実装)。</li>
+<li>エコシステムの方針(<code>open-easy-web/CLAUDE.md</code>): TypeScript/Node のチェーンは廃止、フロントは Rust → WASM(<code>wasm-bindgen</code> + <code>web-sys</code>)。<strong>Yew / Leptos / Dioxus 等の重量級フレームワークは「強い理由がない限り採用しない」</strong>。</li>
+</ul>
+<h3>Leptos の利点(正直に)</h3>
+<ul>
+<li>成熟したリアクティビティ(シグナル)、SSR/ハイドレーション、型付きのコンポーネント、大きなエコシステム。アプリ側に JS/TS を一行も書かずに済む。</li>
+<li>実際に動く(上のテスト)。</li>
+</ul>
+<h3>費用・懸念</h3>
+<ul>
+<li>依存が重い(初回ビルドは数分、Leptos 本体+<code>trunk</code> という追加ツール)。<strong>実測(2026-10-19、open-upstream-watch のダッシュボード)</strong>: release の WASM は約 0.79 MB(<code>opt-level = &quot;s&quot;</code> + LTO、<code>wasm-opt</code> 無し)、初回の trunk ビルドは約 3 分。</li>
+<li>版ごとの API 変化(0.7 系で作成)。</li>
+<li><strong><code>open-runo-view</code> と機能が重複</strong>し、方針(重量級フレームワークを採らない)とぶつかる。</li>
+</ul>
+<h3>結論と推奨</h3>
+<ol>
+<li><strong>RPoem の本体(コア・画面)に Leptos を依存として入れない。</strong> 方針と既存の <code>open-runo-view</code> に反するうえ、取り込む強い理由(<code>open-runo-view</code> では実現できないこと)は、まだ示されていない。</li>
+<li>Leptos は <strong><code>open-vsc-claude</code> の生成テンプレートの「実験的」な選択肢</strong>として残す(生成される利用者のプロジェクトの話で、RPoem の依存ではない)。自動テストで守る。</li>
+<li>「JS/TS を書かずに型付きで書ける」という利点は、<strong>RPoem 自身の <code>open-runo-view</code> + <code>crossui</code> で得る</strong>のが方針に沿う。次の一手の提案(Leptos 側の実測値は上のとおり得た): 同じ「項目の一覧と追加」アプリを <code>open-runo-view</code> で書いたテンプレート(<code>rust-runo-view</code>)を拡張に足し、Leptos 版と <strong>WASM サイズ・ビルド時間・コード量</strong>を並べて測る。差が大きい場合だけ、方針の見直しを所有者に諮る。</li>
+<li><strong>所有者への確認事項</strong>: 「重量級フレームワークを採らない」方針は維持でよいか。</li>
+</ol>
+<h2>English</h2>
+<h3>Verified facts</h3>
+<ul>
+<li>The generated <strong>Rust + Leptos (trunk)</strong> template of <code>open-vsc-claude</code> is now <strong>covered by an automated test</strong>: <code>npm run test:leptos</code> (<code>scripts/e2e-leptos.js</code>) runs <code>trunk build</code> on the generated project, adds an item in real Chromium and checks it is listed.
+Both paths pass: browser → FastAPI subgraph (direct) and browser → <strong>RPoem gateway (the forwarding added in <code>babc658</code>)</strong> → FastAPI subgraph.</li>
+<li>RPoem <strong>already has its own UI layer</strong>: <code>open-runo-view</code> (virtual DOM, keyed diff, hooks, SSR, DOM applier; ~1,300 lines), <code>open-runo-crossui</code> (write the screen once, generate Windows/macOS/Linux/Android/Web), and <code>apps/desktop-wasm</code> (hand-written <code>wasm-bindgen</code> + <code>web-sys</code>).</li>
+<li>Ecosystem policy (<code>open-easy-web/CLAUDE.md</code>): the TypeScript/Node chain is retired; the frontend is Rust → WASM (<code>wasm-bindgen</code> + <code>web-sys</code>); <strong>heavy frameworks such as Yew / Leptos / Dioxus are not adopted &quot;unless there is a strong reason&quot;</strong>.</li>
+</ul>
+<h3>Merits of Leptos (honestly)</h3>
+<ul>
+<li>Mature reactivity (signals), SSR/hydration, typed components, a large ecosystem; no JS/TS in the app code.</li>
+<li>It demonstrably works (the test above).</li>
+</ul>
+<h3>Costs and concerns</h3>
+<ul>
+<li>Heavy dependency tree (first build takes minutes; Leptos plus the extra <code>trunk</code> tool). <strong>Measured (2026-10-19, the open-upstream-watch dashboard)</strong>: the release WASM is about 0.79 MB (<code>opt-level = &quot;s&quot;</code> + LTO, no <code>wasm-opt</code>) and the first trunk build takes about 3 minutes.</li>
+<li>API churn between versions (written against 0.7).</li>
+<li><strong>Overlaps <code>open-runo-view</code></strong> and clashes with the policy against heavy frameworks.</li>
+</ul>
+<h3>Conclusion and recommendation</h3>
+<ol>
+<li><strong>Do not add Leptos as a dependency of RPoem itself (core or UI).</strong> It goes against the policy and the existing <code>open-runo-view</code>, and no strong reason (something <code>open-runo-view</code> cannot do) has been shown yet.</li>
+<li>Keep Leptos as an <strong>experimental option among <code>open-vsc-claude</code>'s generated templates</strong> (it concerns the user's generated project, not an RPoem dependency), protected by the automated test.</li>
+<li>Get the &quot;typed, no JS/TS&quot; merit through <strong>RPoem's own <code>open-runo-view</code> + <code>crossui</code></strong>, which fits the policy. Proposed next step (the Leptos-side numbers are measured above): add a <code>rust-runo-view</code> template to the extension that implements the same &quot;list and add items&quot; app with <code>open-runo-view</code>, then compare it with the Leptos one on <strong>WASM size, build time and code size</strong>. Only if the gap is large should the policy be reconsidered with the owner.</li>
+<li><strong>Open question for the owner</strong>: does the &quot;no heavy frameworks&quot; policy stand?</li>
+</ol>
+</main></body></html>
