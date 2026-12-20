@@ -69,7 +69,7 @@ impl Lexer {
                 // 空白・タブ・改行・復帰・カンマ・BOM は無視トークン。
                 ' ' | '\t' | '\n' | '\r' | ',' | '\u{feff}' => {
                     self.pos += 1;
-                }
+                },
                 '#' => {
                     // コメント: 行末(改行)または入力終端まで。
                     while let Some(cc) = self.peek() {
@@ -78,7 +78,7 @@ impl Lexer {
                         }
                         self.pos += 1;
                     }
-                }
+                },
                 _ => break,
             }
         }
@@ -109,7 +109,7 @@ impl Lexer {
             '|' => return self.single(TokenKind::Pipe),
             '.' => return self.lex_spread(start),
             '"' => return self.lex_string(start),
-            _ => {}
+            _ => {},
         }
 
         if c == '_' || c.is_ascii_alphabetic() {
@@ -184,7 +184,7 @@ impl Lexer {
                         });
                     }
                 }
-            }
+            },
             Some(c) if c.is_ascii_digit() => {
                 while let Some(cc) = self.peek() {
                     if cc.is_ascii_digit() {
@@ -194,13 +194,13 @@ impl Lexer {
                         break;
                     }
                 }
-            }
+            },
             _ => {
                 return Err(LexError {
                     message: "数値リテラルの整数部がありません".to_string(),
                     position: start,
                 });
-            }
+            },
         }
 
         // 小数部。
@@ -281,7 +281,7 @@ impl Lexer {
                         message: "文字列リテラルが閉じられていません".to_string(),
                         position: start,
                     })
-                }
+                },
                 Some(c) => c,
             };
             match c {
@@ -291,7 +291,7 @@ impl Lexer {
                         message: "通常の文字列リテラルに生の改行は使えません".to_string(),
                         position: start,
                     })
-                }
+                },
                 '\\' => {
                     let esc = self.bump().ok_or_else(|| LexError {
                         message: "文字列末尾の不完全なエスケープ".to_string(),
@@ -309,15 +309,15 @@ impl Lexer {
                         'u' => {
                             let cp = self.read_unicode_escape(start)?;
                             s.push(cp);
-                        }
+                        },
                         other => {
                             return Err(LexError {
                                 message: format!("不正なエスケープ '\\{}'", other),
                                 position: start,
                             })
-                        }
+                        },
                     }
-                }
+                },
                 _ => s.push(c),
             }
         }
@@ -361,7 +361,7 @@ impl Lexer {
                         message: "ブロック文字列が閉じられていません".to_string(),
                         position: start,
                     })
-                }
+                },
                 Some(c) => c,
             };
             // エスケープされた閉じトリプルクォート `\"""` はリテラルの `"""`。

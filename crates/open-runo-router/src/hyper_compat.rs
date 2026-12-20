@@ -1605,11 +1605,23 @@ mod tests {
             .await
             .expect("bind");
         let c = reqwest::Client::new();
-        let get = c.get(format!("http://{addr}/nope")).send().await.expect("get");
+        let get = c
+            .get(format!("http://{addr}/nope"))
+            .send()
+            .await
+            .expect("get");
         assert_eq!(get.status(), reqwest::StatusCode::IM_A_TEAPOT);
-        let post = c.post(format!("http://{addr}/nope")).send().await.expect("post");
+        let post = c
+            .post(format!("http://{addr}/nope"))
+            .send()
+            .await
+            .expect("post");
         assert_eq!(post.status(), reqwest::StatusCode::IM_A_TEAPOT);
-        let wrong = c.post(format!("http://{addr}/a")).send().await.expect("post /a");
+        let wrong = c
+            .post(format!("http://{addr}/a"))
+            .send()
+            .await
+            .expect("post /a");
         assert_eq!(wrong.status(), reqwest::StatusCode::METHOD_NOT_ALLOWED);
     }
 
@@ -1631,27 +1643,68 @@ mod tests {
         assert_eq!(st("/f/").await.unwrap().status(), 404);
         // Default (non-strict) router: both forms match.
         let r2 = Router::new().route(Method::GET, "/f", h(StatusCode::ACCEPTED));
-        let (a2, _h2) = serve(r2, "127.0.0.1:0".parse().unwrap()).await.expect("bind");
-        let s2 = c.get(format!("http://{a2}/f/")).send().await.unwrap().status();
+        let (a2, _h2) = serve(r2, "127.0.0.1:0".parse().unwrap())
+            .await
+            .expect("bind");
+        let s2 = c
+            .get(format!("http://{a2}/f/"))
+            .send()
+            .await
+            .unwrap()
+            .status();
         assert_eq!(s2, 202);
     }
 
     #[tokio::test]
     async fn rest_segment_matches_the_remaining_path() {
         let r = Router::new()
-            .route(Method::GET, "/f/*p", Arc::new(|_req, params: Params| {
-                let v = params.get("p").unwrap_or("").to_string();
-                Box::pin(async move { text_response(StatusCode::OK, "text/plain", v) })
-            }))
+            .route(
+                Method::GET,
+                "/f/*p",
+                Arc::new(|_req, params: Params| {
+                    let v = params.get("p").unwrap_or("").to_string();
+                    Box::pin(async move { text_response(StatusCode::OK, "text/plain", v) })
+                }),
+            )
             .route(Method::GET, "/a/:x", h(StatusCode::ACCEPTED));
-        let (addr, _handle) = serve(r, "127.0.0.1:0".parse().unwrap()).await.expect("bind");
+        let (addr, _handle) = serve(r, "127.0.0.1:0".parse().unwrap())
+            .await
+            .expect("bind");
         let c = reqwest::Client::new();
-        let t = c.get(format!("http://{addr}/f/a/b/c")).send().await.unwrap().text().await.unwrap();
+        let t = c
+            .get(format!("http://{addr}/f/a/b/c"))
+            .send()
+            .await
+            .unwrap()
+            .text()
+            .await
+            .unwrap();
         assert_eq!(t, "a/b/c");
-        let one = c.get(format!("http://{addr}/f/z")).send().await.unwrap().text().await.unwrap();
+        let one = c
+            .get(format!("http://{addr}/f/z"))
+            .send()
+            .await
+            .unwrap()
+            .text()
+            .await
+            .unwrap();
         assert_eq!(one, "z");
-        assert_eq!(c.get(format!("http://{addr}/f")).send().await.unwrap().status(), 404);
-        assert_eq!(c.get(format!("http://{addr}/a/1/2")).send().await.unwrap().status(), 404);
+        assert_eq!(
+            c.get(format!("http://{addr}/f"))
+                .send()
+                .await
+                .unwrap()
+                .status(),
+            404
+        );
+        assert_eq!(
+            c.get(format!("http://{addr}/a/1/2"))
+                .send()
+                .await
+                .unwrap()
+                .status(),
+            404
+        );
     }
 
     #[tokio::test]

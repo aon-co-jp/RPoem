@@ -49,7 +49,7 @@ impl std::fmt::Display for ParseError {
             ParseError::Lex(e) => write!(f, "{}", e),
             ParseError::Syntax { message, position } => {
                 write!(f, "構文エラー(位置 {}): {}", position, message)
-            }
+            },
         }
     }
 }
@@ -131,7 +131,7 @@ impl Parser {
                 let s = s.clone();
                 self.bump();
                 Ok(s)
-            }
+            },
             other => self.syntax(format!("名前を期待しましたが {:?} が見つかりました", other)),
         }
     }
@@ -178,7 +178,7 @@ impl Parser {
                     "操作定義の開始(`{{` または `query`)を期待しましたが {:?} が見つかりました",
                     other
                 ))
-            }
+            },
         };
 
         let operation = match op_name.as_str() {
@@ -189,13 +189,13 @@ impl Parser {
                 return self.syntax(
                     "`subscription` 操作は現段階では未対応です(次段階で実装予定)".to_string(),
                 )
-            }
+            },
             other => {
                 return self.syntax(format!(
                     "未知の操作種別 `{}`(`query`/`mutation` を期待)",
                     other
                 ))
-            }
+            },
         };
         self.bump(); // 操作キーワードを消費。
 
@@ -300,13 +300,13 @@ impl Parser {
         match &self.peek().kind {
             TokenKind::Name(s) if s == "on" => {
                 self.bump();
-            }
+            },
             other => {
                 return self.syntax(format!(
                     "フラグメント定義には `on TypeName` が必要ですが {:?} が見つかりました",
                     other
                 ))
-            }
+            },
         }
         let type_condition = self.expect_name()?;
         let directives = self.parse_directives()?;
@@ -442,7 +442,7 @@ impl Parser {
                 self.bump();
                 let name = self.expect_name()?;
                 Ok(Value::Variable(name))
-            }
+            },
             TokenKind::Int(s) => {
                 self.bump();
                 let n = s.parse::<i64>().map_err(|_| ParseError::Syntax {
@@ -450,7 +450,7 @@ impl Parser {
                     position: self.peek().start,
                 })?;
                 Ok(Value::Int(n))
-            }
+            },
             TokenKind::Float(s) => {
                 self.bump();
                 let n = s.parse::<f64>().map_err(|_| ParseError::Syntax {
@@ -458,11 +458,11 @@ impl Parser {
                     position: self.peek().start,
                 })?;
                 Ok(Value::Float(n))
-            }
+            },
             TokenKind::Str(s) => {
                 self.bump();
                 Ok(Value::String(s))
-            }
+            },
             TokenKind::Name(s) => {
                 self.bump();
                 match s.as_str() {
@@ -471,7 +471,7 @@ impl Parser {
                     "null" => Ok(Value::Null),
                     _ => Ok(Value::Enum(s)),
                 }
-            }
+            },
             TokenKind::BracketL => self.parse_list_value(),
             TokenKind::BraceL => self.parse_object_value(),
             other => self.syntax(format!("値を期待しましたが {:?} が見つかりました", other)),
@@ -779,7 +779,7 @@ mod tests {
         match &sub.selections[0] {
             Selection::InlineFragment(inline) => {
                 assert_eq!(inline.type_condition.as_deref(), Some("Droid"));
-            }
+            },
             other => panic!("InlineFragment を期待しましたが {:?} でした", other),
         }
         match &sub.selections[1] {
@@ -787,7 +787,7 @@ mod tests {
                 assert_eq!(inline.type_condition, None);
                 assert_eq!(inline.directives.len(), 1);
                 assert_eq!(inline.directives[0].name, "include");
-            }
+            },
             other => panic!("InlineFragment を期待しましたが {:?} でした", other),
         }
     }

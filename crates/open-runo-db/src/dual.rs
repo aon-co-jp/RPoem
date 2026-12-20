@@ -105,7 +105,10 @@ impl DualBackend {
         let mongo = crate::mongo::MongoBackend::connect(mongo_url, database).await?;
         let aruaru = crate::aruaru::AruaruDbBackend::connect(aruaru_url).await?;
         crate::migration::aruaru::run(aruaru.pool()).await?;
-        Ok(Self::with_default_routing(Arc::new(mongo), Arc::new(aruaru)))
+        Ok(Self::with_default_routing(
+            Arc::new(mongo),
+            Arc::new(aruaru),
+        ))
     }
 
     pub fn new(
@@ -221,7 +224,15 @@ impl DualBackend {
                         let (winner, kind, from) = if x_ok || !y_ok {
                             (x, "mismatch", primary)
                         } else {
-                            (y, if mongo { "corrupt_in_mongodb" } else { "corrupt_in_postgres" }, "aruaru-db")
+                            (
+                                y,
+                                if mongo {
+                                    "corrupt_in_mongodb"
+                                } else {
+                                    "corrupt_in_postgres"
+                                },
+                                "aruaru-db",
+                            )
                         };
                         if from == primary {
                             self.aruaru.put(&table, key, winner).await?;

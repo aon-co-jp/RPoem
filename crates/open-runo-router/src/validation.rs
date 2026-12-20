@@ -15,8 +15,8 @@
 // (エラー時に完成済み HTTP レスポンスで短絡する意図的な型)に対するもの。
 #![allow(clippy::expect_used)]
 
-use rstd_jsonschema::{parse_light, Validator};
 use once_cell::sync::Lazy;
+use rstd_jsonschema::{parse_light, Validator};
 use serde_json::Value;
 
 /// Compile a JSON Schema (as a `serde_json::Value`) into a reusable
@@ -81,7 +81,7 @@ pub fn validate(validator: &Validator, body: &Value) -> Result<(), String> {
                 "request body failed validation: {}",
                 errors.join("; ")
             ))
-        }
+        },
     }
 }
 
@@ -131,8 +131,11 @@ mod tests {
 
     #[test]
     fn error_message_names_the_field() {
-        let err = validate(&FEATURE_FLAG_REQUEST, &json!({ "name": "f", "enabled": "yes" }))
-            .unwrap_err();
+        let err = validate(
+            &FEATURE_FLAG_REQUEST,
+            &json!({ "name": "f", "enabled": "yes" }),
+        )
+        .unwrap_err();
         assert!(err.contains("/enabled"), "{err}");
     }
 }
