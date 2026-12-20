@@ -55,9 +55,9 @@ impl RGraphQL {
                 TokenKind::BraceL | TokenKind::BracketL | TokenKind::ParenL => depth += 1,
                 TokenKind::BraceR | TokenKind::BracketR | TokenKind::ParenR => {
                     depth = depth.saturating_sub(1)
-                }
+                },
 
-                _ => {}
+                _ => {},
             }
             if depth > 64 {
                 return Err(RGraphQLError::Limit);

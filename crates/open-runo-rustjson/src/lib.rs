@@ -249,10 +249,7 @@ fn parse_literal(
         *pos = end;
         Ok(value)
     } else {
-        Err(RJsonError::UnexpectedChar(
-            *pos,
-            peek(bytes, *pos)? as char,
-        ))
+        Err(RJsonError::UnexpectedChar(*pos, peek(bytes, *pos)? as char))
     }
 }
 
@@ -269,10 +266,7 @@ fn parse_object(bytes: &[u8], pos: &mut usize) -> Result<Value, RJsonError> {
         let key = parse_key(bytes, pos)?;
         skip_whitespace_and_comments(bytes, pos)?;
         if peek(bytes, *pos)? != b':' {
-            return Err(RJsonError::UnexpectedChar(
-                *pos,
-                peek(bytes, *pos)? as char,
-            ));
+            return Err(RJsonError::UnexpectedChar(*pos, peek(bytes, *pos)? as char));
         }
         *pos += 1;
         let value = parse_value(bytes, pos)?;
@@ -467,8 +461,8 @@ fn parse_number(bytes: &[u8], pos: &mut usize) -> Result<Value, RJsonError> {
             return Err(RJsonError::InvalidNumber(start));
         }
     }
-    let text = std::str::from_utf8(&bytes[start..*pos])
-        .map_err(|_| RJsonError::InvalidNumber(start))?;
+    let text =
+        std::str::from_utf8(&bytes[start..*pos]).map_err(|_| RJsonError::InvalidNumber(start))?;
     let number: Number = if is_integer {
         if let Ok(i) = text.parse::<i64>() {
             Number::from(i)

@@ -145,9 +145,9 @@ fn all_selections(set: &SelectionSet) -> Vec<&Selection> {
                     if let Some(sub) = &f.selection_set {
                         rec(sub, out);
                     }
-                }
+                },
                 Selection::InlineFragment(inline) => rec(&inline.selection_set, out),
-                Selection::FragmentSpread(_) => {}
+                Selection::FragmentSpread(_) => {},
             }
         }
     }
@@ -251,13 +251,13 @@ fn dfs_fragment_cycle<'a>(
                         kind: ValidationErrorKind::FragmentCycle,
                         message: format!("フラグメントの循環参照を検出しました: {}", path_desc),
                     });
-                }
-                Some(Color::Black) => {}
+                },
+                Some(Color::Black) => {},
                 Some(Color::White) | None => {
                     if deps.contains_key(next) {
                         dfs_fragment_cycle(next, deps, color, stack, errors);
                     }
-                }
+                },
             }
         }
     }
@@ -350,18 +350,18 @@ fn collect_variables_from_value(value: &Value, out: &mut HashSet<String>) {
     match value {
         Value::Variable(name) => {
             out.insert(name.clone());
-        }
+        },
         Value::List(items) => {
             for item in items {
                 collect_variables_from_value(item, out);
             }
-        }
+        },
         Value::Object(fields) => {
             for (_, v) in fields {
                 collect_variables_from_value(v, out);
             }
-        }
-        _ => {}
+        },
+        _ => {},
     }
 }
 
@@ -389,7 +389,7 @@ fn collect_variables_from_selection_set(
                 if let Some(sub) = &f.selection_set {
                     collect_variables_from_selection_set(sub, fragments, visited_fragments, out);
                 }
-            }
+            },
             Selection::InlineFragment(inline) => {
                 collect_variables_from_directives(&inline.directives, out);
                 collect_variables_from_selection_set(
@@ -398,7 +398,7 @@ fn collect_variables_from_selection_set(
                     visited_fragments,
                     out,
                 );
-            }
+            },
             Selection::FragmentSpread(spread) => {
                 collect_variables_from_directives(&spread.directives, out);
                 if visited_fragments.insert(spread.name.clone()) {
@@ -412,7 +412,7 @@ fn collect_variables_from_selection_set(
                         );
                     }
                 }
-            }
+            },
         }
     }
 }
@@ -517,11 +517,11 @@ fn check_selection_set_merging(set: &SelectionSet, errors: &mut Vec<ValidationEr
                 if let Some(sub) = &f.selection_set {
                     check_selection_set_merging(sub, errors);
                 }
-            }
+            },
             Selection::InlineFragment(inline) => {
                 check_selection_set_merging(&inline.selection_set, errors);
-            }
-            Selection::FragmentSpread(_) => {}
+            },
+            Selection::FragmentSpread(_) => {},
         }
     }
 }
