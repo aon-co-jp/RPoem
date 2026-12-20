@@ -22,7 +22,7 @@ jobs:
           set -euo pipefail
           builder="$GITHUB_WORKSPACE/scripts/guide-site"
           git clone --quiet --filter=blob:none --no-checkout https://github.com/aon-co-jp/pl2pl.git "$RUNNER_TEMP/guide-tools"
-          git -C "$RUNNER_TEMP/guide-tools" checkout 3fa47c220b4c3b647a4ddde9e12d2962eb15fab9 -- scripts/guide-site
+          git -C "$RUNNER_TEMP/guide-tools" checkout b026d0c40cc2785086a83277e969ad5f03a1fb66 -- scripts/guide-site
           builder="$RUNNER_TEMP/guide-tools/scripts/guide-site"
           npm ci --prefix "$builder" --ignore-scripts --no-audit --no-fund
           node "$builder/build.cjs" "${GITHUB_REPOSITORY#*/}" "$RUNNER_TEMP/public"
