@@ -120,4 +120,9 @@ cargo run -p open-runo-gateway  # 启动 GraphQL 服务（无需 REST API）
 <h2>DUAL DB · aruaru-db + MongoDB</h2>
 <p>切换前请备份并核对现有数据。</p>
 <p><code>--features dual · DUAL_ARUARU_URL · DUAL_MONGODB_URI · DUAL_MONGODB_DATABASE</code></p>
+<h2>VPS · site-check</h2>
+<p>每15分钟检查一次本地页面和文档 · <a href="RPoem-doc-29ee6724c19056a786a7.html">PORTING.md</a></p>
+<pre><code class="language-sh">python3 -I /opt/site-check/RPoem/check.py /opt/site-check/RPoem/site.json --all
+journalctl -u site-check@RPoem.service -n 12
+</code></pre>
 </main></body></html>

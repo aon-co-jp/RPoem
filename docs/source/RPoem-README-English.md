@@ -234,3 +234,13 @@ Set all three variables. MongoDB stores sessions and other operational data. aru
 VPS の通常運用では aruaru-db だけを使います。MongoDB は接続確認用に設定済みで、通常は停止しています。二重書き込みは無効です。
 
 The VPS uses aruaru-db alone. MongoDB is configured for connection tests and stays stopped during normal operation. Dual writes are disabled.
+
+
+## VPS · site-check
+
+Check local pages and documents every 15 minutes · [PORTING.md](PORTING.md)
+
+```sh
+python3 -I /opt/site-check/RPoem/check.py /opt/site-check/RPoem/site.json --all
+journalctl -u site-check@RPoem.service -n 12
+```
