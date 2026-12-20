@@ -72,3 +72,13 @@ Apache-2.0 OR MIT (a scelta). Per contribuire vedi [CONTRIBUTING.md](CONTRIBUTIN
 Prima del passaggio, salva e verifica i dati.
 
 `--features dual · DUAL_ARUARU_URL · DUAL_MONGODB_URI · DUAL_MONGODB_DATABASE`
+
+
+## VPS · site-check
+
+Verifica delle pagine e dei documenti locali ogni 15 minuti · [PORTING.md](PORTING.md)
+
+```sh
+python3 -I /opt/site-check/RPoem/check.py /opt/site-check/RPoem/site.json --all
+journalctl -u site-check@RPoem.service -n 12
+```

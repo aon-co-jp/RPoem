@@ -73,3 +73,13 @@ Apache-2.0 OR MIT (на выбор). Как внести вклад — см. [C
 Перед переключением сохраните резервную копию и проверьте данные.
 
 `--features dual · DUAL_ARUARU_URL · DUAL_MONGODB_URI · DUAL_MONGODB_DATABASE`
+
+
+## VPS · site-check
+
+Проверка локальных страниц и документов каждые 15 минут · [PORTING.md](PORTING.md)
+
+```sh
+python3 -I /opt/site-check/RPoem/check.py /opt/site-check/RPoem/site.json --all
+journalctl -u site-check@RPoem.service -n 12
+```
