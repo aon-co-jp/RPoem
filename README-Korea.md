@@ -69,3 +69,13 @@ Apache-2.0 OR MIT(원하는 쪽 선택). 기여는 [CONTRIBUTING.md](CONTRIBUTIN
 전환 전에 기존 데이터를 백업하고 검증하세요.
 
 `--features dual · DUAL_ARUARU_URL · DUAL_MONGODB_URI · DUAL_MONGODB_DATABASE`
+
+
+## VPS · site-check
+
+15분마다 로컬 페이지와 문서 검사 · [PORTING.md](PORTING.md)
+
+```sh
+python3 -I /opt/site-check/RPoem/check.py /opt/site-check/RPoem/site.json --all
+journalctl -u site-check@RPoem.service -n 12
+```

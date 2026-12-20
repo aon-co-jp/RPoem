@@ -1,0 +1,10 @@
+[Unit]
+Description=Periodic local web check for %i
+
+[Timer]
+OnActiveSec=1min
+OnUnitActiveSec=15min
+AccuracySec=15s
+
+[Install]
+WantedBy=timers.target

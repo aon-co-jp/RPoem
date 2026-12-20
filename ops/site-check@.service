@@ -1,0 +1,13 @@
+[Unit]
+Description=Check local web content for %i
+After=network.target
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+TimeoutStartSec=100
+ExecStart=/usr/bin/python3 -I /opt/site-check/RPoem/check.py /opt/site-check/%i/site.json
