@@ -125,4 +125,9 @@ panorama completo).</p>
 <h2>DUAL DB · aruaru-db + MongoDB</h2>
 <p>Antes del cambio, haga una copia de seguridad y verifique los datos.</p>
 <p><code>--features dual · DUAL_ARUARU_URL · DUAL_MONGODB_URI · DUAL_MONGODB_DATABASE</code></p>
+<h2>VPS · site-check</h2>
+<p>Comprobación de páginas y documentos locales cada 15 minutos · <a href="RPoem-doc-29ee6724c19056a786a7.html">PORTING.md</a></p>
+<pre><code class="language-sh">python3 -I /opt/site-check/RPoem/check.py /opt/site-check/RPoem/site.json --all
+journalctl -u site-check@RPoem.service -n 12
+</code></pre>
 </main></body></html>

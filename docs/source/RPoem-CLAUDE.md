@@ -10431,3 +10431,8 @@ Compare a single approach with a hybrid and selective reuse. Explain the added m
 Embed only public display fields and revalidate protected operations. Test session expiry and account changes.
 
 公開可能な表示項目だけを埋め込み、保護対象の操作は再検証します。失効時とアカウント切替時の挙動を確認します。
+
+
+## VPS · site-check
+
+Inspect the site-check journal before changing services. / サービス変更前に検査ログを確認します。
