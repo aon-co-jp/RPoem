@@ -15,9 +15,20 @@ h1{font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.35;margin:24px 0}
 section{margin-top:2rem;border-top:2px solid var(--link);padding-top:1rem}h2{font-size:1.4rem;margin:0 0 12px}article h3{margin:0}
 article{scroll-margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:18px 0;padding:clamp(14px,3vw,28px)}
 article:target{border-color:var(--link)}
-pre{direction:ltr;overflow:auto;padding:16px;border-radius:8px;background:#102339;color:#e6f4ff;font:14px/1.6 monospace;text-align:left}
+table{display:block;overflow:auto}td,th{padding:.35em;border:1px solid var(--line)}pre{direction:ltr;overflow:auto;padding:16px;border-radius:8px;background:#102339;color:#e6f4ff;font:14px/1.6 monospace;text-align:left}
+.walk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:10px;margin:16px 0}
+.walk div,.doclist a{display:block;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px}
+.walk svg{display:block;height:75px;width:100%;margin-bottom:8px}
+.doclist{padding:0;list-style:none}.doclist li{margin:8px 0}.doclist a:hover{border-color:var(--link)}
+.doclist small{display:block;color:var(--muted)}main p,article p{max-width:74ch}
+main li,article li{margin-block:.45em}main h2,article h2{margin-block:1.65em .55em}th{background:var(--bg)}
 footer,.label{font-size:.9rem;color:var(--muted)}
-</style><body><a href="../">pl2pl</a><h1>RPoem · 文書 / Docs</h1><nav><a href="pl2pl-catalog.html">pl2pl</a> <a href="RFaRea-catalog.html">RFaRea</a> <a href="RMojo-Memory-catalog.html">RMojo-Memory</a> <a href="2RFaRea-catalog.html">2RFaRea</a> <a href="RMojo-catalog.html">RMojo</a> <a href="RFastAPI-catalog.html">RFastAPI</a> <a href="RPoem-catalog.html">RPoem</a> <a href="RPoRea-catalog.html">RPoRea</a></nav><p>8d49cd828237 · 84 documents</p><nav><a href="#usage">操作説明書 / User guide (34)</a> <a href="#development">開発編 / Development (16)</a> <a href="#security">セキュリティ / Security (3)</a> <a href="#porting">移植・変換 / Porting (12)</a> <a href="#history">更新履歴 / History (1)</a> <a href="#other">その他 / Other (18)</a></nav><details><summary>pl2pl · 23 languages / 23言語</summary><div class="langs"><a dir="auto" lang="ja" hreflang="ja" href="ja.html">日本語</a>
+</style><body><a href="../">pl2pl</a><h1>RPoem · 文書 / Docs</h1><nav><a href="pl2pl-catalog.html">pl2pl</a> <a href="RFaRea-catalog.html">RFaRea</a> <a href="RMojo-Memory-catalog.html">RMojo-Memory</a> <a href="2RFaRea-catalog.html">2RFaRea</a> <a href="RMojo-catalog.html">RMojo</a> <a href="RFastAPI-catalog.html">RFastAPI</a> <a href="RPoem-catalog.html">RPoem</a> <a href="RPoRea-catalog.html">RPoRea</a></nav><p>40f0b5f4dbfa · 84 documents</p><nav><a href="#usage">操作説明書 / User guide (34)</a> <a href="#development">開発編 / Development (16)</a> <a href="#security">セキュリティ / Security (3)</a> <a href="#porting">移植・変換 / Porting (12)</a> <a href="#history">更新履歴 / History (1)</a> <a href="#other">その他 / Other (18)</a></nav><aside class="walk"><div><svg viewBox="0 0 200 100" role="img" aria-label="マウスの左側の青いボタンを1回押す">
+<g stroke="#173959" stroke-width="3" fill="#f8fbff"><rect x="68" y="9" width="64" height="84" rx="31"/><path fill="#1686e2" d="M100 9Q68 9 68 42V46H100Z"/><path d="M100 9V46M68 46H132"/><rect x="95" y="20" width="10" height="20" rx="5"/></g>
+<path stroke="#1686e2" stroke-width="4" stroke-linecap="round" d="M44 12l11 9m-19 9 14 2M62 4l3 10"/>
+<text x="144" y="47" font-size="23" font-weight="bold" fill="currentColor">×1</text></svg><b>1　項目をクリック</b><br>「操作説明書」など、読みたい分類を選びます。</div><div><svg viewBox="0 0 200 100" role="img" aria-label="中央のホイールで一覧を上下に動かし、必要なファイルにチェックを付ける">
+<g stroke="#183957" stroke-width="3" fill="#f8fbff"><rect x="24" y="10" width="57" height="81" rx="28"/><path d="M52 10V47M24 47H81"/><rect x="46" y="21" width="12" height="19" rx="6" fill="#ffb332"/><rect x="119" y="19" width="61" height="62" rx="6"/><path d="M145 37H169M145 61H169"/></g>
+<path fill="none" stroke="#1686e2" stroke-width="4" d="M99 20V80M91 30L99 20L107 30M91 70L99 80L107 70M126 36L131 41L139 30"/><rect x="127" y="55" width="11" height="11" stroke="#56748c" stroke-width="2" fill="none"/></svg><b>2　一覧をスクロール</b><br>ホイールを回し、日付と文書名を確認します。</div><div><svg viewBox="0 0 200 100" role="img" aria-label="リンクをクリック"><rect x="16" y="17" width="158" height="57" rx="9" fill="#e5f2ff" stroke="#095ba7" stroke-width="2"/><path d="M34 37H145M34 52H96" stroke="#095ba7" stroke-width="5"/><path d="M111 43L149 65L134 68L142 86L132 91L124 73L111 83Z" fill="white" stroke="#173959" stroke-width="3"/></svg><b>3　文書名をクリック</b><br>文書の上にある分類名を押すと一覧に戻れます。</div></aside><p><a href="ja.html#mouse-help">pl2pl の図解付き操作説明書 / Illustrated controls</a></p><details><summary>pl2pl · 23 languages / 23言語</summary><div class="langs"><a dir="auto" lang="ja" hreflang="ja" href="ja.html">日本語</a>
 <a dir="auto" lang="en" hreflang="en" href="en.html">English</a>
 <a dir="auto" lang="ar" hreflang="ar" href="ar.html">العربية</a>
 <a dir="auto" lang="fa" hreflang="fa" href="fa.html">فارسی</a>
@@ -39,87 +50,87 @@ footer,.label{font-size:.9rem;color:var(--muted)}
 <a dir="auto" lang="pl" hreflang="pl" href="pl.html">Polski</a>
 <a dir="auto" lang="nl" hreflang="nl" href="nl.html">Nederlands</a>
 <a dir="auto" lang="bn" hreflang="bn" href="bn.html">বাংলা</a>
-<a dir="auto" lang="sv" hreflang="sv" href="sv.html">Svenska</a></div></details><section id="usage"><h2>操作説明書 / User guide</h2><ul><li><small>2026-12-20</small> <a href="RPoem-doc-fbac5d0dba2a50c7f751.html">README.japan.md</a></li>
-<li><small>2026-12-20</small> <a href="RPoem-doc-b335630551682c19a781.html">README.md</a></li>
-<li><small>2026-12-18</small> <a href="RPoem-doc-0aa94153fd99638d1c48.html">README-Arabic.md</a></li>
-<li><small>2026-12-18</small> <a href="RPoem-doc-7e5b1c13e20f69d1cca9.html">README-Chinese.md</a></li>
-<li><small>2026-12-18</small> <a href="RPoem-doc-8b01c2e624059119278a.html">README-English.md</a></li>
-<li><small>2026-12-18</small> <a href="RPoem-doc-a68cd6dc7b10f32eef81.html">README-France.md</a></li>
-<li><small>2026-12-18</small> <a href="RPoem-doc-27f864f4f22ba16a9a08.html">README-Germany.md</a></li>
-<li><small>2026-12-18</small> <a href="RPoem-doc-ea8d5afd860d2aacbbfb.html">README-Italy.md</a></li>
-<li><small>2026-12-18</small> <a href="RPoem-doc-90d8080a4b068a615dc7.html">README-Japan.md</a></li>
-<li><small>2026-12-18</small> <a href="RPoem-doc-4250166b5457073eb7d0.html">README-Korea.md</a></li>
-<li><small>2026-12-18</small> <a href="RPoem-doc-b9b2fef6eb8a2d0d355a.html">README-Russia.md</a></li>
-<li><small>2026-12-18</small> <a href="RPoem-doc-01eb96d46275ed35a993.html">README-Spain.md</a></li>
-<li><small>2026-11-01</small> <a href="RPoem-doc-9f5f375ca9de1eb5af7e.html">docs/i18n/README.md</a></li>
-<li><small>2026-11-01</small> <a href="RPoem-doc-b1e957915bcd85044e0a.html">docs/i18n/ar/README.md</a></li>
-<li><small>2026-11-01</small> <a href="RPoem-doc-a26911ada8917c485546.html">docs/i18n/de/README.md</a></li>
-<li><small>2026-11-01</small> <a href="RPoem-doc-c5b88bded47c45ef9d84.html">docs/i18n/fa/README.md</a></li>
-<li><small>2026-11-01</small> <a href="RPoem-doc-050ec758df97425d870d.html">docs/i18n/fr/README.md</a></li>
-<li><small>2026-11-01</small> <a href="RPoem-doc-f5d44193d0b7413b69aa.html">docs/i18n/it/README.md</a></li>
-<li><small>2026-11-01</small> <a href="RPoem-doc-6bd32f9f1eb75daef55a.html">docs/i18n/ja/README.md</a></li>
-<li><small>2026-11-01</small> <a href="RPoem-doc-8f1e7d76a341a7fe5efd.html">docs/i18n/ko/README.md</a></li>
-<li><small>2026-11-01</small> <a href="RPoem-doc-0d46f16c1da59f648b89.html">docs/i18n/ru/README.md</a></li>
-<li><small>2026-11-01</small> <a href="RPoem-doc-ab2e8a8e12742759bbc5.html">docs/i18n/uk/README.md</a></li>
-<li><small>2026-11-01</small> <a href="RPoem-doc-0327c571d7b343518579.html">docs/i18n/zh/README.md</a></li>
-<li><small>2026-07-13</small> <a href="RPoem-doc-0d55740e3f2d36d50bf8.html">docs/i18n/hybrid-network/README.Arabic.md</a></li>
-<li><small>2026-07-13</small> <a href="RPoem-doc-9ba08aa95c37a0d994f5.html">docs/i18n/hybrid-network/README.Chinese.md</a></li>
-<li><small>2026-07-13</small> <a href="RPoem-doc-d56c59b6e9f1aff859d1.html">docs/i18n/hybrid-network/README.English.md</a></li>
-<li><small>2026-07-13</small> <a href="RPoem-doc-2e9c4512671fd8e469b3.html">docs/i18n/hybrid-network/README.France.md</a></li>
-<li><small>2026-07-13</small> <a href="RPoem-doc-70ec554379ba77d19317.html">docs/i18n/hybrid-network/README.Germany.md</a></li>
-<li><small>2026-07-13</small> <a href="RPoem-doc-1cd6425f95ba3811b8d2.html">docs/i18n/hybrid-network/README.Italy.md</a></li>
-<li><small>2026-07-13</small> <a href="RPoem-doc-6cb933851f431868da4b.html">docs/i18n/hybrid-network/README.Japan.md</a></li>
-<li><small>2026-07-13</small> <a href="RPoem-doc-da615ca149efe9d3d28c.html">docs/i18n/hybrid-network/README.Korea.md</a></li>
-<li><small>2026-07-13</small> <a href="RPoem-doc-6fb7055a010ac2c08737.html">docs/i18n/hybrid-network/README.Russia.md</a></li>
-<li><small>2026-07-13</small> <a href="RPoem-doc-c6be66b1f7f77a5c181e.html">docs/i18n/hybrid-network/README.Spain.md</a></li>
-<li><small>2026-07-13</small> <a href="RPoem-doc-925edde704bed56a6ab8.html">docs/api-examples.md</a></li></ul></section>
-<section id="development"><h2>開発編 / Development</h2><ul><li><small>2026-12-18</small> <a href="RPoem-doc-a54ff182c7e8acf56acf.html">AGENTS.md</a></li>
-<li><small>2026-12-17</small> <a href="RPoem-doc-6ebdb617a8104a7756d0.html">CLAUDE.md</a></li>
-<li><small>2026-11-01</small> <a href="RPoem-doc-114de484c3f26937083f.html">docs/i18n/ar/CLAUDE.md</a></li>
-<li><small>2026-11-01</small> <a href="RPoem-doc-fdc3a8e7169eb477b072.html">docs/i18n/de/CLAUDE.md</a></li>
-<li><small>2026-11-01</small> <a href="RPoem-doc-d9cce9f7493ab10966a1.html">docs/i18n/fa/CLAUDE.md</a></li>
-<li><small>2026-11-01</small> <a href="RPoem-doc-64294bc0be482d17c1bf.html">docs/i18n/fr/CLAUDE.md</a></li>
-<li><small>2026-11-01</small> <a href="RPoem-doc-073b53828ce075284f4a.html">docs/i18n/it/CLAUDE.md</a></li>
-<li><small>2026-11-01</small> <a href="RPoem-doc-159fea51ac123c177084.html">docs/i18n/ja/CLAUDE.md</a></li>
-<li><small>2026-11-01</small> <a href="RPoem-doc-479f89894410085a348e.html">docs/i18n/ko/CLAUDE.md</a></li>
-<li><small>2026-11-01</small> <a href="RPoem-doc-e9c7d8bd739e46eb6f87.html">docs/i18n/ru/CLAUDE.md</a></li>
-<li><small>2026-11-01</small> <a href="RPoem-doc-d739c2270ae2c6f63bd3.html">docs/i18n/uk/CLAUDE.md</a></li>
-<li><small>2026-11-01</small> <a href="RPoem-doc-52542e410195f2aa411e.html">docs/i18n/zh/CLAUDE.md</a></li>
-<li><small>2026-07-24</small> <a href="RPoem-doc-fbdcb7d27ba8228d7c4b.html">docs/HYBRID_NETWORK_ARCHITECTURE.md</a></li>
-<li><small>2026-07-11</small> <a href="RPoem-doc-fc2a310fcfedfefb0046.html">DEVELOPMENT.md</a></li>
-<li><small>2026-07-11</small> <a href="RPoem-doc-140eef3ba41bdcf401d5.html">docs/architecture.md</a></li>
-<li><small>2026-07-04</small> <a href="RPoem-doc-eca12c0a30e25b4b4652.html">CONTRIBUTING.md</a></li></ul></section>
-<section id="security"><h2>セキュリティ / Security</h2><ul><li><small>2026-12-18</small> <a href="RPoem-doc-7bccec245164b8770638.html">POLICY.md</a></li>
-<li><small>2026-07-04</small> <a href="RPoem-doc-f6ed156e4bf5c7916806.html">SECURITY.md</a></li>
-<li><small>2026-07-04</small> <a href="RPoem-doc-2c506cc756a5333f8fb5.html">docs/security.md</a></li></ul></section>
-<section id="porting"><h2>移植・変換 / Porting</h2><ul><li><small>2026-12-18</small> <a href="RPoem-doc-29ee6724c19056a786a7.html">PORTING.md</a></li>
-<li><small>2026-11-01</small> <a href="RPoem-doc-95dc6cde1a758e40f112.html">docs/i18n/ar/PORTING.md</a></li>
-<li><small>2026-11-01</small> <a href="RPoem-doc-f6b5320fd3dcf7a11c92.html">docs/i18n/de/PORTING.md</a></li>
-<li><small>2026-11-01</small> <a href="RPoem-doc-d2c6cdc7aea011781085.html">docs/i18n/fa/PORTING.md</a></li>
-<li><small>2026-11-01</small> <a href="RPoem-doc-f224ed76a8838d7f5cf1.html">docs/i18n/fr/PORTING.md</a></li>
-<li><small>2026-11-01</small> <a href="RPoem-doc-cad80484a4d39dd2b34d.html">docs/i18n/it/PORTING.md</a></li>
-<li><small>2026-11-01</small> <a href="RPoem-doc-2162a50028b33c705e8b.html">docs/i18n/ja/PORTING.md</a></li>
-<li><small>2026-11-01</small> <a href="RPoem-doc-4456a77fc4907e36a7ac.html">docs/i18n/ko/PORTING.md</a></li>
-<li><small>2026-11-01</small> <a href="RPoem-doc-4ff6d57966d181d0b3e3.html">docs/i18n/ru/PORTING.md</a></li>
-<li><small>2026-11-01</small> <a href="RPoem-doc-310451c0755b3cf9cf41.html">docs/i18n/uk/PORTING.md</a></li>
-<li><small>2026-11-01</small> <a href="RPoem-doc-7bb0e9a2eb41dde47161.html">docs/i18n/zh/PORTING.md</a></li>
-<li><small>2026-07-04</small> <a href="RPoem-doc-758ba107a728fccfdf0d.html">docs/migration.md</a></li></ul></section>
-<section id="history"><h2>更新履歴 / History</h2><ul><li><small>2026-10-25</small> <a href="RPoem-doc-06572a96a58dc510037d.html">CHANGELOG.md</a></li></ul></section>
-<section id="other"><h2>その他 / Other</h2><ul><li><small>2026-12-18</small> <a href="RPoem-doc-2cee6a30a4169080ec68.html">docs/database.md</a></li>
-<li><small>2026-12-15</small> <a href="RPoem-doc-7d9f41309f29b190c672.html">docs/rgraphql.md</a></li>
-<li><small>2026-12-08</small> <a href="RPoem-doc-4f61883f4acdabd1ce07.html">docs/rustjson.md</a></li>
-<li><small>2026-11-07</small> <a href="RPoem-doc-852b00e31394e4f60a7e.html">docs/connect-hybrid.md</a></li>
-<li><small>2026-10-26</small> <a href="RPoem-doc-0512f4b8e943f8135636.html">docs/poem-parity.md</a></li>
-<li><small>2026-10-19</small> <a href="RPoem-doc-5bd8ee396df52f00b1ed.html">docs/leptos-evaluation.md</a></li>
-<li><small>2026-10-18</small> <a href="RPoem-doc-cac769df2c90c5f8aa37.html">docs/federation.md</a></li>
-<li><small>2026-09-30</small> <a href="RPoem-doc-02f1ea7571c363c67045.html">docs/voice.md</a></li>
-<li><small>2026-08-26</small> <a href="RPoem-doc-f3bdf4d2badcd991993a.html">docs/tauri-parity.md</a></li>
-<li><small>2026-07-13</small> <a href="RPoem-doc-f0ade660e720e97f33a6.html">docs/cosmo-parity.md</a></li>
-<li><small>2026-07-12</small> <a href="RPoem-doc-666fbf8007bb16e0208c.html">docs/i18n/hybrid-network/INDEX.md</a></li>
-<li><small>2026-07-11</small> <a href="RPoem-doc-b5fcba066c5a43158c1a.html">docs/api-spec.md</a></li>
-<li><small>2026-07-10</small> <a href="RPoem-doc-711bab18dc013939fec7.html">docs/HANDOFF.md</a></li>
-<li><small>2026-07-04</small> <a href="RPoem-doc-de5b179f46ad553a2ef3.html">docs/ai-routing.md</a></li>
-<li><small>2026-07-04</small> <a href="RPoem-doc-fdf6f35fb97bc1a714fc.html">docs/backup.md</a></li>
-<li><small>2026-07-04</small> <a href="RPoem-doc-5d90090c5de85cf18022.html">docs/quality-gates.md</a></li>
-<li><small>2026-07-04</small> <a href="RPoem-doc-721b2334ddfa7634fdfb.html">docs/versionless-api.md</a></li>
-<li><small>2026-07-04</small> <a href="RPoem-doc-f34fbc2c184c11b24d42.html">docs/why-openruno.md</a></li></ul></section></body></html>
+<a dir="auto" lang="sv" hreflang="sv" href="sv.html">Svenska</a></div></details><section id="usage"><h2>操作説明書 / User guide</h2><ul class="doclist"><li><a href="RPoem-doc-fbac5d0dba2a50c7f751.html"><bdi>RPoem</bdi><small dir="ltr">2026-12-20 · README.japan.md</small></a></li>
+<li><a href="RPoem-doc-b335630551682c19a781.html"><bdi>RPoem</bdi><small dir="ltr">2026-12-20 · README.md</small></a></li>
+<li><a href="RPoem-doc-0aa94153fd99638d1c48.html"><bdi>open-runo</bdi><small dir="ltr">2026-12-18 · README-Arabic.md</small></a></li>
+<li><a href="RPoem-doc-7e5b1c13e20f69d1cca9.html"><bdi>open-runo</bdi><small dir="ltr">2026-12-18 · README-Chinese.md</small></a></li>
+<li><a href="RPoem-doc-8b01c2e624059119278a.html"><bdi>RPoem</bdi><small dir="ltr">2026-12-18 · README-English.md</small></a></li>
+<li><a href="RPoem-doc-a68cd6dc7b10f32eef81.html"><bdi>open-runo</bdi><small dir="ltr">2026-12-18 · README-France.md</small></a></li>
+<li><a href="RPoem-doc-27f864f4f22ba16a9a08.html"><bdi>open-runo</bdi><small dir="ltr">2026-12-18 · README-Germany.md</small></a></li>
+<li><a href="RPoem-doc-ea8d5afd860d2aacbbfb.html"><bdi>open-runo</bdi><small dir="ltr">2026-12-18 · README-Italy.md</small></a></li>
+<li><a href="RPoem-doc-90d8080a4b068a615dc7.html"><bdi>RPoem</bdi><small dir="ltr">2026-12-18 · README-Japan.md</small></a></li>
+<li><a href="RPoem-doc-4250166b5457073eb7d0.html"><bdi>open-runo</bdi><small dir="ltr">2026-12-18 · README-Korea.md</small></a></li>
+<li><a href="RPoem-doc-b9b2fef6eb8a2d0d355a.html"><bdi>open-runo</bdi><small dir="ltr">2026-12-18 · README-Russia.md</small></a></li>
+<li><a href="RPoem-doc-01eb96d46275ed35a993.html"><bdi>open-runo</bdi><small dir="ltr">2026-12-18 · README-Spain.md</small></a></li>
+<li><a href="RPoem-doc-9f5f375ca9de1eb5af7e.html"><bdi>多言語ドキュメント / Multilingual docs</bdi><small dir="ltr">2026-11-01 · docs/i18n/README.md</small></a></li>
+<li><a href="RPoem-doc-b1e957915bcd85044e0a.html"><bdi>RPoem — نظرة عامة</bdi><small dir="ltr">2026-11-01 · docs/i18n/ar/README.md</small></a></li>
+<li><a href="RPoem-doc-a26911ada8917c485546.html"><bdi>RPoem — Überblick</bdi><small dir="ltr">2026-11-01 · docs/i18n/de/README.md</small></a></li>
+<li><a href="RPoem-doc-c5b88bded47c45ef9d84.html"><bdi>RPoem — نمای کلی</bdi><small dir="ltr">2026-11-01 · docs/i18n/fa/README.md</small></a></li>
+<li><a href="RPoem-doc-050ec758df97425d870d.html"><bdi>RPoem — aperçu</bdi><small dir="ltr">2026-11-01 · docs/i18n/fr/README.md</small></a></li>
+<li><a href="RPoem-doc-f5d44193d0b7413b69aa.html"><bdi>RPoem — panoramica</bdi><small dir="ltr">2026-11-01 · docs/i18n/it/README.md</small></a></li>
+<li><a href="RPoem-doc-6bd32f9f1eb75daef55a.html"><bdi>RPoem — 概要</bdi><small dir="ltr">2026-11-01 · docs/i18n/ja/README.md</small></a></li>
+<li><a href="RPoem-doc-8f1e7d76a341a7fe5efd.html"><bdi>RPoem — 개요</bdi><small dir="ltr">2026-11-01 · docs/i18n/ko/README.md</small></a></li>
+<li><a href="RPoem-doc-0d46f16c1da59f648b89.html"><bdi>RPoem — обзор</bdi><small dir="ltr">2026-11-01 · docs/i18n/ru/README.md</small></a></li>
+<li><a href="RPoem-doc-ab2e8a8e12742759bbc5.html"><bdi>RPoem — огляд</bdi><small dir="ltr">2026-11-01 · docs/i18n/uk/README.md</small></a></li>
+<li><a href="RPoem-doc-0327c571d7b343518579.html"><bdi>RPoem — 概览</bdi><small dir="ltr">2026-11-01 · docs/i18n/zh/README.md</small></a></li>
+<li><a href="RPoem-doc-0d55740e3f2d36d50bf8.html"><bdi>بنية الشبكة الهجينة (ملخص)</bdi><small dir="ltr">2026-07-13 · docs/i18n/hybrid-network/README.Arabic.md</small></a></li>
+<li><a href="RPoem-doc-9ba08aa95c37a0d994f5.html"><bdi>混合网络架构(摘要)</bdi><small dir="ltr">2026-07-13 · docs/i18n/hybrid-network/README.Chinese.md</small></a></li>
+<li><a href="RPoem-doc-d56c59b6e9f1aff859d1.html"><bdi>Hybrid Network Architecture (Summary)</bdi><small dir="ltr">2026-07-13 · docs/i18n/hybrid-network/README.English.md</small></a></li>
+<li><a href="RPoem-doc-2e9c4512671fd8e469b3.html"><bdi>Architecture Réseau Hybride (Résumé)</bdi><small dir="ltr">2026-07-13 · docs/i18n/hybrid-network/README.France.md</small></a></li>
+<li><a href="RPoem-doc-70ec554379ba77d19317.html"><bdi>Hybride Netzwerkarchitektur (Zusammenfassung)</bdi><small dir="ltr">2026-07-13 · docs/i18n/hybrid-network/README.Germany.md</small></a></li>
+<li><a href="RPoem-doc-1cd6425f95ba3811b8d2.html"><bdi>Architettura di Rete Ibrida (Sommario)</bdi><small dir="ltr">2026-07-13 · docs/i18n/hybrid-network/README.Italy.md</small></a></li>
+<li><a href="RPoem-doc-6cb933851f431868da4b.html"><bdi>ハイブリッドネットワーク・アーキテクチャ(要約)</bdi><small dir="ltr">2026-07-13 · docs/i18n/hybrid-network/README.Japan.md</small></a></li>
+<li><a href="RPoem-doc-da615ca149efe9d3d28c.html"><bdi>하이브리드 네트워크 아키텍처 (요약)</bdi><small dir="ltr">2026-07-13 · docs/i18n/hybrid-network/README.Korea.md</small></a></li>
+<li><a href="RPoem-doc-6fb7055a010ac2c08737.html"><bdi>Гибридная сетевая архитектура (Резюме)</bdi><small dir="ltr">2026-07-13 · docs/i18n/hybrid-network/README.Russia.md</small></a></li>
+<li><a href="RPoem-doc-c6be66b1f7f77a5c181e.html"><bdi>Arquitectura de Red Híbrida (Resumen)</bdi><small dir="ltr">2026-07-13 · docs/i18n/hybrid-network/README.Spain.md</small></a></li>
+<li><a href="RPoem-doc-925edde704bed56a6ab8.html"><bdi>Calling open-runo from JavaScript, TypeScript, or any other language</bdi><small dir="ltr">2026-07-13 · docs/api-examples.md</small></a></li></ul></section>
+<section id="development"><h2>開発編 / Development</h2><ul class="doclist"><li><a href="RPoem-doc-a54ff182c7e8acf56acf.html"><bdi>RPoem — Codex / ChatGPT</bdi><small dir="ltr">2026-12-18 · AGENTS.md</small></a></li>
+<li><a href="RPoem-doc-6ebdb617a8104a7756d0.html"><bdi>開発方針・開発環境ルール(全リポジトリ共通ヘッダー、2026-07-15追記)</bdi><small dir="ltr">2026-12-17 · CLAUDE.md</small></a></li>
+<li><a href="RPoem-doc-114de484c3f26937083f.html"><bdi>RPoem — قواعد التطوير (للذكاء الاصطناعي)</bdi><small dir="ltr">2026-11-01 · docs/i18n/ar/CLAUDE.md</small></a></li>
+<li><a href="RPoem-doc-fdc3a8e7169eb477b072.html"><bdi>RPoem — Entwicklungsregeln (für KI)</bdi><small dir="ltr">2026-11-01 · docs/i18n/de/CLAUDE.md</small></a></li>
+<li><a href="RPoem-doc-d9cce9f7493ab10966a1.html"><bdi>RPoem — قواعد توسعه (برای هوش مصنوعی)</bdi><small dir="ltr">2026-11-01 · docs/i18n/fa/CLAUDE.md</small></a></li>
+<li><a href="RPoem-doc-64294bc0be482d17c1bf.html"><bdi>RPoem — règles de développement (pour l'IA)</bdi><small dir="ltr">2026-11-01 · docs/i18n/fr/CLAUDE.md</small></a></li>
+<li><a href="RPoem-doc-073b53828ce075284f4a.html"><bdi>RPoem — regole di sviluppo (per l'IA)</bdi><small dir="ltr">2026-11-01 · docs/i18n/it/CLAUDE.md</small></a></li>
+<li><a href="RPoem-doc-159fea51ac123c177084.html"><bdi>RPoem — 開発ルール(AI向け)</bdi><small dir="ltr">2026-11-01 · docs/i18n/ja/CLAUDE.md</small></a></li>
+<li><a href="RPoem-doc-479f89894410085a348e.html"><bdi>RPoem — 개발 규칙(AI용)</bdi><small dir="ltr">2026-11-01 · docs/i18n/ko/CLAUDE.md</small></a></li>
+<li><a href="RPoem-doc-e9c7d8bd739e46eb6f87.html"><bdi>RPoem — правила разработки (для ИИ)</bdi><small dir="ltr">2026-11-01 · docs/i18n/ru/CLAUDE.md</small></a></li>
+<li><a href="RPoem-doc-d739c2270ae2c6f63bd3.html"><bdi>RPoem — правила розробки (для ШІ)</bdi><small dir="ltr">2026-11-01 · docs/i18n/uk/CLAUDE.md</small></a></li>
+<li><a href="RPoem-doc-52542e410195f2aa411e.html"><bdi>RPoem — 开发规则(面向 AI)</bdi><small dir="ltr">2026-11-01 · docs/i18n/zh/CLAUDE.md</small></a></li>
+<li><a href="RPoem-doc-fbdcb7d27ba8228d7c4b.html"><bdi>Hybrid Network Architecture — Technical Rules / 技術ルールファイル</bdi><small dir="ltr">2026-07-24 · docs/HYBRID_NETWORK_ARCHITECTURE.md</small></a></li>
+<li><a href="RPoem-doc-fc2a310fcfedfefb0046.html"><bdi>open-runo Development Guide</bdi><small dir="ltr">2026-07-11 · DEVELOPMENT.md</small></a></li>
+<li><a href="RPoem-doc-140eef3ba41bdcf401d5.html"><bdi>open-runo Architecture</bdi><small dir="ltr">2026-07-11 · docs/architecture.md</small></a></li>
+<li><a href="RPoem-doc-eca12c0a30e25b4b4652.html"><bdi>Contributing to open-runo</bdi><small dir="ltr">2026-07-04 · CONTRIBUTING.md</small></a></li></ul></section>
+<section id="security"><h2>セキュリティ / Security</h2><ul class="doclist"><li><a href="RPoem-doc-7bccec245164b8770638.html"><bdi>API 方針(RPoem) / API policy (RPoem)</bdi><small dir="ltr">2026-12-18 · POLICY.md</small></a></li>
+<li><a href="RPoem-doc-f6ed156e4bf5c7916806.html"><bdi>Security Policy</bdi><small dir="ltr">2026-07-04 · SECURITY.md</small></a></li>
+<li><a href="RPoem-doc-2c506cc756a5333f8fb5.html"><bdi>Security Layer</bdi><small dir="ltr">2026-07-04 · docs/security.md</small></a></li></ul></section>
+<section id="porting"><h2>移植・変換 / Porting</h2><ul class="doclist"><li><a href="RPoem-doc-29ee6724c19056a786a7.html"><bdi>PORTING.md — RPoem お引越しファイル</bdi><small dir="ltr">2026-12-18 · PORTING.md</small></a></li>
+<li><a href="RPoem-doc-95dc6cde1a758e40f112.html"><bdi>RPoem — التسليم</bdi><small dir="ltr">2026-11-01 · docs/i18n/ar/PORTING.md</small></a></li>
+<li><a href="RPoem-doc-f6b5320fd3dcf7a11c92.html"><bdi>RPoem — Übergabe</bdi><small dir="ltr">2026-11-01 · docs/i18n/de/PORTING.md</small></a></li>
+<li><a href="RPoem-doc-d2c6cdc7aea011781085.html"><bdi>RPoem — تحویل کار</bdi><small dir="ltr">2026-11-01 · docs/i18n/fa/PORTING.md</small></a></li>
+<li><a href="RPoem-doc-f224ed76a8838d7f5cf1.html"><bdi>RPoem — passation</bdi><small dir="ltr">2026-11-01 · docs/i18n/fr/PORTING.md</small></a></li>
+<li><a href="RPoem-doc-cad80484a4d39dd2b34d.html"><bdi>RPoem — passaggio di consegne</bdi><small dir="ltr">2026-11-01 · docs/i18n/it/PORTING.md</small></a></li>
+<li><a href="RPoem-doc-2162a50028b33c705e8b.html"><bdi>RPoem — 引き継ぎ</bdi><small dir="ltr">2026-11-01 · docs/i18n/ja/PORTING.md</small></a></li>
+<li><a href="RPoem-doc-4456a77fc4907e36a7ac.html"><bdi>RPoem — 인수인계</bdi><small dir="ltr">2026-11-01 · docs/i18n/ko/PORTING.md</small></a></li>
+<li><a href="RPoem-doc-4ff6d57966d181d0b3e3.html"><bdi>RPoem — передача дел</bdi><small dir="ltr">2026-11-01 · docs/i18n/ru/PORTING.md</small></a></li>
+<li><a href="RPoem-doc-310451c0755b3cf9cf41.html"><bdi>RPoem — передача справ</bdi><small dir="ltr">2026-11-01 · docs/i18n/uk/PORTING.md</small></a></li>
+<li><a href="RPoem-doc-7bb0e9a2eb41dde47161.html"><bdi>RPoem — 交接</bdi><small dir="ltr">2026-11-01 · docs/i18n/zh/PORTING.md</small></a></li>
+<li><a href="RPoem-doc-758ba107a728fccfdf0d.html"><bdi>簡単お引越し・簡単復活ガイド</bdi><small dir="ltr">2026-07-04 · docs/migration.md</small></a></li></ul></section>
+<section id="history"><h2>更新履歴 / History</h2><ul class="doclist"><li><a href="RPoem-doc-06572a96a58dc510037d.html"><bdi>Changelog</bdi><small dir="ltr">2026-10-25 · CHANGELOG.md</small></a></li></ul></section>
+<section id="other"><h2>その他 / Other</h2><ul class="doclist"><li><a href="RPoem-doc-2cee6a30a4169080ec68.html"><bdi>Database Coordination Layer — DUAL DATABASE</bdi><small dir="ltr">2026-12-18 · docs/database.md</small></a></li>
+<li><a href="RPoem-doc-7d9f41309f29b190c672.html"><bdi>RGraphQL</bdi><small dir="ltr">2026-12-15 · docs/rgraphql.md</small></a></li>
+<li><a href="RPoem-doc-4f61883f4acdabd1ce07.html"><bdi>RustJSON</bdi><small dir="ltr">2026-12-08 · docs/rustjson.md</small></a></li>
+<li><a href="RPoem-doc-852b00e31394e4f60a7e.html"><bdi>gRPC-web-Connect</bdi><small dir="ltr">2026-11-07 · docs/connect-hybrid.md</small></a></li>
+<li><a href="RPoem-doc-0512f4b8e943f8135636.html"><bdi>Poem 機能パリティ調査(2026-07-11)</bdi><small dir="ltr">2026-10-26 · docs/poem-parity.md</small></a></li>
+<li><a href="RPoem-doc-5bd8ee396df52f00b1ed.html"><bdi>Leptos (+ trunk) と RPoem 独自の UI 層 — 取り込みの評価 / Evaluation: adopting Leptos in RPoem</bdi><small dir="ltr">2026-10-19 · docs/leptos-evaluation.md</small></a></li>
+<li><a href="RPoem-doc-cac769df2c90c5f8aa37.html"><bdi>Federation Engine</bdi><small dir="ltr">2026-10-18 · docs/federation.md</small></a></li>
+<li><a href="RPoem-doc-02f1ea7571c363c67045.html"><bdi>open-runo-voice — 声の後処理(共有クレート)</bdi><small dir="ltr">2026-09-30 · docs/voice.md</small></a></li>
+<li><a href="RPoem-doc-f3bdf4d2badcd991993a.html"><bdi>Tauri 機能パリティ調査(2026-07-11)</bdi><small dir="ltr">2026-08-26 · docs/tauri-parity.md</small></a></li>
+<li><a href="RPoem-doc-f0ade660e720e97f33a6.html"><bdi>Cosmo 互換ロードマップ — open-runo を GraphQL ファーストへ</bdi><small dir="ltr">2026-07-13 · docs/cosmo-parity.md</small></a></li>
+<li><a href="RPoem-doc-666fbf8007bb16e0208c.html"><bdi>Hybrid Network — i18n Summaries (Portable)</bdi><small dir="ltr">2026-07-12 · docs/i18n/hybrid-network/INDEX.md</small></a></li>
+<li><a href="RPoem-doc-b5fcba066c5a43158c1a.html"><bdi>open-runo API Specification</bdi><small dir="ltr">2026-07-11 · docs/api-spec.md</small></a></li>
+<li><a href="RPoem-doc-711bab18dc013939fec7.html"><bdi>open-runo — 新セッション引き継ぎ文書</bdi><small dir="ltr">2026-07-10 · docs/HANDOFF.md</small></a></li>
+<li><a href="RPoem-doc-de5b179f46ad553a2ef3.html"><bdi>AI Routing Engine</bdi><small dir="ltr">2026-07-04 · docs/ai-routing.md</small></a></li>
+<li><a href="RPoem-doc-fdf6f35fb97bc1a714fc.html"><bdi>Distributed Backup Engine</bdi><small dir="ltr">2026-07-04 · docs/backup.md</small></a></li>
+<li><a href="RPoem-doc-5d90090c5de85cf18022.html"><bdi>Quality Gates</bdi><small dir="ltr">2026-07-04 · docs/quality-gates.md</small></a></li>
+<li><a href="RPoem-doc-721b2334ddfa7634fdfb.html"><bdi>VersionlessAPI Engine</bdi><small dir="ltr">2026-07-04 · docs/versionless-api.md</small></a></li>
+<li><a href="RPoem-doc-f34fbc2c184c11b24d42.html"><bdi>なぜ open-runo を作るのか</bdi><small dir="ltr">2026-07-04 · docs/why-openruno.md</small></a></li></ul></section></body></html>
