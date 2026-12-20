@@ -68,3 +68,13 @@ Apache-2.0 OR MIT（任选其一）。欢迎贡献，参见 [CONTRIBUTING.md](CO
 切换前请备份并核对现有数据。
 
 `--features dual · DUAL_ARUARU_URL · DUAL_MONGODB_URI · DUAL_MONGODB_DATABASE`
+
+
+## VPS · site-check
+
+每15分钟检查一次本地页面和文档 · [PORTING.md](PORTING.md)
+
+```sh
+python3 -I /opt/site-check/RPoem/check.py /opt/site-check/RPoem/site.json --all
+journalctl -u site-check@RPoem.service -n 12
+```
