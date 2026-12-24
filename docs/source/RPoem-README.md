@@ -1372,3 +1372,7 @@ Check the landing page, catalog and one rotating document. Use `--all` for all l
 python3 -I /opt/site-check/RPoem/check.py /opt/site-check/RPoem/site.json --all
 journalctl -u site-check@RPoem.service -n 12
 ```
+
+## Rendering and compatibility digest (2026-12-24)
+
+Hyper + Tokio + WASM may form the main stack while HTML5 / RHTML, CSS3 / RCSS, JavaScript / RJavaScript, TypeScript / RTypeScript and Bootstrap / RBootStrap are used as appropriate. Record browser-delivered formats, conversion and build paths, and verified scope separately. Claims of support must cite runtime tests. Mark unverified technologies as goals or unverified.
