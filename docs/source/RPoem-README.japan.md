@@ -1372,3 +1372,7 @@ RGraphQL は Rust 側の構文解析と検査を担い、open-cosmo はフェデ
 python3 -I /opt/site-check/RPoem/check.py /opt/site-check/RPoem/site.json --all
 journalctl -u site-check@RPoem.service -n 12
 ```
+
+## 描画・互換技術ダイジェスト（2026-12-24）
+
+Hyper + Tokio + WASM を主構成にする場合も、HTML5 / RHTML、CSS3 / RCSS、JavaScript / RJavaScript、TypeScript / RTypeScript、Bootstrap / RBootStrap を用途に応じて併用します。ブラウザーへ配信する形式、変換・ビルド経路、検証済み範囲を区別して記録します。対応を明記する際は実行テストを根拠にし、未検証の技術は目標または未確認と記します。
