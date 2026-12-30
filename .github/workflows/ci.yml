@@ -21,7 +21,7 @@ jobs:
           for r in open-web-server RS-SmartTCP open-cpu open-raid-z RJSON; do
             git clone --quiet --depth 1 "https://github.com/aon-co-jp/$r.git" "../$r"
           done
-      - uses: dtolnay/rust-toolchain@1.98.1
+      - uses: dtolnay/rust-toolchain@1.120.0
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
