@@ -4047,6 +4047,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "open-runo-sso"
+version = "0.1.0"
+dependencies = [
+ "open-runo-jwt",
+ "ring",
+ "rstd-base64",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "open-runo-tls-fingerprint"
 version = "0.1.0"
 dependencies = [

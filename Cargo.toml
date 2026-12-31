@@ -21,6 +21,7 @@ members = [
     "crates/open-runo-gateway",
     "crates/open-runo-persisted-queries",
     "crates/open-runo-scim",
+    "crates/open-runo-sso",
     "crates/open-runo-cache",
     "crates/open-runo-cli",
     "crates/open-runo-api-types",
@@ -99,6 +100,7 @@ open-runo-backup = { path = "crates/open-runo-backup" }
 open-runo-history = { path = "crates/open-runo-history" }
 open-runo-observability = { path = "crates/open-runo-observability" }
 open-runo-security = { path = "crates/open-runo-security" }
+open-runo-sso = { path = "crates/open-runo-sso" }
 open-runo-jwt = { path = "crates/open-runo-jwt" }
 open-runo-gateway = { path = "crates/open-runo-gateway" }
 open-runo-persisted-queries = { path = "crates/open-runo-persisted-queries" }
